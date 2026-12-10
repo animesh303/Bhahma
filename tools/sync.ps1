@@ -28,7 +28,9 @@ try {
   $gclientFile = Join-Path $ChromiumDir '.gclient'
   $g = Get-Content -Raw $gclientFile
   if ($g -notmatch 'checkout_pgo_profiles') {
-    $g = $g -replace '"custom_vars":\s*\{\s*\}', '"custom_vars": { "checkout_nacl": False, "checkout_pgo_profiles": False }'
+    # .gclient is Python; fetch writes single quotes, so accept either quote style.
+    $g = $g -replace "[`"']custom_vars[`"']:\s*\{\s*\}", "'custom_vars': { 'checkout_nacl': False, 'checkout_pgo_profiles': False }"
+    if ($g -notmatch 'checkout_pgo_profiles') { throw "Could not set custom_vars in $gclientFile; edit it by hand." }
     Set-Content -Encoding ascii -NoNewline $gclientFile $g
   }
 
