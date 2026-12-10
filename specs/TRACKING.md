@@ -25,7 +25,7 @@ Status values: `todo` · `in-progress` · `blocked` · `done` · `verified`.
 | BUILD-T3 | tools/bootstrap.ps1 | BUILD-R1 | M0 | done | | Installed git, python, depot_tools; flags VS/SDK with exact fix. Idempotency proof after BUILD-T4 |
 | BUILD-T4 | Install VS 2022 and Win11 SDK | BUILD-R1 | M0 | blocked | | Needs the user (admin): run the winget command bootstrap.ps1 prints |
 | BUILD-T5 | Pagefile and Defender exclusion | BUILD-R5 | M0 | blocked | | Needs the user (admin): pagefile is 3 GB, needs 32 GB+; Defender exclusion missing |
-| BUILD-T6 | Pin Chromium and write sync.ps1 | BUILD-R2, BUILD-R3 | M0 | in-progress | | Pinned 160.0.8195.19 (Stable per chromiumdash, 2026-12-10); fetch running, log in sync.log |
+| BUILD-T6 | Pin Chromium and write sync.ps1 | BUILD-R2, BUILD-R3 | M0 | blocked | | src checked out at 160.0.8195.19 (2026-12-10). gclient sync blocked: Smart App Control enforces and blocks depot_tools vpython3.exe (CodeIntegrity 3077). Needs the user to decide on SAC. |
 | BUILD-T7 | Patch tooling | BUILD-R4 | M0 | done | | Proof needs checkout and first patch (BUILD-T10) |
 | BUILD-T8 | build.ps1 and args | BUILD-R5 | M0 | done | | Proof (gn gen) needs VS and checkout |
 | BUILD-T9 | First vanilla build | BUILD-R6 | M0 | todo | | 8–15 h on 16 GB |

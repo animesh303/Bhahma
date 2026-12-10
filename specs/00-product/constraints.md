@@ -7,6 +7,7 @@ Every spec must respect these. If a constraint has to change, update this file a
 - 16 GB is the minimum Chromium supports. A pagefile of at least 32 GB on D: is required.
 - Local builds use `symbol_level=0`, `blink_symbol_level=0`, `is_official_build=false` and `chrome_pgo_phase=0`. Official, PGO and LTO builds need a 32 GB+ machine or CI.
 - Expect a first full build of 8–15 hours and incremental builds of 5–30 minutes.
+- Smart App Control must be off on the build machine. It blocks the unsigned helper binaries depot_tools downloads. See docs/building.md.
 
 ## C2. Chromium version policy
 - Pin a single **Stable** tag in `chromium_version.txt`.

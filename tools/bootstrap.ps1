@@ -79,6 +79,14 @@ $sdkDbg = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\Debuggers\x64\cdb.
 if (Test-Path $sdkDbg) { Write-Ok 'Windows SDK Debugging Tools' }
 else { Write-Miss 'Windows SDK Debugging Tools. Fix: Settings > Apps > Windows Software Development Kit > Modify > tick "Debugging Tools for Windows"' }
 
+# --- Smart App Control --------------------------------------------------------
+# SAC blocks the unsigned helper binaries depot_tools downloads (vpython3, gn, ninja, clang),
+# so Chromium cannot sync or build while it is enforced.
+$sac = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy' -ErrorAction SilentlyContinue).VerifiedAndReputablePolicyState
+if ($sac -eq 1) {
+  Write-Miss 'Smart App Control is ON and blocks depot_tools binaries (vpython3.exe etc.). Fix: Windows Security > App & browser control > Smart App Control settings > Off. This is your security decision; see docs/building.md.'
+} else { Write-Ok "Smart App Control not enforcing (state $sac)" }
+
 # --- Disk, pagefile, Defender (warnings only) --------------------------------
 $drive = Get-PSDrive -Name (Split-Path -Qualifier $Root).TrimEnd(':')
 $freeGb = [math]::Round($drive.Free / 1GB)

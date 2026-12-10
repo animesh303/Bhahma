@@ -1,0 +1,38 @@
+# Building Bhahma on Windows
+
+Full design: [specs/01-build-system/design.md](../specs/01-build-system/design.md).
+
+## Steps
+```powershell
+tools\bootstrap.ps1            # prerequisites; re-run until "all prerequisites present"
+tools\sync.ps1 -SkipPatches    # Chromium at the pinned tag + dependencies (hours, about 100 GB)
+tools\build.ps1                # dev build of chrome (8-15 h first time on 16 GB)
+```
+Run `sync.ps1` as a **detached process** so it survives a closed terminal or editor session:
+```powershell
+Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','tools\sync.ps1','-SkipPatches' `
+  -RedirectStandardOutput sync.log -RedirectStandardError sync.err.log -WindowStyle Hidden
+```
+
+## Machine prerequisites that need you (admin)
+| Item | Why | How |
+|---|---|---|
+| Visual Studio C++ tools and Windows SDK 10.0.26100 | Compiler, linker, SDK | The command `bootstrap.ps1` prints |
+| SDK "Debugging Tools for Windows" | Required by the build | Settings > Apps > Windows Software Development Kit > Modify |
+| Pagefile of at least 32 GB | 16 GB RAM is not enough to link | `sysdm.cpl` > Advanced > Performance > Virtual memory |
+| Defender exclusion for `chromium\` | Builds are 2–3× slower without it | `Add-MpPreference -ExclusionPath "D:\Bhahma\chromium"` |
+| **Smart App Control off** | SAC blocks the unsigned binaries depot_tools downloads (`vpython3.exe`, gn, ninja, clang). Chromium cannot sync or build while it is enforced. | Windows Security > App & browser control > Smart App Control settings > Off |
+
+### About Smart App Control
+- It is a real security layer: it blocks unknown, unsigned executables on the whole machine.
+- Turning it off is your decision. On many Windows 11 builds it can't be turned back on without resetting or reinstalling Windows, so check what your build's Windows Security page says before switching it off.
+- There is no supported per-folder exclusion.
+- The alternative is building on another Windows machine or a CI runner without SAC.
+
+## Troubleshooting
+| Symptom | Cause | Fix |
+|---|---|---|
+| `X was blocked by your organization's Device Guard policy`, or CodeIntegrity event 3077 with policy `{0283ac0f-...}` | Smart App Control | See above |
+| `sync.ps1`: "chromium/src has local changes" right after an interrupted first sync, with hundreds of thousands of `D` entries in `git status` | The checkout was killed mid-write, so the index is empty or partial | Make sure no `git` process is running, delete `.git\index.lock` and `.git\shallow.lock`, run `git reset -q`, then `git checkout -f tags/<pin>`. Only do this if you have no local patches applied. |
+| `A parameter cannot be found that matches parameter name 'Encoding'` | In this environment, `Set-Content -Encoding` fails to bind under Windows PowerShell 5.1 | Scripts use `[IO.File]::WriteAllText` |
+| Script dies on a harmless git message | PS 5.1 with `ErrorActionPreference=Stop` turns redirected native stderr (`2>$null`) into an error | Don't redirect native stderr in scripts. Use commands that are silent on the "empty" case. |
