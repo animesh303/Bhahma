@@ -10,7 +10,8 @@
 param(
   [ValidateSet('dev', 'release')][string]$Config = 'dev',
   [string[]]$Target = @('chrome'),
-  [int]$Jobs = 10,          # about 1-1.5 GB per clang job; lower to 6 if the pagefile thrashes
+  [int]$Jobs = 6,           # autoninja maps -j to siso -local_jobs. 10 thrashed a 16 GB machine
+                            # (each Python codegen step is 2-3 processes of ~190 MB); 6 fits.
   [int]$Retries = 20,       # resumes after transient file-lock failures only (see below)
   [switch]$GenOnly
 )
