@@ -12,6 +12,35 @@ $env:DEPOT_TOOLS_WIN_TOOLCHAIN = '0'   # use the locally installed Visual Studio
 # only in the Windows store, so uv must use the Windows store like git and Windows do.
 $env:UV_NATIVE_TLS = '1'
 
+# Python tools (gsutil for GCS deps, requests/urllib in hooks) also use bundled CA lists.
+# Give them a bundle = Windows trusted roots + gsutil's own list, regenerated daily, so they
+# trust exactly what Windows trusts (including antivirus HTTPS-scanning roots).
+$certDir = Join-Path $Root 'out\certs'
+$caBundle = Join-Path $certDir 'ca-bundle.pem'
+$botoFile = Join-Path $certDir 'bhahma.boto'
+if (-not (Test-Path $caBundle) -or (Get-Item $caBundle).LastWriteTime -lt (Get-Date).AddDays(-1)) {
+  New-Item -ItemType Directory -Force $certDir | Out-Null
+  $sb = New-Object Text.StringBuilder
+  $seen = @{}
+  foreach ($store in 'Cert:\LocalMachine\Root', 'Cert:\CurrentUser\Root', 'Cert:\LocalMachine\CA') {
+    foreach ($cert in (Get-ChildItem $store -ErrorAction SilentlyContinue)) {
+      if ($seen.ContainsKey($cert.Thumbprint) -or $cert.NotAfter -lt (Get-Date)) { continue }
+      $seen[$cert.Thumbprint] = $true
+      [void]$sb.AppendLine("# $($cert.Subject)")
+      [void]$sb.AppendLine('-----BEGIN CERTIFICATE-----')
+      [void]$sb.AppendLine([Convert]::ToBase64String($cert.RawData, 'InsertLineBreaks'))
+      [void]$sb.AppendLine('-----END CERTIFICATE-----')
+    }
+  }
+  $gsutilCerts = Get-ChildItem -Path (Join-Path $DepotTools 'external_bin\gsutil') -Recurse -Filter cacerts.txt -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($gsutilCerts) { [void]$sb.AppendLine([IO.File]::ReadAllText($gsutilCerts.FullName)) }
+  [IO.File]::WriteAllText($caBundle, $sb.ToString(), [Text.Encoding]::ASCII)
+  [IO.File]::WriteAllText($botoFile, "[Boto]`r`nca_certificates_file = $caBundle`r`n", [Text.Encoding]::ASCII)
+}
+$env:BOTO_CONFIG = $botoFile
+$env:SSL_CERT_FILE = $caBundle
+$env:REQUESTS_CA_BUNDLE = $caBundle
+
 $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
 if (Test-Path $vswhere) {
   $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
