@@ -47,12 +47,13 @@ try {
   } finally { Pop-Location }
 
   # Retries: antivirus real-time scanning can transiently lock files git just created
-  # ("could not write config file .git/config: Permission denied"). gclient resumes.
+  # ("could not write config file .git/config: Permission denied"). gclient resumes, so every
+  # attempt makes progress; fewer parallel jobs (--jobs 8) reduces lock contention.
   for ($attempt = 1; ; $attempt++) {
     Write-Output "==> gclient sync (attempt $attempt)"
-    gclient sync -D --no-history
+    gclient sync -D --no-history --jobs 8
     if ($LASTEXITCODE -eq 0) { break }
-    if ($attempt -ge 3) { throw "gclient sync failed (exit $LASTEXITCODE) after $attempt attempts" }
+    if ($attempt -ge 5) { throw "gclient sync failed (exit $LASTEXITCODE) after $attempt attempts" }
     Start-Sleep -Seconds 20
   }
 } finally { Pop-Location }
@@ -63,6 +64,12 @@ $target = Join-Path $Root 'src\bhahma'
 if (-not (Test-Path $mount)) {
   New-Item -ItemType Junction -Path $mount -Target $target | Out-Null
   Write-Output "==> junction $mount -> $target"
+}
+# Keep the junction out of chromium/src's git status (otherwise the local-changes check
+# above would block the next tag switch).
+$exclude = Join-Path $Src '.git\info\exclude'
+if (-not (Select-String -Path $exclude -Pattern '^/bhahma$' -Quiet)) {
+  [IO.File]::AppendAllText($exclude, "/bhahma`n")
 }
 
 if (-not $SkipPatches) {

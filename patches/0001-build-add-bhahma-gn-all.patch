@@ -1,0 +1,18 @@
+# Bhahma hook patch
+# Serves: BUILD-T10, BUILD-R3, BUILD-R7
+# Adds //bhahma:gn_all to the root gn_all group so //bhahma targets
+# (bhahma_unittests, later the browser code) are part of the GN build graph.
+# Files:
+#   BUILD.gn
+diff --git a/BUILD.gn b/BUILD.gn
+index 0e7883ef956b118958844aa06d2e8f02f4fa580e..97d44778b54dca6b779ccb941b64d8b7f5004c53 100644
+--- a/BUILD.gn
++++ b/BUILD.gn
+@@ -101,6 +101,7 @@ group("gn_all") {
+     deps = [
+       "//base:base_perftests",
+       "//base:base_unittests",
++      "//bhahma:gn_all",  # Bhahma hook (BUILD-T10)
+       "//build/modules",
+       "//codelabs",
+       "//components:components_unittests",

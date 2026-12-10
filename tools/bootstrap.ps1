@@ -72,8 +72,23 @@ if (Test-Path $vswhere) {
 if ($vsPath) { Write-Ok "Visual Studio C++ tools: $vsPath" }
 else {
   Write-Miss 'Visual Studio with C++ desktop tools (needs admin, about 20 GB). Check docs/windows_build_instructions.md in the pinned Chromium tag for the required VS version. Fix (VS 2022 Community):'
-  Write-Output '       winget install --id Microsoft.VisualStudio.2022.Community -e --source winget --override "--passive --wait --add Microsoft.VisualStudio.Workload.NativeDesktop --add Microsoft.VisualStudio.Component.VC.ATLMFC --add Microsoft.VisualStudio.Component.VC.Tools.ARM64 --add Microsoft.VisualStudio.Component.VC.MFC.ARM64 --add Microsoft.VisualStudio.Component.Windows11SDK.26100 --includeRecommended"'
+  Write-Output '       winget install --id Microsoft.VisualStudio.2022.Community -e --source winget --override "--passive --wait --add Microsoft.VisualStudio.Workload.NativeDesktop --add Microsoft.VisualStudio.Component.VC.ATLMFC --add Microsoft.VisualStudio.Component.VC.Tools.ARM64 --add Microsoft.VisualStudio.Component.VC.MFC.ARM64 --includeRecommended"'
 }
+
+# The Windows SDK version is dictated by the pinned Chromium tag (build/vs_toolchain.py).
+$vsToolchain = Join-Path $ChromiumDir 'src\build\vs_toolchain.py'
+if (Test-Path $vsToolchain) {
+  $sdkMatch = Select-String -Path $vsToolchain -Pattern "^SDK_VERSION\s*=\s*'([0-9.]+)'" | Select-Object -First 1
+  if ($sdkMatch) {
+    $sdkVer = $sdkMatch.Matches[0].Groups[1].Value
+    $sdkInclude = Join-Path ${env:ProgramFiles(x86)} "Windows Kits\10\Include\$sdkVer\um"
+    if (Test-Path $sdkInclude) { Write-Ok "Windows SDK $sdkVer (required by the pinned Chromium)" }
+    else {
+      $sdkId = 'Microsoft.WindowsSDK.' + ($sdkVer -replace '\.0$', '')
+      Write-Miss "Windows SDK $sdkVer (required by build/vs_toolchain.py). Fix (admin): winget install --id $sdkId -e --source winget --override `"/features + /quiet /norestart`""
+    }
+  }
+} else { Write-Output '[info] Windows SDK version is checked after tools\sync.ps1 (read from the pinned Chromium).' }
 
 $sdkDbg = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\Debuggers\x64\cdb.exe'
 if (Test-Path $sdkDbg) { Write-Ok 'Windows SDK Debugging Tools' }

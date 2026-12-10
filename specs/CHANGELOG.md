@@ -2,6 +2,9 @@
 
 Newest first. Every scope or requirement change gets an entry with the affected IDs.
 
+## 2026-12-10 (evening)
+- BUILD-R1: the Windows SDK requirement now follows the pinned Chromium (`SDK_VERSION` in `build/vs_toolchain.py`) instead of a fixed 10.0.26100. Chromium 160 needs 10.0.28000. bootstrap.ps1 checks it once the checkout exists.
+
 ## 2026-12-10 (later)
 - Constraint C1 (build machine): Smart App Control must be off to sync or build (it blocks depot_tools binaries). bootstrap.ps1 now checks it. BUILD-T6 is blocked on this decision.
 - docs/building.md added (prerequisites and troubleshooting).

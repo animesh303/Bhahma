@@ -4,7 +4,7 @@ Prefix `BUILD`. Milestone M0. Constraints: C1, C2.
 
 ### BUILD-R1 Reproducible toolchain bootstrap
 WHEN a developer runs `tools/bootstrap.ps1` on a clean Windows 11 machine THEN it SHALL check for, or install, every prerequisite and report each missing item with the exact fix.
-- The prerequisites are Git, Python 3, depot_tools, and VS 2022 with the Desktop C++ workload and Windows SDK 10.0.26100 including Debugging Tools.
+- The prerequisites are Git, Python 3, depot_tools, and VS 2022 with the Desktop C++ workload and the Windows SDK version the pinned Chromium requires (`SDK_VERSION` in `build/vs_toolchain.py`; 10.0.28000 for 160.0.8195.19) including Debugging Tools.
 - AC1: Running it twice is idempotent. The second run makes no changes and exits 0.
 - AC2: A missing VS install exits non-zero, with a message that gives the exact `winget`/VS Installer command.
 

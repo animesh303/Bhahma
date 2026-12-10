@@ -17,7 +17,7 @@ Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass',
 ## Machine prerequisites that need you (admin)
 | Item | Why | How |
 |---|---|---|
-| Visual Studio C++ tools and Windows SDK 10.0.26100 | Compiler, linker, SDK | The command `bootstrap.ps1` prints |
+| Visual Studio C++ tools, and the Windows SDK version the pinned Chromium requires (10.0.28000 for 160.0.8195.19; `bootstrap.ps1` reads it from `build/vs_toolchain.py`) | Compiler, linker, SDK | The command `bootstrap.ps1` prints |
 | SDK "Debugging Tools for Windows" | Required by the build | Settings > Apps > Windows Software Development Kit > Modify |
 | Pagefile of at least 32 GB | 16 GB RAM is not enough to link | `sysdm.cpl` > Advanced > Performance > Virtual memory |
 | Antivirus exclusion for `chromium\` and `depot_tools\` | Builds are 2–3× slower without it, and git can fail with "Permission denied" | Defender: `Add-MpPreference -ExclusionPath "D:\Bhahma\chromium"`. If another antivirus (e.g. Norton) is active, Defender is off and you must add the exclusion in that product instead. |
