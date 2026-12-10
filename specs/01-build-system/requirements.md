@@ -26,7 +26,7 @@ Upstream modifications SHALL be stored as ordered patch files in `patches/` and 
 
 ### BUILD-R5 One-command builds
 WHEN a developer runs `tools/build.ps1 -Config dev|release [-Target <t>]` THEN it SHALL generate `out/<Config>` from `tools/args/<config>.gn` and build the target (default `chrome`).
-- AC1: The dev args include `is_debug=false`, `is_component_build=true`, `symbol_level=0`, `enable_nacl=false` and `chrome_pgo_phase=0`.
+- AC1: The dev args include `is_debug=false`, `is_component_build=true`, `symbol_level=0` and `chrome_pgo_phase=0`. (`enable_nacl` was dropped: Chromium 160 no longer declares it.)
 - AC2: Release args add `is_component_build=false` and are valid on a 16 GB machine (no official build or LTO).
 - AC3: Build concurrency defaults to a value that does not exhaust 16 GB RAM, and can be overridden with `-Jobs`.
 

@@ -37,7 +37,6 @@ is_component_build = true
 symbol_level = 0
 blink_symbol_level = 0
 v8_symbol_level = 0
-enable_nacl = false
 chrome_pgo_phase = 0
 treat_warnings_as_errors = false   # only while bringing up; re-enabled at M2
 ```

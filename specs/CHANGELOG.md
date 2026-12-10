@@ -3,6 +3,7 @@
 Newest first. Every scope or requirement change gets an entry with the affected IDs.
 
 ## 2026-12-10 (evening)
+- BUILD-R5 AC1: `enable_nacl=false` removed from the build args; Chromium 160 no longer declares that argument (gn warned it was unused).
 - BUILD-R1: the Windows SDK requirement now follows the pinned Chromium (`SDK_VERSION` in `build/vs_toolchain.py`) instead of a fixed 10.0.26100. Chromium 160 needs 10.0.28000. bootstrap.ps1 checks it once the checkout exists.
 
 ## 2026-12-10 (later)
