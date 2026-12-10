@@ -60,7 +60,7 @@ Status values: `todo` · `in-progress` · `blocked` · `done` · `verified`.
 | CONT-T4 | AwsProfileService | CONT-R2 | M3 | todo | | |
 | CONT-T5 | AwsCliRunner | CONT-R5, PANEL-R2 | M3 | todo | | Shared with PANEL |
 | PAL-T1 | ARN parser | PAL-R1 | M3 | verified | 2026-12-10: quickcheck_components.ps1 (MSVC /W4 /WX + gtest): ArnParserTest 4/4 passed | Re-run under GN bhahma_unittests at BUILD-T10 |
-| PAL-T2 | ARN → console URL table | PAL-R2 | M3 | todo | | Can start before M0 finishes (pure C++) |
+| PAL-T2 | ARN → console URL table | PAL-R2 | M3 | verified | 2026-12-10: quickcheck (MSVC /W4 /WX + gtest): ArnConsoleUrlTest 4/4 (40 ARN cases, all 15 required services deep-linked) | URL formats unconfirmed against the live console: spot-check with a real account. Re-run under GN at BUILD-T10 |
 | PAL-T3 | Service catalog | PAL-R3 | M3 | todo | | |
 | PAL-T4 | Omnibox ARN provider | PAL-R4 | M3 | todo | | |
 | PAL-T5 | Omnibox aws keyword | PAL-R5 | M3 | todo | | |

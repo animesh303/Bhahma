@@ -1,13 +1,16 @@
 # Copyright 2026 The Bhahma Authors.
 #
-# Pure C++20 AWS helpers (no //base): ARN parsing (PAL-R1), ~/.aws/config parsing
-# (CONT-R2). Kept dependency-free so tools/quickcheck_components.ps1 can build and
-# test them with MSVC + googletest before (or without) a full Chromium build.
+# Pure C++20 AWS helpers (no //base): ARN parsing (PAL-R1), ARN -> console URL
+# (PAL-R2), ~/.aws/config parsing (CONT-R2). Kept dependency-free so
+# tools/quickcheck_components.ps1 can build and test them with MSVC + googletest
+# before (or without) a full Chromium build.
 
 static_library("aws") {
   sources = [
     "arn.cc",
     "arn.h",
+    "arn_console_url.cc",
+    "arn_console_url.h",
     "aws_config_parser.cc",
     "aws_config_parser.h",
     "aws_profile.h",
@@ -17,6 +20,7 @@ static_library("aws") {
 source_set("unit_tests") {
   testonly = true
   sources = [
+    "arn_console_url_unittest.cc",
     "arn_unittest.cc",
     "aws_config_parser_unittest.cc",
   ]

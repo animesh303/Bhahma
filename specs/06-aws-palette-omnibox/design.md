@@ -51,3 +51,8 @@ src/bhahma/resources/aws_helper_ext/
   2. A regex `arn:(aws|aws-us-gov|aws-cn):[a-z0-9-]+:[a-z0-9-]*:\d{0,12}:[^\s"'<>]+` with a trailing-punctuation trim.
   3. Matches are wrapped in `<bhahma-arn>` custom elements (shadow DOM styles, so no page CSS leaks either way).
   4. Batches are processed in `requestIdleCallback`.
+
+## Implementation notes (PAL-T1, PAL-T2)
+- `arn.{h,cc}` and `arn_console_url.{h,cc}` are pure C++20 with no `//base` dependency, so `tools/quickcheck_components.ps1` can test them without a Chromium build. `ConsoleLinkForArn` returns `{std::string url, bool deep_link}`, not a `GURL`; browser code wraps the string.
+- The mapping is one small function per service, not a flat template table: log names need double-encoding, ECS needs cluster/service splitting, Lambda qualifiers become `/aliases/` or `/versions/`, and Secrets Manager ARNs carry a random 6-character suffix that must be stripped.
+- Console URL formats come from the console as known when written (2026-12). AWS changes them occasionally, so PAL-T2's unit tests prove the implemented mapping only. A manual spot check against a live account is still recorded in TRACKING.
