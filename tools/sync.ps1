@@ -58,6 +58,17 @@ try {
   }
 } finally { Pop-Location }
 
+# gclient can report success while a dependency whose fetch kept failing is left as an
+# empty repo (git init done, no commits). Builds then fail on missing sources, so check.
+Write-Output '==> checking dependency repos for missing commits'
+$emptyRepos = Get-ChildItem -Path $Src -Filter .git -Recurse -Depth 6 -Force -Directory -ErrorAction SilentlyContinue |
+  ForEach-Object { $_.Parent.FullName } |
+  Where-Object { -not (git -C $_ rev-parse --verify -q HEAD) }
+if ($emptyRepos) {
+  $emptyRepos | ForEach-Object { Write-Output "  EMPTY: $_" }
+  throw "Dependency repos with no commits (fetch never completed). Delete them and re-run tools\sync.ps1."
+}
+
 # Mount //bhahma as a mirror copy of src/bhahma. Not a junction: siso (Chromium's build
 # runner) cannot resolve paths through directory junctions. build.ps1 re-mirrors before
 # every build, so always edit D:\Bhahma\src\bhahma, never chromium\src\bhahma.
