@@ -23,7 +23,7 @@ Status values: `todo` · `in-progress` · `blocked` · `done` · `verified`.
 | BUILD-T1 | Repo init and spec set | BUILD-R8 | M0 | verified | 2026-12-10: commit 79d0114; check_specs OK | |
 | BUILD-T2 | tools/check_specs.ps1 | BUILD-R8 | M0 | verified | 2026-12-10: exit 0 on specs; negative test (GUARD-T5 row removed) exit 1 with 2 problems | |
 | BUILD-T3 | tools/bootstrap.ps1 | BUILD-R1 | M0 | done | | Installed git, python, depot_tools; flags VS/SDK with exact fix. Idempotency proof after BUILD-T4 |
-| BUILD-T4 | Install VS 2022 and Win11 SDK | BUILD-R1 | M0 | blocked | | Needs the user (admin): run the winget command bootstrap.ps1 prints |
+| BUILD-T4 | Install VS 2022 and Win11 SDK | BUILD-R1 | M0 | done | | VS 2022 Community and SDK Debugging Tools installed by the user; bootstrap reports all present |
 | BUILD-T5 | Pagefile and Defender exclusion | BUILD-R5 | M0 | blocked | | Needs the user (admin): pagefile is 3 GB, needs 32 GB+; Defender exclusion missing |
 | BUILD-T6 | Pin Chromium and write sync.ps1 | BUILD-R2, BUILD-R3 | M0 | in-progress | | src at 160.0.8195.19. Smart App Control turned off by the user (2026-12-10); dependency sync running detached (sync.log, sync.pid) |
 | BUILD-T7 | Patch tooling | BUILD-R4 | M0 | done | | Proof needs checkout and first patch (BUILD-T10) |
