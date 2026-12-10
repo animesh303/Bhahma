@@ -1,0 +1,3 @@
+# Hook patches, applied in order by tools/apply_patches.py.
+# Each patch header names the task/requirement IDs it serves and the upstream files it owns.
+# Patches are added from BUILD-T10 onward (after the vanilla build, BUILD-T9).
