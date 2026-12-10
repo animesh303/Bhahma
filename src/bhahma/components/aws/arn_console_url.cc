@@ -33,7 +33,9 @@ std::string_view FirstSegment(std::string_view s) {
   return s.substr(0, s.find('/'));
 }
 
-// Builds console URLs for one ARN's partition and region.
+// Builds console URLs for one ARN's partition and region. Holds a copy of the
+// Arn (a few short strings): Chromium style forbids reference members, and this
+// component deliberately does not depend on //base for raw_ref.
 class UrlBuilder {
  public:
   explicit UrlBuilder(const Arn& arn) : arn_(arn) {}
@@ -88,7 +90,7 @@ class UrlBuilder {
   }
 
  private:
-  const Arn& arn_;
+  const Arn arn_;
 };
 
 using DeepLink = std::optional<std::string>;
@@ -357,7 +359,9 @@ std::string_view ConsoleSlug(std::string_view service) {
 }  // namespace
 
 std::string PercentEncode(std::string_view text) {
-  static constexpr char kHex[] = "0123456789ABCDEF";
+  static constexpr std::array<char, 16> kHex = {'0', '1', '2', '3', '4', '5',
+                                                '6', '7', '8', '9', 'A', 'B',
+                                                'C', 'D', 'E', 'F'};
   std::string out;
   out.reserve(text.size());
   for (char c : text) {
