@@ -5,6 +5,21 @@ $script:ChromiumDir = Join-Path $Root 'chromium'
 $script:Src = Join-Path $ChromiumDir 'src'
 $script:Pin = (Get-Content -Raw (Join-Path $Root 'chromium_version.txt')).Trim()
 
+# Mirror src/bhahma into chromium/src/bhahma (BUILD-R3). robocopy /MIR copies only changed
+# files and keeps timestamps, so incremental builds stay incremental. Edit src/bhahma only.
+function Invoke-BhahmaMirror {
+  $from = Join-Path $Root 'src\bhahma'
+  $to = Join-Path $Src 'bhahma'
+  $existing = Get-Item $to -Force -ErrorAction SilentlyContinue
+  if ($existing -and $existing.LinkType) {
+    # Old junction/symlink layout: remove only the link, never the target's contents.
+    cmd /c rmdir "$to"
+  }
+  robocopy $from $to /MIR /NJH /NJS /NP /NFL /NDL /R:2 /W:1 | Out-Null
+  if ($LASTEXITCODE -ge 8) { throw "robocopy mirror of $from failed ($LASTEXITCODE)" }
+  $global:LASTEXITCODE = 0
+}
+
 $env:Path = $DepotTools + ';' + [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
 $env:DEPOT_TOOLS_WIN_TOOLCHAIN = '0'   # use the locally installed Visual Studio
 # vpython installs packages with uv, which by default trusts only its bundled root CAs.

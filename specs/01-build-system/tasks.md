@@ -26,7 +26,7 @@ Run `git init`, add `.gitignore` and README, and create the `specs/` skeleton.
 ### BUILD-T6 Pin Chromium and write tools/sync.ps1
 Record the current Stable tag in `chromium_version.txt`.
 - Satisfies: BUILD-R2, BUILD-R3
-- Proof: `git -C chromium/src describe --tags` equals the pin, and the junction exists.
+- Proof: `git -C chromium/src describe --tags` equals the pin, and `chromium/src/bhahma` mirrors `src/bhahma`.
 
 ### BUILD-T7 Write apply_patches.py, update_patches.py and patches/series.txt
 - Satisfies: BUILD-R4

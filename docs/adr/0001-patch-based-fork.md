@@ -7,7 +7,7 @@
 We need full Chrome Web Store extension and theme compatibility and the lowest possible overhead. That rules out Electron and CEF shells, whose extension support is partial. A Chromium fork can drift badly from upstream if changes are made all over the tree. That is the main long-term cost for every fork.
 
 ## Decision
-- Keep all Bhahma code in `src/bhahma`, mounted into the tree as `//bhahma` through a directory junction.
+- Keep all Bhahma code in `src/bhahma`, mirrored into the tree as `//bhahma` (robocopy `/MIR` before each build; siso cannot follow directory junctions, see the BUILD design).
 - Upstream changes are small hook patches in `patches/`, applied in order. Each one calls into `//bhahma` and carries a header naming its requirement IDs.
 - Pin a single Chromium Stable tag (`chromium_version.txt`).
 

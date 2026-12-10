@@ -20,6 +20,8 @@ if (-not (Test-Path (Join-Path $Src '.git'))) { throw 'chromium/src missing: run
 $argsFile = Join-Path $Root "tools\args\$Config.gn"
 $out = "out\$Config"
 
+Invoke-BhahmaMirror   # src/bhahma -> chromium/src/bhahma (see env.ps1)
+
 Push-Location $Src
 try {
   New-Item -ItemType Directory -Force $out | Out-Null

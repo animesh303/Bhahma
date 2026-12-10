@@ -14,8 +14,8 @@ The build SHALL use exactly the Chromium tag recorded in `chromium_version.txt`.
 - AC2: `chromium/src` `git describe --tags` equals the pinned tag.
 
 ### BUILD-R3 Out-of-tree source mount
-The `src/bhahma` folder SHALL be visible inside the Chromium tree as `//bhahma`, without copying files.
-- AC1: `chromium/src/bhahma` is a directory junction to `src/bhahma`.
+The `src/bhahma` folder SHALL be visible inside the Chromium tree as `//bhahma`, and `src/bhahma` SHALL stay the only place Bhahma code is edited.
+- AC1: `chromium/src/bhahma` is an up-to-date mirror of `src/bhahma`, refreshed by `tools/build.ps1` before every build (robocopy `/MIR`, timestamps kept so builds stay incremental). It is excluded from `chromium/src`'s git status.
 - AC2: `gn gen` resolves `//bhahma:*` targets.
 
 ### BUILD-R4 Hook patches

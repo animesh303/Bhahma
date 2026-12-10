@@ -58,14 +58,11 @@ try {
   }
 } finally { Pop-Location }
 
-# Mount //bhahma (directory junction; no admin needed).
-$mount = Join-Path $Src 'bhahma'
-$target = Join-Path $Root 'src\bhahma'
-if (-not (Test-Path $mount)) {
-  New-Item -ItemType Junction -Path $mount -Target $target | Out-Null
-  Write-Output "==> junction $mount -> $target"
-}
-# Keep the junction out of chromium/src's git status (otherwise the local-changes check
+# Mount //bhahma as a mirror copy of src/bhahma. Not a junction: siso (Chromium's build
+# runner) cannot resolve paths through directory junctions. build.ps1 re-mirrors before
+# every build, so always edit D:\Bhahma\src\bhahma, never chromium\src\bhahma.
+Invoke-BhahmaMirror
+# Keep the mirror out of chromium/src's git status (otherwise the local-changes check
 # above would block the next tag switch).
 $exclude = Join-Path $Src '.git\info\exclude'
 if (-not (Select-String -Path $exclude -Pattern '^/bhahma$' -Quiet)) {
