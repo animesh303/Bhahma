@@ -42,7 +42,7 @@ $cl = "cl /nologo /std:c++20 /EHsc /W4 /WX /wd4100 /permissive- /utf-8 /MP /O1 $
 $cl = $cl -replace '/WX', '/WX /wd4389 /wd4996 /wd4127'
 
 $bat = Join-Path $Out 'build.cmd'
-[IO.File]::WriteAllText($bat, "@echo off`r`ncall `"$vcvars`" >nul`r`n$cl`r`n")
+[IO.File]::WriteAllText($bat, "@echo off`r`nset `"PATH=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer;%PATH%`"`r`ncall `"$vcvars`" >nul`r`n$cl`r`n")
 & cmd /c "`"$bat`""
 if ($LASTEXITCODE -ne 0) { throw "compile failed ($LASTEXITCODE)" }
 
