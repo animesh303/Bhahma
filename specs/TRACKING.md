@@ -29,7 +29,7 @@ Status values: `todo` · `in-progress` · `blocked` · `done` · `verified`.
 | BUILD-T7 | Patch tooling | BUILD-R4 | M0 | done | | Proof needs checkout and first patch (BUILD-T10) |
 | BUILD-T8 | build.ps1 and args | BUILD-R5 | M0 | done | | Proof (gn gen) needs VS and checkout |
 | BUILD-T9 | First vanilla build | BUILD-R6 | M0 | todo | | 8–15 h on 16 GB |
-| BUILD-T10 | //bhahma skeleton and test targets | BUILD-R3, BUILD-R7 | M0 | todo | | |
+| BUILD-T10 | //bhahma skeleton and test targets | BUILD-R3, BUILD-R7 | M0 | in-progress | | BUILD.gn files written; hook patch into //:gn_all after sync |
 | LEAN-T1 | Audit pref and feature names | LEAN-R1, LEAN-R2, LEAN-R3, LEAN-R4, LEAN-R5, LEAN-R6, LEAN-R7 | M1 | todo | | |
 | LEAN-T2 | lean_catalog and pref-override hook | LEAN-R1, LEAN-R3, LEAN-R4, LEAN-R6, LEAN-R7 | M1 | todo | | |
 | LEAN-T3 | Feature-override hook | LEAN-R2, LEAN-R5 | M1 | todo | | |
@@ -56,10 +56,10 @@ Status values: `todo` · `in-progress` · `blocked` · `done` · `verified`.
 | NAV-T10 | Link hints (optional) | NAV-R9 | M2 | todo | | |
 | NAV-T11 | Colour mixer and themes | NAV-R10 | M2 | todo | | |
 | CONT-T2 | AWS mode switch | CONT-R1 | M3 | todo | | |
-| CONT-T3 | aws_config_parser | CONT-R2 | M3 | todo | | Can start before M0 finishes (pure C++) |
+| CONT-T3 | aws_config_parser | CONT-R2 | M3 | done | | aws_config_parser.{h,cc} + 10 tests; proof pending quickcheck / bhahma_unittests |
 | CONT-T4 | AwsProfileService | CONT-R2 | M3 | todo | | |
 | CONT-T5 | AwsCliRunner | CONT-R5, PANEL-R2 | M3 | todo | | Shared with PANEL |
-| PAL-T1 | ARN parser | PAL-R1 | M3 | todo | | Can start before M0 finishes (pure C++) |
+| PAL-T1 | ARN parser | PAL-R1 | M3 | done | | src/bhahma/components/aws/arn.{h,cc} + 4 tests; proof pending quickcheck / bhahma_unittests |
 | PAL-T2 | ARN → console URL table | PAL-R2 | M3 | todo | | Can start before M0 finishes (pure C++) |
 | PAL-T3 | Service catalog | PAL-R3 | M3 | todo | | |
 | PAL-T4 | Omnibox ARN provider | PAL-R4 | M3 | todo | | |

@@ -1,0 +1,13 @@
+# Copyright 2026 The Bhahma Authors.
+#
+# Test targets (BUILD-R7). Reached from the Chromium tree through the hook patch
+# that adds //bhahma:gn_all to //:gn_all (BUILD-T10).
+
+import("//testing/test.gni")
+
+test("bhahma_unittests") {
+  deps = [
+    "//base/test:run_all_unittests",
+    "//bhahma/components/aws:unit_tests",
+  ]
+}

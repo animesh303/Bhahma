@@ -1,0 +1,8 @@
+# Copyright 2026 The Bhahma Authors.
+#
+# Root of //bhahma (src/bhahma, mounted into chromium/src by tools/sync.ps1).
+
+group("gn_all") {
+  testonly = true
+  deps = [ "//bhahma/test:bhahma_unittests" ]
+}
