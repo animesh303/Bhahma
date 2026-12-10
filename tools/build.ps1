@@ -11,6 +11,7 @@ param(
   [ValidateSet('dev', 'release')][string]$Config = 'dev',
   [string[]]$Target = @('chrome'),
   [int]$Jobs = 10,          # about 1-1.5 GB per clang job; lower to 6 if the pagefile thrashes
+  [int]$Retries = 20,       # resumes after transient file-lock failures only (see below)
   [switch]$GenOnly
 )
 $ErrorActionPreference = 'Stop'
@@ -32,9 +33,24 @@ try {
   gn gen $out
   if ($LASTEXITCODE -ne 0) { throw "gn gen failed ($LASTEXITCODE)" }
   if ($GenOnly) { return }
+  # Retries: on this machine antivirus real-time scanning can briefly lock a freshly written
+  # output ("WinError 32 ... being used by another process"). siso resumes where it stopped,
+  # so retry, but only when the failure log shows a file-lock error; real errors fail fast.
+  $transient = 'WinError 32|being used by another process|Permission denied|Access is denied'
+  $attemptLog = Join-Path $Src "$out\bhahma_build_attempt.log"
   $sw = [Diagnostics.Stopwatch]::StartNew()
-  autoninja -C $out -j $Jobs @Target
-  $code = $LASTEXITCODE
-  Write-Output ("Build {0} in {1:hh\:mm\:ss} (exit {2})" -f ($(if ($code) { 'FAILED' } else { 'finished' })), $sw.Elapsed, $code)
+  for ($attempt = 1; ; $attempt++) {
+    Write-Output "==> autoninja $($Target -join ' ') (attempt $attempt)"
+    # Through cmd so native stderr goes to the file without PS 5.1 NativeCommandError.
+    cmd /c "autoninja -C $out -j $Jobs $($Target -join ' ') > `"$attemptLog`" 2>&1"
+    $code = $LASTEXITCODE
+    Get-Content $attemptLog
+    if ($code -eq 0) { break }
+    $isTransient = Select-String -Path $attemptLog -Pattern $transient -Quiet
+    if (-not $isTransient -or $attempt -ge $Retries) { break }
+    Write-Output "==> transient file-lock failure; retrying in 15 s"
+    Start-Sleep -Seconds 15
+  }
+  Write-Output ("Build {0} in {1:hh\:mm\:ss} after {2} attempt(s) (exit {3})" -f ($(if ($code) { 'FAILED' } else { 'finished' })), $sw.Elapsed, $attempt, $code)
   exit $code
 } finally { Pop-Location }
