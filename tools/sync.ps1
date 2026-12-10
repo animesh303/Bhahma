@@ -31,13 +31,15 @@ try {
     # .gclient is Python; fetch writes single quotes, so accept either quote style.
     $g = $g -replace "[`"']custom_vars[`"']:\s*\{\s*\}", "'custom_vars': { 'checkout_nacl': False, 'checkout_pgo_profiles': False }"
     if ($g -notmatch 'checkout_pgo_profiles') { throw "Could not set custom_vars in $gclientFile; edit it by hand." }
-    Set-Content -Encoding ascii -NoNewline $gclientFile $g
+    [IO.File]::WriteAllText($gclientFile, $g, [Text.Encoding]::ASCII)
   }
 
   Push-Location $Src
   try {
-    $current = (git describe --tags --exact-match 2>$null)
-    if ($current -ne $Pin) {
+    # No stderr redirection here: in PS 5.1 with ErrorActionPreference=Stop, '2>$null' on a native
+    # command turns its stderr into a terminating error. 'git tag --points-at' is silent when empty.
+    $atPin = @(git tag --points-at HEAD) -contains $Pin
+    if (-not $atPin) {
       Invoke-Checked "git fetch tag $Pin" { git fetch --depth 1 origin "refs/tags/${Pin}:refs/tags/${Pin}" }
       if ((git status --porcelain).Length -gt 0) { throw "chromium/src has local changes; commit them to patches (tools\update_patches.py) or reset before switching tags." }
       Invoke-Checked "git checkout $Pin" { git checkout -q "tags/$Pin" }

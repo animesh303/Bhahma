@@ -26,7 +26,7 @@ try {
   # Copy args.gn verbatim; gn re-generates only when it changed.
   $dest = Join-Path $out 'args.gn'
   $new = Get-Content -Raw $argsFile
-  if (-not (Test-Path $dest) -or (Get-Content -Raw $dest) -ne $new) { Set-Content -Encoding ascii -NoNewline $dest $new }
+  if (-not (Test-Path $dest) -or (Get-Content -Raw $dest) -ne $new) { [IO.File]::WriteAllText((Join-Path $Src $dest), $new, [Text.Encoding]::ASCII) }
   gn gen $out
   if ($LASTEXITCODE -ne 0) { throw "gn gen failed ($LASTEXITCODE)" }
   if ($GenOnly) { return }
