@@ -46,7 +46,7 @@ try {
     }
   } finally { Pop-Location }
 
-  Invoke-Checked 'gclient sync' { gclient sync -D --no-history --with_branch_heads=false --with_tags=false }
+  Invoke-Checked 'gclient sync' { gclient sync -D --no-history }
 } finally { Pop-Location }
 
 # Mount //bhahma (directory junction; no admin needed).
