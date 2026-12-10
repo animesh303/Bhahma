@@ -8,7 +8,7 @@ Status values: `todo` · `in-progress` · `blocked` · `done` · `verified`.
 
 | Milestone | Scope | Tasks | Verified |
 |---|---|---|---|
-| M0 | Toolchain and vanilla build | BUILD-T1 to T10 | 0 / 10 |
+| M0 | Toolchain and vanilla build | BUILD-T1 to T10 | 2 / 10 |
 | M1 | Branding, lean defaults, performance page, container spike | LEAN-T1 to T9, COMPAT-T1 to T4, CONT-T1 | 0 / 14 |
 | M2 | Navigation UI | NAV-T1 to T11 | 0 / 11 |
 | M3 | AWS palette, omnibox and ARN linkify | CONT-T2 to T5, PAL-T1 to T8 | 0 / 12 |
@@ -20,14 +20,14 @@ Status values: `todo` · `in-progress` · `blocked` · `done` · `verified`.
 
 | Task | Title | Satisfies | Milestone | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|
-| BUILD-T1 | Repo init and spec set | BUILD-R8 | M0 | in-progress | | |
-| BUILD-T2 | tools/check_specs.ps1 | BUILD-R8 | M0 | todo | | |
-| BUILD-T3 | tools/bootstrap.ps1 | BUILD-R1 | M0 | todo | | |
-| BUILD-T4 | Install VS 2022 and Win11 SDK | BUILD-R1 | M0 | todo | | Needs the user (admin) |
-| BUILD-T5 | Pagefile and Defender exclusion | BUILD-R5 | M0 | todo | | Needs the user (admin) |
-| BUILD-T6 | Pin Chromium and write sync.ps1 | BUILD-R2, BUILD-R3 | M0 | todo | | |
-| BUILD-T7 | Patch tooling | BUILD-R4 | M0 | todo | | |
-| BUILD-T8 | build.ps1 and args | BUILD-R5 | M0 | todo | | |
+| BUILD-T1 | Repo init and spec set | BUILD-R8 | M0 | verified | 2026-12-10: commit 79d0114; check_specs OK | |
+| BUILD-T2 | tools/check_specs.ps1 | BUILD-R8 | M0 | verified | 2026-12-10: exit 0 on specs; negative test (GUARD-T5 row removed) exit 1 with 2 problems | |
+| BUILD-T3 | tools/bootstrap.ps1 | BUILD-R1 | M0 | done | | Installed git, python, depot_tools; flags VS/SDK with exact fix. Idempotency proof after BUILD-T4 |
+| BUILD-T4 | Install VS 2022 and Win11 SDK | BUILD-R1 | M0 | blocked | | Needs the user (admin): run the winget command bootstrap.ps1 prints |
+| BUILD-T5 | Pagefile and Defender exclusion | BUILD-R5 | M0 | blocked | | Needs the user (admin): pagefile is 3 GB, needs 32 GB+; Defender exclusion missing |
+| BUILD-T6 | Pin Chromium and write sync.ps1 | BUILD-R2, BUILD-R3 | M0 | in-progress | | Pinned 160.0.8195.19 (Stable per chromiumdash, 2026-12-10); fetch running, log in sync.log |
+| BUILD-T7 | Patch tooling | BUILD-R4 | M0 | done | | Proof needs checkout and first patch (BUILD-T10) |
+| BUILD-T8 | build.ps1 and args | BUILD-R5 | M0 | done | | Proof (gn gen) needs VS and checkout |
 | BUILD-T9 | First vanilla build | BUILD-R6 | M0 | todo | | 8–15 h on 16 GB |
 | BUILD-T10 | //bhahma skeleton and test targets | BUILD-R3, BUILD-R7 | M0 | todo | | |
 | LEAN-T1 | Audit pref and feature names | LEAN-R1, LEAN-R2, LEAN-R3, LEAN-R4, LEAN-R5, LEAN-R6, LEAN-R7 | M1 | todo | | |
