@@ -1,0 +1,48 @@
+# 03 Navigation UI: design
+
+Requirements: NAV-R1 to NAV-R10.
+
+## Vertical rail (R1–R3)
+- Recent Chromium tags have an upstream vertical-tabs effort. **First check the pinned tag.** If upstream vertical tabs exist behind a feature flag, enable it and restyle (lowest patch cost). Otherwise build our own:
+- `src/bhahma/browser/ui/views/tabs/vertical_tab_rail_view.{h,cc}`
+  - It observes `TabStripModel` as a `TabStripModelObserver` and renders one `VerticalTabView` per tab.
+  - Groups map to `TabGroupModel` and are shown as `SpaceHeaderView`.
+  - Drag-reorder calls `TabStripModel::MoveWebContentsAt`.
+  - It keeps no model state of its own, so extensions and session restore are unaffected.
+- **Hook** (`0010-ui-vertical-rail-slot.patch`): `BrowserView` lays out the rail as a left child, and hides `TabStripRegionView` when the `bhahma.tabs.vertical` pref is true. `BrowserNonClientFrameView` collapses the tab strip row, which gives R3.
+- The context menu reuses `TabMenuModel`, so its items match upstream.
+
+## Focus mode (R4)
+- The `bhahma::FocusModeController` is per `Browser`. It toggles the visibility of the toolbar and the rail, and adds edge hot-zones as `views::View` overlays 4 px wide.
+- A new `IDC_BHAHMA_FOCUS_MODE` command is added in `bhahma_command_ids.h`. It is hooked into `BrowserCommandController` and the accelerator table (`0011-ui-commands.patch`).
+
+## Command palette (R5)
+- A WebUI bubble (`chrome://bhahma-palette`) is hosted in a `WebUIBubbleDialogView` anchored to the top centre. It is pre-warmed only after first use, so it costs nothing until it is used.
+- The Mojo interface `bhahma.mojom.PaletteHandler { Query(string) => array<Result>; Activate(id) }`.
+- C++ `PaletteProvider` interface:
+  - `TabsProvider` (TabStripModel across windows)
+  - `HistoryProvider` (`HistoryService::QueryHistory`, max 50)
+  - `BookmarksProvider` (`BookmarkModel::GetBookmarksMatching`)
+  - `CommandsProvider` (a static table of IDC commands with labels)
+  - `SettingsProvider` (a static list of settings sub-pages)
+  - `ExtensionActionsProvider` (`ExtensionActionManager`)
+  - `AwsProvider` (from the PAL spec, registered only if AWS mode is on)
+- Ranking is a fuzzy score (subsequence plus prefix bonus) multiplied by a type weight and a recency bonus. The scoring code lives in `src/bhahma/components/palette/fuzzy_match.{h,cc}` and is unit-tested.
+- `Ctrl+K` is bound through the accelerator table. When focus is in the omnibox, Ctrl+K keeps its upstream behaviour (search).
+
+## Split view (R6)
+Enable the upstream side-by-side or split-view feature through the LEAN feature-override list (`OVERRIDE_ENABLE`). No custom code.
+
+## NTP (R7)
+- `chrome://newtab` is replaced through the `chrome_web_ui_configs.cc` hook with a `bhahma-ntp` WebUI. It uses Lit and TopSites (local), plus `TabRestoreService`.
+- There is no OneGoogleBar, no doodle and no remote iframe.
+- An extension that overrides the NTP still wins, which is standard `chrome_url_overrides` behaviour.
+
+## MRU switching (R8)
+`bhahma::MruTabTracker` keeps an activation-order list per Browser. Ctrl+Tab is intercepted only when the pref is on, and a `views` overlay lists the top 8.
+
+## Link hints (R9)
+A small content script is shipped inside the component extension from the PAL design. Its `content_scripts` are registered dynamically through `chrome.scripting.registerContentScripts` only when the pref is on.
+
+## Theming (R10)
+The new colour IDs (`kColorBhahmaRail*`, `kColorBhahmaPalette*`) are added through a mixer in `src/bhahma/browser/ui/color/bhahma_color_mixer.cc`. Each is derived from upstream theme colours, so that CWS themes flow through. WebUI uses `chrome://theme/colors.css`.

@@ -1,0 +1,7 @@
+/chromium/
+/depot_tools/
+/out/
+*.log
+.vscode/
+.idea/
+Thumbs.db

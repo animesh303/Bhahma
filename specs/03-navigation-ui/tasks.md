@@ -1,0 +1,46 @@
+# 03 Navigation UI: tasks
+
+### NAV-T1 Spike: check upstream vertical tabs and split view in the pinned tag
+Record the result in design.md.
+- Satisfies: NAV-R1, NAV-R6
+- Proof: A design.md section "Spike result" with the feature names and the decision.
+
+### NAV-T2 Build the vertical rail view and the BrowserView hook
+- Satisfies: NAV-R1, NAV-R3
+- Proof: `VerticalRail*` browser tests: add, remove, move, group and pin tabs; toggle back to horizontal.
+
+### NAV-T3 Present tab groups as Spaces in the rail
+- Satisfies: NAV-R2
+- Proof: The `VerticalRailGroups*` browser test. Manual check with a tab-group extension.
+
+### NAV-T4 Add the Focus mode controller and command
+- Satisfies: NAV-R4
+- Proof: The `FocusMode*` browser test.
+
+### NAV-T5 Write the fuzzy_match component and unit tests
+- Satisfies: NAV-R5
+- Proof: `bhahma_unittests --gtest_filter=FuzzyMatch*`, plus a perf test of 10k entries in under 50 ms.
+
+### NAV-T6 Build the palette WebUI, the Mojo handler and the core providers
+- Satisfies: NAV-R5
+- Proof: The `Palette*` browser test, with an interactive_ui_test for Ctrl+K open latency.
+
+### NAV-T7 Enable split view
+- Satisfies: NAV-R6
+- Proof: A feature-state test, plus a manual check.
+
+### NAV-T8 Build the local NTP WebUI
+- Satisfies: NAV-R7
+- Proof: The `BhahmaNtp*` browser test asserts there are no network requests. Manual FCP check.
+
+### NAV-T9 Add the MRU tracker and Ctrl+Tab overlay
+- Satisfies: NAV-R8
+- Proof: The `MruTabs*` browser test.
+
+### NAV-T10 Add link hints (optional)
+- Satisfies: NAV-R9
+- Proof: A manual check, plus a browser test that no script is registered while the pref is off.
+
+### NAV-T11 Add the colour mixer and theme verification
+- Satisfies: NAV-R10
+- Proof: Manual check with two CWS themes, with screenshots attached in Evidence.
