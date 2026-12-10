@@ -23,7 +23,7 @@ d:\Bhahma\
 | Script | Behaviour |
 |---|---|
 | `tools/bootstrap.ps1` | 1. `vswhere` checks for VS 2022 with `Microsoft.VisualStudio.Workload.NativeDesktop` and the Windows SDK named by `SDK_VERSION` in the pinned `build/vs_toolchain.py` (checked once the checkout exists); it fails with the install command if they are missing. 2. Installs Git and Python through `winget` at user scope if they are missing. 3. Clones depot_tools if missing. 4. Runs `git config --global core.longpaths true` and the related depot_tools git settings. 5. Checks that the D: pagefile is at least 32 GB and warns if not. 6. Checks for a Defender exclusion and prints the admin command if it is missing. |
-| `tools/sync.ps1` | First run: `fetch --nohooks --no-history chromium` inside `chromium\`. Every run: `git fetch --depth 1 origin tag <pin>` → `git checkout <pin>` → `gclient sync -D --no-history --with_branch_heads=false` → create the junction → `apply_patches.py`. |
+| `tools/sync.ps1` | First run: `fetch --nohooks --no-history chromium` inside `chromium\`. Every run: `git fetch --depth 1 origin tag <pin>` → `git checkout <pin>` → `gclient sync -D --no-history --jobs 8` (up to 5 attempts; gclient resumes) → create the junction and add `/bhahma` to `chromium/src/.git/info/exclude` → `apply_patches.py`. Long runs should be launched as a detached process (see docs/building.md). |
 | `tools/apply_patches.py` | Applies `patches/*.patch` in lexical order with `git apply --3way`, and stops at the first failure. |
 | `tools/update_patches.py` | For each file in `patches/series.txt`, regenerates the diff of the listed upstream paths. |
 | `tools/build.ps1` | `gn gen out\<cfg> --args=<contents of tools/args/<cfg>.gn>` then `autoninja -C out\<cfg> <target> -j <Jobs>`. |
