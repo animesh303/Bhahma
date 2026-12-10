@@ -20,7 +20,7 @@ Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass',
 | Visual Studio C++ tools and Windows SDK 10.0.26100 | Compiler, linker, SDK | The command `bootstrap.ps1` prints |
 | SDK "Debugging Tools for Windows" | Required by the build | Settings > Apps > Windows Software Development Kit > Modify |
 | Pagefile of at least 32 GB | 16 GB RAM is not enough to link | `sysdm.cpl` > Advanced > Performance > Virtual memory |
-| Defender exclusion for `chromium\` | Builds are 2–3× slower without it | `Add-MpPreference -ExclusionPath "D:\Bhahma\chromium"` |
+| Antivirus exclusion for `chromium\` and `depot_tools\` | Builds are 2–3× slower without it, and git can fail with "Permission denied" | Defender: `Add-MpPreference -ExclusionPath "D:\Bhahma\chromium"`. If another antivirus (e.g. Norton) is active, Defender is off and you must add the exclusion in that product instead. |
 | **Smart App Control off** | SAC blocks the unsigned binaries depot_tools downloads (`vpython3.exe`, gn, ninja, clang). Chromium cannot sync or build while it is enforced. | Windows Security > App & browser control > Smart App Control settings > Off |
 
 ### About Smart App Control
@@ -38,3 +38,4 @@ Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass',
 | Script dies on a harmless git message | PS 5.1 with `ErrorActionPreference=Stop` turns redirected native stderr (`2>$null`) into an error | Don't redirect native stderr in scripts. Use commands that are silent on the "empty" case. |
 | uv/vpython: `invalid peer certificate: UnknownIssuer` | Antivirus HTTPS scanning (here: Norton Web/Mail Shield) re-signs TLS with a root only in the Windows store; uv uses its own bundled roots | `tools/env.ps1` sets `UV_NATIVE_TLS=1` so uv uses the Windows store |
 | gclient/gsutil: `CERTIFICATE_VERIFY_FAILED ... unable to get local issuer certificate` | Same antivirus HTTPS scanning; gsutil and Python use bundled CA lists | `tools/env.ps1` builds `out/certs/ca-bundle.pem` (Windows trusted roots + gsutil's list) and sets `BOTO_CONFIG`, `SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE` for build processes only |
+| git: `could not write config file .git/config: Permission denied` during sync | A third-party antivirus (here Norton, real-time on; Defender is off, so Defender exclusions do nothing) locks freshly written files | Exclude `D:\Bhahma\chromium` and `D:\Bhahma\depot_tools` in that antivirus. `sync.ps1` retries gclient up to 3 times. |

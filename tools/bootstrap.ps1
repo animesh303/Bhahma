@@ -98,6 +98,12 @@ $pfGb = [math]::Round((($pf | Measure-Object AllocatedBaseSize -Sum).Sum) / 1024
 if ($ramGb -ge 32 -or $pfGb -ge 32) { Write-Ok "RAM $ramGb GB, pagefile $pfGb GB" }
 else { Write-Warn "RAM $ramGb GB, pagefile $pfGb GB: set a pagefile of at least 32 GB (System Properties > Advanced > Performance > Virtual memory). See constraint C1." }
 
+# A third-party antivirus with real-time scanning makes Defender exclusions irrelevant.
+$otherAv = Get-CimInstance -Namespace root/SecurityCenter2 -ClassName AntiVirusProduct -ErrorAction SilentlyContinue |
+  Where-Object { $_.displayName -notmatch 'Defender' -and ('{0:X6}' -f $_.productState).Substring(2, 2) -eq '10' }
+foreach ($av in $otherAv) {
+  Write-Warn "$($av.displayName) does real-time scanning: exclude $ChromiumDir and $DepotTools in its settings (Defender exclusions do not apply). Without it builds are much slower and git can fail with 'Permission denied'."
+}
 try {
   $excl = (Get-MpPreference -ErrorAction Stop).ExclusionPath
   if ($excl -and ($excl | Where-Object { $ChromiumDir -like "$_*" })) { Write-Ok "Defender exclusion covers $ChromiumDir" }

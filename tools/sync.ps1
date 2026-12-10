@@ -46,7 +46,15 @@ try {
     }
   } finally { Pop-Location }
 
-  Invoke-Checked 'gclient sync' { gclient sync -D --no-history }
+  # Retries: antivirus real-time scanning can transiently lock files git just created
+  # ("could not write config file .git/config: Permission denied"). gclient resumes.
+  for ($attempt = 1; ; $attempt++) {
+    Write-Output "==> gclient sync (attempt $attempt)"
+    gclient sync -D --no-history
+    if ($LASTEXITCODE -eq 0) { break }
+    if ($attempt -ge 3) { throw "gclient sync failed (exit $LASTEXITCODE) after $attempt attempts" }
+    Start-Sleep -Seconds 20
+  }
 } finally { Pop-Location }
 
 # Mount //bhahma (directory junction; no admin needed).
