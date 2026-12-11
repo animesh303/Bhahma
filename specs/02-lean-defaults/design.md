@@ -60,6 +60,14 @@ The catalog in `src/bhahma/browser/lean/lean_catalog.cc` holds these entries. "S
   3. Repeat 3× and output a CSV.
 - Idle network check: launch with `--log-net-log=<file>`, filter the URLs, and diff them against `tools/idle_allowlist.txt`.
 
+## Idle network findings (LEAN-T5, 2026-12-11)
+- Unbranded builds make no variations or metrics requests.
+- The default new tab page is Google-backed while Google is the default search engine. The catalog turns off three NTP features (OneGoogleBar, logo, middle-slot promo, LEAN-R11), which removes the gstatic, play and ogads traffic.
+- Still left, all from that NTP: `www.google.com/async/ddljson` (doodle API, fetched even with the logo hidden), `/async/folae` and `/complete/s` (zero-suggest prefetch). NAV-T8's local NTP replaces the page, so LEAN-T5 waits on NAV-T8 rather than chasing more flags.
+
+## Stock comparison (LEAN-T9)
+"Stock" means the same tag with upstream defaults. Plan: a `--bhahma-upstream-defaults` switch that makes `OverrideDefaultPrefs()` and `GetFeatureOverrides()` no-ops, so one release binary can be measured both ways without a second full build. Branding and UI differences do not affect the memory measured at the default settings.
+
 ## Risks
 | Risk | Mitigation |
 |---|---|

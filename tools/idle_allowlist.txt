@@ -1,0 +1,24 @@
+# Hosts the browser may contact while idle on the new tab page (LEAN-R11).
+# One regular expression per line, matched against the host name.
+# Everything else that shows up in tools/idle_netcheck.ps1 is reported.
+
+# Safe Browsing list updates (security).
+^safebrowsing\.googleapis\.com$
+^safebrowsing\.google\.com$
+^sb-ssl\.google\.com$
+
+# Component updates for security-relevant components (CRLSet, certificate
+# lists, Safe Browsing data). The component updater talks to these hosts.
+^update\.googleapis\.com$
+^clients2\.google\.com$
+^edgedl\.me\.gvt1\.com$
+^redirector\.gvt1\.com$
+^r\d+---sn-[a-z0-9-]+\.gvt1\.com$
+^dl\.google\.com$
+
+# Network time (clients2.google.com/time/1/current, allowlisted above): used to
+# detect a wrong system clock for certificate checks.
+
+# Windows proxy auto-discovery (WPAD) looks up the local name "wpad". It is
+# the OS proxy setting, not a Google service.
+^wpad$

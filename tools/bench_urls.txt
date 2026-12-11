@@ -1,0 +1,22 @@
+# Benchmark URL set for tools/bench_memory.ps1 (LEAN-R10, PKG-R4).
+# 20 widely used, stable public pages of mixed weight. One URL per line.
+https://en.wikipedia.org/wiki/Web_browser
+https://en.wikipedia.org/wiki/Chromium_(web_browser)
+https://developer.mozilla.org/en-US/docs/Web/JavaScript
+https://developer.mozilla.org/en-US/docs/Web/CSS
+https://docs.aws.amazon.com/ec2/
+https://docs.aws.amazon.com/lambda/
+https://aws.amazon.com/s3/
+https://github.com/chromium/chromium
+https://github.com/microsoft/vscode
+https://stackoverflow.com/questions
+https://news.ycombinator.com/
+https://www.bbc.com/news
+https://www.theguardian.com/international
+https://www.reuters.com/
+https://www.python.org/
+https://nodejs.org/en
+https://www.rust-lang.org/
+https://go.dev/
+https://www.youtube.com/
+https://www.reddit.com/r/programming/

@@ -6,6 +6,7 @@
 #include "components/lens/lens_features.h"
 #include "components/optimization_guide/core/optimization_guide_features.h"
 #include "components/performance_manager/public/features.h"
+#include "components/search/ntp_features.h"
 
 namespace bhahma::lean {
 
@@ -182,6 +183,40 @@ std::vector<LeanItem> BuildCatalog() {
       .pref_name = "user_experience_metrics.reporting_enabled",
       .value_type = ValueType::kBool,
       .default_value = 0,
+  });
+
+  // LEAN-R11: the default new tab page stays off Google's servers while idle.
+  // (M2 replaces it with Bhahma's local NTP; these cover the meantime.)
+  items.push_back({
+      .id = "ntp_google_bar",
+      .requirement = "LEAN-R11",
+      .label = "Google bar on the new tab page",
+      .cost_note = "Fetches the Google account bar and its scripts on every new "
+                   "tab.",
+      .kind = Kind::kFeature,
+      .feature = &ntp_features::kNtpOneGoogleBar,
+      .feature_enabled = false,
+      .restart_required = true,
+  });
+  items.push_back({
+      .id = "ntp_doodle",
+      .requirement = "LEAN-R11",
+      .label = "Google logo and doodles on the new tab page",
+      .cost_note = "Fetches the daily doodle from Google.",
+      .kind = Kind::kFeature,
+      .feature = &ntp_features::kNtpLogo,
+      .feature_enabled = false,
+      .restart_required = true,
+  });
+  items.push_back({
+      .id = "ntp_promos",
+      .requirement = "LEAN-R11",
+      .label = "Promotions on the new tab page",
+      .cost_note = "Fetches promotional messages from Google.",
+      .kind = Kind::kFeature,
+      .feature = &ntp_features::kNtpMiddleSlotPromo,
+      .feature_enabled = false,
+      .restart_required = true,
   });
 
   // COMPAT-R5: browser sign-in needs Google API keys a fork does not have.
