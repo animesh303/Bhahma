@@ -28,4 +28,4 @@ src/bhahma/browser/ui/views/side_panel/
 - Results are cached in the `bhahma.aws.cost_cache` pref, keyed by account ID, with a timestamp.
 
 ## History redaction (PANEL-R2 AC4)
-Before saving a command, these are redacted: any argument after `--secret*`, `--password*` or `--*token*`, `--cli-input-json` contents, and values that match the `AKIA`/`ASIA` access-key regex.
+Before saving a command, these are redacted (`components/aws/cli_args`): the value of any option whose name contains `secret`, `password` or `token` (so `--master-user-password` too), `--cli-input-json`/`--cli-input-yaml` contents, the value in `configure set <secret name> <value>`, and AWS access key IDs (`AKIA`/`ASIA` + 16). The CLI input must start with `aws` and is tokenised without a shell (`ParseAwsCommand`).

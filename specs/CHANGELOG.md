@@ -3,6 +3,7 @@
 Newest first. Every scope or requirement change gets an entry with the affected IDs.
 
 ## 2026-12-11 (evening)
+- PANEL-R2 AC4 design: history redaction covers any option whose name contains secret, password or token (the earlier `--password*` prefix rule missed `--master-user-password`), plus `--cli-input-yaml` and `configure set` secrets. AC2: typed input must start with `aws`.
 - GUARD-R4: `deploy`, `execute` (CloudFormation deploy and change sets) and `s3 rb` count as mutating; `... help` never does.
 - PAL-R3 design: services.json is embedded in the binary at build time (embed_json.py) and parsed on first use, instead of a grit resource, so //bhahma/components/aws stays free of //base. The catalog lives in components/aws/resources/.
 - LEAN-R1 AC3: the aggressive Memory Saver discard time is a Bhahma setting (10 min, 30 min, 1 h, 2 h; default 30 min) instead of upstream's fixed 2 hours. Hook patch 0011.

@@ -28,6 +28,8 @@ static_library("aws") {
     "aws_config_parser.cc",
     "aws_config_parser.h",
     "aws_profile.h",
+    "cli_args.cc",
+    "cli_args.h",
     "cli_mutation.cc",
     "cli_mutation.h",
     "service_catalog.cc",
@@ -42,6 +44,7 @@ source_set("unit_tests") {
     "arn_console_url_unittest.cc",
     "arn_unittest.cc",
     "aws_config_parser_unittest.cc",
+    "cli_args_unittest.cc",
     "cli_mutation_unittest.cc",
     "service_catalog_unittest.cc",
   ]

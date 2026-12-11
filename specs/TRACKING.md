@@ -80,7 +80,7 @@ Status values: `todo` · `in-progress` · `blocked` · `done` · `verified`.
 | PANEL-T1 | Side panel entry | PANEL-R1 | M5 | todo | | |
 | PANEL-T2 | Panel WebUI shell and Mojo | PANEL-R1 | M5 | todo | | |
 | PANEL-T3 | CLI tab | PANEL-R2 | M5 | todo | | |
-| PANEL-T4 | CLI history redaction | PANEL-R2 | M5 | todo | | |
+| PANEL-T4 | CLI history redaction | PANEL-R2 | M5 | in-progress | 2026-12-11: components/aws/cli_args (tokeniser, aws-only input, redaction); quickcheck CliInputTest 3/3, CliHistoryRedactionTest 5/5 pass | Storing the last 50 commands per container in prefs waits for the panel (PANEL-T2/T3) |
 | PANEL-T5 | Logs tab | PANEL-R3 | M5 | todo | | |
 | PANEL-T6 | Cost tab | PANEL-R4 | M5 | todo | | |
 | PANEL-T7 | CLI detection | PANEL-R5 | M5 | todo | | |
