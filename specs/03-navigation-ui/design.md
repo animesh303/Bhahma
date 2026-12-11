@@ -22,6 +22,13 @@ Superseded by the spike result below: upstream vertical tabs are used. The origi
 - The `bhahma::FocusModeController` is per `Browser`. It toggles the visibility of the toolbar and the rail, and adds edge hot-zones as `views::View` overlays 4 px wide.
 - A new `IDC_BHAHMA_FOCUS_MODE` command is added in `bhahma_command_ids.h`. It is hooked into `BrowserCommandController` and the accelerator table (`0011-ui-commands.patch`).
 
+### As built (2026-12-12)
+- **Hiding.** Patch 0014 adds a Focus mode flag to `WindowFeatureController`. While it is set, a normal window does not support the tab strip, toolbar or location bar features, exactly as in fullscreen. `BrowserView` then lays out as it does in fullscreen, after `ToolbarSizeChanged()` and `BrowserFrameView::OnFullscreenStateChanged()`. No view is removed or re-created, so toggling is one relayout.
+- **Commands stay on.** `BrowserCommandController::IsShowingMainUI()` and `IsShowingLocationBar()` ask `SupportsWindowFeatureIgnoringFocusMode()`, so Ctrl+L, Ctrl+K, Ctrl+T and the rest still work while the toolbar is hidden.
+- **Command.** `IDC_BHAHMA_FOCUS_MODE` (39091) on Ctrl+Shift+F, in patch 0012 next to the palette command. It is enabled for normal windows that are not fullscreen.
+- **Reveal.** No overlay views: a `views::EventMonitor` on the window watches mouse moves. The pointer within 4 px of the window's top or left edge reveals the toolbar and rail. Once revealed, they hide again when the pointer is more than 24 px outside the toolbar and rail and keyboard focus is not in them. A `FocusChangeListener` reveals them when focus enters the toolbar or rail (Ctrl+L, Alt+Shift+T, F6).
+- **Scope.** The state is per window and kept only while the window is open. It is not a pref, so a new window or a restart starts with Focus mode off.
+
 ## Command palette (R5)
 - A WebUI bubble (`chrome://bhahma-palette`) is hosted in a `WebUIBubbleDialogView` anchored to the top centre. It is pre-warmed only after first use, so it costs nothing until it is used.
 - The Mojo interface `bhahma.mojom.PaletteHandler { Query(string) => array<Result>; Activate(id) }`.
@@ -48,8 +55,10 @@ Superseded by the spike result below: upstream vertical tabs are used. The origi
 Enable the upstream side-by-side or split-view feature through the LEAN feature-override list (`OVERRIDE_ENABLE`). No custom code.
 
 ## NTP (R7)
-- `chrome://newtab` is replaced through the `chrome_web_ui_configs.cc` hook with a `bhahma-ntp` WebUI. It uses Lit and TopSites (local), plus `TabRestoreService`.
-- There is no OneGoogleBar, no doodle and no remote iframe.
+- As built (NAV-T8, 2026-12-12): hook patch 0013 makes `search::NewTabURLDetails::ForProfile` return `chrome://bhahma-ntp/` for regular profiles, whatever the search engine; the location bar keeps showing the new tab page. Patch 0008 registers the WebUI. `--bhahma-upstream-defaults` keeps Chromium's NTP.
+- The page is plain TypeScript (no Lit): up to 8 shortcuts from TopSites (local history) and up to 5 recently closed tabs, windows or groups from `TabRestoreService`, restored into the window on click. Favicons come from `chrome://favicon2` with `allowGoogleServerFallback=0`. Colours come from `chrome://theme/colors.css` (NAV-R10).
+- There is no OneGoogleBar, no doodle, no search box and no remote iframe. Search is the location bar's.
+- The location bar itself prefetched search suggestions on every new tab (www.google.com/complete/s). The lean catalog now has search suggestions (`search.suggest_enabled`) off by default (LEAN-R11), which stops it.
 - An extension that overrides the NTP still wins, which is standard `chrome_url_overrides` behaviour.
 
 ## MRU switching (R8)

@@ -27,7 +27,7 @@ The browser SHALL NOT download Optimization Guide or on-device foundation models
 - AC1: There is no `OptGuideOnDeviceModel` directory (or equivalent) in a fresh profile after 10 minutes idle.
 
 ### LEAN-R6 Optional Google-service features off
-Translate, Lens, Shopping/price tracking, Journeys/history clusters, Live Caption and Media Router/Cast SHALL default to off.
+Translate, Lens, Shopping/price tracking, Journeys/history clusters, Live Caption, Media Router/Cast and AI Mode in the address bar SHALL default to off.
 - AC1: Each one is off in a fresh profile. Turning it on in bhahma://performance makes it work.
 
 ### LEAN-R7 Telemetry and variations off

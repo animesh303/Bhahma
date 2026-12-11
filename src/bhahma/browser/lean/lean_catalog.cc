@@ -8,6 +8,7 @@
 #include "base/no_destructor.h"
 #include "bhahma/browser/lean/lean_prefs.h"
 #include "components/lens/lens_features.h"
+#include "components/omnibox/browser/aim_eligibility_service_features.h"
 #include "components/optimization_guide/core/optimization_guide_features.h"
 #include "components/performance_manager/public/features.h"
 #include "components/search/ntp_features.h"
@@ -155,6 +156,35 @@ std::vector<LeanItem> BuildCatalog() {
   });
 
   // LEAN-R6: optional Google-service features off.
+  // LEAN-R11: search suggestions send what is typed in the location bar to
+  // the search engine, and on a new tab Chromium prefetches suggestions for an
+  // empty query (www.google.com/complete/s), even while idle.
+  items.push_back({
+      .id = "search_suggestions",
+      .requirement = "LEAN-R11",
+      .label = "Search suggestions in the address bar",
+      .cost_note = "Sends what you type, and an empty query on each new tab, "
+                   "to your search engine.",
+      .kind = Kind::kPref,
+      .scope = Scope::kProfile,
+      .pref_name = "search.suggest_enabled",
+      .value_type = ValueType::kBool,
+      .default_value = 0,
+  });
+  // LEAN-R6: AI Mode in the address bar. While it is on, Chromium asks
+  // www.google.com/async/folae whether the profile is eligible, at startup and
+  // again while idle. kAimEnabled is its kill switch.
+  items.push_back({
+      .id = "ai_mode",
+      .requirement = "LEAN-R6",
+      .label = "AI Mode in the address bar",
+      .cost_note = "Checks your eligibility with Google at startup and in the "
+                   "background.",
+      .kind = Kind::kFeature,
+      .feature = &omnibox::kAimEnabled,
+      .feature_enabled = false,
+      .restart_required = true,
+  });
   items.push_back({
       .id = "translate",
       .requirement = "LEAN-R6",

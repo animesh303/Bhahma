@@ -1,0 +1,60 @@
+# Copyright 2026 The Bhahma Authors.
+#
+# Focus mode (NAV-T4). Hook patch 0012 calls ToggleFocusMode() from
+# chrome/browser/ui/browser_actions.cc; hook patch 0014 lets it hide the
+# toolbar and tab strip through WindowFeatureController.
+
+import("//build/config/ui.gni")
+
+assert(toolkit_views)
+
+source_set("focus_mode") {
+  sources = [
+    "focus_mode_controller.cc",
+    "focus_mode_controller.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//ui/events",
+    "//ui/views",
+  ]
+
+  deps = [
+    "//chrome/app:command_ids",
+    "//chrome/browser/ui:accelerator_table",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/views/frame:browser_frame_view",
+    "//chrome/browser/ui/views/frame:browser_view_header",
+    "//chrome/browser/ui/views/frame:browser_widget",
+    "//chrome/browser/ui/views/frame:top_container_view",
+    "//chrome/browser/ui/window_feature_controller",
+    "//ui/display",
+    "//ui/gfx/geometry",
+  ]
+}
+
+source_set("browser_tests") {
+  testonly = true
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+
+  sources = [ "focus_mode_browsertest.cc" ]
+
+  deps = [
+    ":focus_mode",
+    "//base",
+    "//chrome/app:command_ids",
+    "//chrome/browser",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/views/frame:browser_view_header",
+    "//chrome/browser/ui/views/frame:top_container_view",
+    "//chrome/browser/ui/views/frame:vertical_tab_strip_region_view",
+    "//chrome/browser/ui/window_feature_controller",
+    "//chrome/test:test_support",
+    "//content/test:test_support",
+    "//testing/gtest",
+    "//ui/aura",
+    "//ui/events",
+    "//ui/views",
+  ]
+}

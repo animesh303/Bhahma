@@ -1,0 +1,66 @@
+# Copyright 2026 The Bhahma Authors.
+#
+# Bhahma's local new tab page (NAV-T8). Hook patch 0008 registers the config
+# and the Mojo binder; hook patch 0013 points chrome://newtab at it.
+
+import("//mojo/public/tools/bindings/mojom.gni")
+
+mojom("mojom") {
+  sources = [ "ntp.mojom" ]
+  webui_module_path = "/"
+}
+
+source_set("ntp") {
+  sources = [
+    "ntp_handler.cc",
+    "ntp_handler.h",
+    "ntp_ui.cc",
+    "ntp_ui.h",
+  ]
+
+  public_deps = [
+    ":mojom",
+    "//bhahma/components/url",
+  ]
+
+  deps = [
+    "//base",
+    "//bhahma/browser/resources/ntp:resources",
+    "//chrome/browser/history",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/sessions",
+    "//chrome/browser/ui:browser_live_tab_context",
+    "//chrome/browser/ui/webui:theme_source",
+    "//chrome/browser/ui/webui:favicon_source",
+    "//components/favicon_base",
+    "//components/history/core/browser",
+    "//components/sessions",
+    "//content/public/browser",
+    "//content/public/common",
+    "//mojo/public/cpp/bindings",
+    "//ui/base/mojom",
+    "//ui/webui",
+    "//url",
+  ]
+}
+
+source_set("browser_tests") {
+  testonly = true
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+
+  sources = [ "ntp_browsertest.cc" ]
+
+  deps = [
+    ":ntp",
+    "//base",
+    "//chrome/browser",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/test:test_support",
+    "//content/public/browser",
+    "//content/test:test_support",
+    "//net:test_support",
+    "//testing/gtest",
+    "//url",
+  ]
+}

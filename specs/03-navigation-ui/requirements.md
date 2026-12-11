@@ -18,7 +18,7 @@ WHILE the vertical rail is active the toolbar SHALL be a single row: back/forwar
 
 ### NAV-R4 Focus mode
 WHEN the user presses `Ctrl+Shift+F` THEN the browser SHALL hide the toolbar and the rail until the pointer touches the top or left edge, or a keyboard shortcut needs them.
-- AC1: Toggling it is instant (no relayout jank over 1 frame budget) and persists for each window.
+- AC1: Toggling it is instant (no relayout jank over 1 frame budget). It applies to one window and lasts while that window is open; new windows start with it off. The hidden toolbar's keyboard shortcuts keep working.
 
 ### NAV-R5 Command palette
 WHEN the user presses `Ctrl+K` THEN a command palette SHALL open within 100 ms. It fuzzy-searches open tabs, history, bookmarks, browser commands, settings pages and extension actions.

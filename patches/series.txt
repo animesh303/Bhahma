@@ -13,3 +13,5 @@
 0010-toolbar-tab-memory-button.patch
 0011-memory-saver-bhahma-discard-time.patch
 0012-ui-bhahma-command-palette.patch
+0013-ntp-bhahma-local-new-tab-page.patch
+0014-ui-bhahma-focus-mode.patch

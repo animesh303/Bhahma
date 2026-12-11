@@ -1,0 +1,30 @@
+// Copyright 2026 The Bhahma Authors.
+
+// Bhahma's local new tab page (NAV-R7).
+module bhahma.ntp.mojom;
+
+// A most-visited site, from local history.
+struct Shortcut {
+  // Always http or https.
+  string url;
+  string title;
+};
+
+// A recently closed tab, window or tab group.
+struct ClosedEntry {
+  int32 id;
+  string title;
+  // The (first) tab's URL; may be empty.
+  string url;
+  // 1 for a tab; the number of tabs for a window or group.
+  int32 tab_count;
+};
+
+interface PageHandler {
+  // At most 8, most visited first.
+  GetShortcuts() => (array<Shortcut> shortcuts);
+  // At most 5, most recently closed first.
+  GetRecentlyClosed() => (array<ClosedEntry> entries);
+  // Restores the entry into this window. Unknown ids are ignored.
+  RestoreClosed(int32 id);
+};

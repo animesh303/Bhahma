@@ -34,4 +34,8 @@ void OverrideDefaultPrefs(PrefRegistrySimple* registry) {
   SetBoolDefault(registry, kVerticalTabsCollapsedPref, true);
 }
 
+bool UseLocalNtp() {
+  return !lean::UseUpstreamDefaults();
+}
+
 }  // namespace bhahma::nav

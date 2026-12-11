@@ -19,6 +19,10 @@ inline constexpr char kBhahmaScheme[] = "bhahma";
 inline constexpr char kPerformanceHost[] = "bhahma-performance";
 inline constexpr char kPerformanceURL[] = "chrome://bhahma-performance/";
 
+// The local new tab page (NAV-R7). chrome://newtab is rewritten to it.
+inline constexpr char kNtpHost[] = "bhahma-ntp";
+inline constexpr char kNtpURL[] = "chrome://bhahma-ntp/";
+
 // Maps typed text such as "bhahma://performance", "BHAHMA:performance/x?y" or
 // "bhahma://performance#z" to "chrome://bhahma-performance/x?y" (and so on).
 // Returns std::nullopt for anything else, including the Windows direct-launch

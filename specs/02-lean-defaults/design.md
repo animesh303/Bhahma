@@ -24,10 +24,12 @@ The catalog in `src/bhahma/browser/lean/lean_catalog.cc` holds these entries. "S
 | R4 | pref | `background_mode.enabled` | local state | false | true | `chrome/common/pref_names.h`, registered in `chrome/browser/background/extensions/background_mode_manager.cc` |
 | R5 | pref | `optimization_guide.gen_ai_local_foundational_model_settings` | local state | 1 (`kDisallowed`) | 0 (allowed) | `components/optimization_guide/core/model_execution/on_device_prefs.{h,cc}` |
 | R5 | feature | `optimization_guide::features::kOptimizationTargetPrediction` | — | disabled | enabled | `components/optimization_guide/core/optimization_guide_features.h` |
+| R11 | pref | `search.suggest_enabled` | profile | false | true | `chrome/common/pref_names.h` (`kSearchSuggestEnabled`). Off stops the new-tab zero-suggest prefetch to www.google.com/complete/s and typed-query suggestions |
 | R6 | pref | `translate.enabled` | profile | false | true | `components/translate/core/browser/translate_pref_names.h`, registered in `chrome/browser/ui/browser_ui_prefs.cc` |
 | R6 | feature | `lens::features::kLensStandalone`, `kLensOverlay` | — | disabled | enabled | `components/lens/lens_features.h` |
 | R6 | pref | `history_clusters.visible` (Journeys) | profile | false | true | `components/history_clusters/core/history_clusters_prefs.cc` |
 | R6 | pref | `media_router.enable_media_router` | profile | false | true | `chrome/common/pref_names.h`, registered in `chrome/browser/profiles/profile_impl.cc` |
+| R6 | feature | `omnibox::kAimEnabled` (AI Mode) | — | disabled | enabled | `components/omnibox/browser/aim_eligibility_service_features.cc`. Its kill switch: off stops the eligibility requests to www.google.com/async/folae at startup and while idle (found by the 2026-12-12 idle check) |
 | R6 | — | Shopping list: `commerce::kShoppingList` | — | no change needed | disabled | `components/commerce/core/commerce_feature_list.cc` |
 | R6 | — | Live Caption: `accessibility.captions.live_caption_enabled` | — | no change needed | false | `components/live_caption/live_caption_controller.cc` |
 | R7 | pref | `user_experience_metrics.reporting_enabled` | local state | false | Google Update consent (false when absent) | `components/metrics/metrics_pref_names.h` |

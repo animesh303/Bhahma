@@ -16,7 +16,7 @@ Per the NAV-T1 spike, the rail is upstream's vertical tab strip, so tab add, rem
 
 ### NAV-T4 Add the Focus mode controller and command
 - Satisfies: NAV-R4
-- Proof: The `FocusMode*` browser test.
+- Proof: The `FocusMode*` browser test (hide and restore with the rail, commands stay enabled, Ctrl+L reveals, per window), plus a manual check of the pointer reveal at the top and left edges.
 
 ### NAV-T5 Write the fuzzy_match component and unit tests
 - Satisfies: NAV-R5
@@ -32,7 +32,7 @@ Per the NAV-T1 spike, the rail is upstream's vertical tab strip, so tab add, rem
 
 ### NAV-T8 Build the local NTP WebUI
 - Satisfies: NAV-R7
-- Proof: The `BhahmaNtp*` browser test asserts there are no network requests. Manual FCP check.
+- Proof: `BhahmaNtpBrowserTest` (NewTabIsLocalNtp, NoNetworkRequests, RestoresRecentlyClosed) and `BhahmaNtpUpstreamBrowserTest`. Manual FCP check.
 
 ### NAV-T9 Add the MRU tracker and Ctrl+Tab overlay
 - Satisfies: NAV-R8

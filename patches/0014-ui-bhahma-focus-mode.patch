@@ -1,0 +1,72 @@
+# Bhahma hook patch
+# Serves: NAV-T4, NAV-R4
+# Lets Focus mode hide a normal window's tab strip, toolbar and location bar the
+# way fullscreen does. //bhahma/browser/ui/views/focus_mode sets the flag. The
+# browser command controller ignores the flag, so the hidden toolbar's commands
+# (Ctrl+L, Ctrl+K, Ctrl+T) stay enabled. The Ctrl+Shift+F command itself is in
+# patch 0012.
+# Files:
+#   chrome/browser/ui/window_feature_controller/window_feature_controller.cc
+#   chrome/browser/ui/window_feature_controller/window_feature_controller.h
+diff --git a/chrome/browser/ui/window_feature_controller/window_feature_controller.cc b/chrome/browser/ui/window_feature_controller/window_feature_controller.cc
+index 438022226545d544b4485dbb525b643b517cbefe..cf45cef06d2d57aa71347d9614cbd10875703156 100644
+--- a/chrome/browser/ui/window_feature_controller/window_feature_controller.cc
++++ b/chrome/browser/ui/window_feature_controller/window_feature_controller.cc
+@@ -4,6 +4,7 @@
+ 
+ #include "chrome/browser/ui/window_feature_controller/window_feature_controller.h"
+ 
++#include "base/auto_reset.h"  // Bhahma hook (NAV-T4)
+ #include "base/check.h"
+ #include "base/check_deref.h"
+ #include "build/build_config.h"
+@@ -75,6 +76,12 @@ bool WindowFeatureController::UsesImmersiveFullscreenTabbedMode() const {
+ }
+ #endif
+ 
++bool WindowFeatureController::SupportsWindowFeatureIgnoringFocusMode(
++    WindowFeature feature) const {
++  base::AutoReset<bool> ignore(&hidden_for_focus_mode_, false);
++  return SupportsWindowFeature(feature);
++}
++
+ bool WindowFeatureController::NormalBrowserSupportsWindowFeature(
+     WindowFeature feature,
+     bool check_can_support) const {
+@@ -84,7 +91,8 @@ bool WindowFeatureController::NormalBrowserSupportsWindowFeature(
+     case WindowFeature::kFeatureTabStrip:
+     case WindowFeature::kFeatureToolbar:
+     case WindowFeature::kFeatureLocationBar:
+-      return check_can_support || !IsFullscreen();
++      return check_can_support ||
++             (!IsFullscreen() && !hidden_for_focus_mode_);
+     case WindowFeature::kFeatureTitleBar:
+     case WindowFeature::kFeatureNone:
+       return false;
+diff --git a/chrome/browser/ui/window_feature_controller/window_feature_controller.h b/chrome/browser/ui/window_feature_controller/window_feature_controller.h
+index 3e12ea5d95fe1e7a64f1bd19d959651359f9fda3..27a3026522b9175026033c0d64780923524504eb 100644
+--- a/chrome/browser/ui/window_feature_controller/window_feature_controller.h
++++ b/chrome/browser/ui/window_feature_controller/window_feature_controller.h
+@@ -61,6 +61,14 @@ class WindowFeatureController {
+ 
+   bool IsTrustedSource() const;
+ 
++  // Bhahma Focus mode (NAV-R4): hides the tab strip and toolbar of a normal
++  // window the way fullscreen does, without going fullscreen.
++  void SetHiddenForFocusMode(bool hidden) { hidden_for_focus_mode_ = hidden; }
++  bool hidden_for_focus_mode() const { return hidden_for_focus_mode_; }
++  // SupportsWindowFeature() as if Focus mode were off, so the commands of the
++  // hidden toolbar (Ctrl+L, Ctrl+K and the rest) stay enabled.
++  bool SupportsWindowFeatureIgnoringFocusMode(WindowFeature feature) const;
++
+ #if BUILDFLAG(IS_MAC)
+   // Returns if the window will use immersive fullscreen mode.
+   bool UsesImmersiveFullscreenMode() const;
+@@ -91,6 +99,7 @@ class WindowFeatureController {
+ 
+   const BrowserWindowInterface::Type browser_type_;
+   const bool is_trusted_source_;
++  mutable bool hidden_for_focus_mode_ = false;
+ 
+   ui::ScopedUnownedUserData<WindowFeatureController> scoped_unowned_user_data_;
+ };

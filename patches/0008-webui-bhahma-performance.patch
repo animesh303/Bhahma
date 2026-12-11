@@ -12,26 +12,29 @@
 #   chrome/chrome_paks.gni
 #   tools/gritsettings/resource_ids.spec
 diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
-index b2a20a729e8ccc1cb85e9fa0391d15e8dc605d47..093551a9c20c7464af514e858c83a42761fa1b15 100644
+index b2a20a729e8ccc1cb85e9fa0391d15e8dc605d47..a02eacc7ec39e700baa75fe029d105ae77ecc514 100644
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -511,6 +511,8 @@ if (!is_android) {
+@@ -511,6 +511,9 @@ if (!is_android) {
      sources = [ "chrome_browser_interface_binders_webui_parts_desktop.cc" ]
      deps = [
        ":chrome_browser_interface_binders_webui_parts",
++      "//bhahma/browser/ui/webui/ntp",  # Bhahma hook (NAV-T8)
 +      "//bhahma/browser/ui/webui/palette",  # Bhahma hook (NAV-T6)
 +      "//bhahma/browser/ui/webui/performance",  # Bhahma hook (LEAN-T6)
        "//base",
        "//chrome/browser/actor/ui:actor_overlay",
        "//chrome/browser/contextual_cueing/internals",
 diff --git a/chrome/browser/chrome_browser_interface_binders_webui_parts_desktop.cc b/chrome/browser/chrome_browser_interface_binders_webui_parts_desktop.cc
-index 439abdc68229f5e7df3af77777409542325361a7..b2b7bbf339950b08802b3853eee22c27076a2f9a 100644
+index 439abdc68229f5e7df3af77777409542325361a7..5bf5df2598d20beb7c7d15653ed04b9380c518f2 100644
 --- a/chrome/browser/chrome_browser_interface_binders_webui_parts_desktop.cc
 +++ b/chrome/browser/chrome_browser_interface_binders_webui_parts_desktop.cc
-@@ -4,6 +4,11 @@
+@@ -4,6 +4,13 @@
  
  #include <memory>
  
++#include "bhahma/browser/ui/webui/ntp/ntp.mojom.h"  // Bhahma hook (NAV-T8)
++#include "bhahma/browser/ui/webui/ntp/ntp_ui.h"  // Bhahma hook (NAV-T8)
 +#include "bhahma/browser/ui/webui/palette/palette.mojom.h"  // Bhahma hook (NAV-T6)
 +#include "bhahma/browser/ui/webui/palette/palette_ui.h"  // Bhahma hook (NAV-T6)
 +#include "bhahma/browser/ui/webui/performance/performance.mojom.h"  // Bhahma hook (LEAN-T6)
@@ -40,7 +43,7 @@ index 439abdc68229f5e7df3af77777409542325361a7..b2b7bbf339950b08802b3853eee22c27
  #include "base/feature_list.h"
  #include "base/functional/bind.h"
  #include "chrome/browser/actor/ui/actor_overlay_ui.h"
-@@ -216,6 +221,12 @@ void BindMetricsReporterService(
+@@ -216,6 +223,15 @@ void BindMetricsReporterService(
  void PopulateChromeWebUIFrameBindersPartsDesktop(
      mojo::BinderMapWithContext<content::RenderFrameHost*>* map,
      content::RenderFrameHost* render_frame_host) {
@@ -50,37 +53,42 @@ index 439abdc68229f5e7df3af77777409542325361a7..b2b7bbf339950b08802b3853eee22c27
 +  // Bhahma hook (NAV-T6): the Ctrl+K command palette.
 +  RegisterWebUIControllerInterfaceBinder<bhahma::palette::mojom::PageHandler,
 +                                         bhahma::PaletteUI>(map);
++  // Bhahma hook (NAV-T8): the local new tab page.
++  RegisterWebUIControllerInterfaceBinder<bhahma::ntp::mojom::PageHandler,
++                                         bhahma::NtpUI>(map);
    RegisterWebUIControllerInterfaceBinder<
        search_engine_choice::mojom::PageHandlerFactory, SearchEngineChoiceUI>(
        map);
 diff --git a/chrome/browser/ui/webui/BUILD.gn b/chrome/browser/ui/webui/BUILD.gn
-index 18acd1f5e577f151c167e20f968e49c72de33cbd..f28a74bb419e409a4ff2abbcf7687c9d1cd3a877 100644
+index 18acd1f5e577f151c167e20f968e49c72de33cbd..02f1065310fb2391fdf2854c223cf421fab29451 100644
 --- a/chrome/browser/ui/webui/BUILD.gn
 +++ b/chrome/browser/ui/webui/BUILD.gn
-@@ -46,6 +46,8 @@ source_set("configs") {
+@@ -46,6 +46,9 @@ source_set("configs") {
    deps = [
      ":gcm_internals_ui",
      ":net_export_ui",
++    "//bhahma/browser/ui/webui/ntp",  # Bhahma hook (NAV-T8)
 +    "//bhahma/browser/ui/webui/palette",  # Bhahma hook (NAV-T6)
 +    "//bhahma/browser/ui/webui/performance",  # Bhahma hook (LEAN-T6)
      ":ntp_tiles_internals_ui",
      ":signin_internals_ui",
      ":webui",
 diff --git a/chrome/browser/ui/webui/chrome_web_ui_configs.cc b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
-index 85d248f624c1b85a8b153a50911fa3b46752b014..622da7b3bc77619353446b5cc1c820d6964d6e94 100644
+index 85d248f624c1b85a8b153a50911fa3b46752b014..43c7c47df1a43674308556c2d8a0cb4fdefb946c 100644
 --- a/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 +++ b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
-@@ -4,6 +4,9 @@
+@@ -4,6 +4,10 @@
  
  #include "chrome/browser/ui/webui/chrome_web_ui_configs.h"
  
++#include "bhahma/browser/ui/webui/ntp/ntp_ui.h"  // Bhahma hook (NAV-T8)
 +#include "bhahma/browser/ui/webui/palette/palette_ui.h"  // Bhahma hook (NAV-T6)
 +#include "bhahma/browser/ui/webui/performance/performance_ui.h"  // Bhahma hook (LEAN-T6)
 +
  #include "build/android_buildflags.h"
  #include "build/branding_buildflags.h"
  #include "build/build_config.h"
-@@ -265,6 +268,10 @@ void RegisterChromeWebUIConfigs() {
+@@ -265,6 +269,12 @@ void RegisterChromeWebUIConfigs() {
  #endif  // BUILDFLAG(IS_CHROMEOS)
  
    auto& map = content::WebUIConfigMap::GetInstance();
@@ -88,36 +96,40 @@ index 85d248f624c1b85a8b153a50911fa3b46752b014..622da7b3bc77619353446b5cc1c820d6
 +  map.AddWebUIConfig(std::make_unique<bhahma::PerformanceUIConfig>());
 +  // Bhahma hook (NAV-T6): the Ctrl+K command palette.
 +  map.AddWebUIConfig(std::make_unique<bhahma::PaletteUIConfig>());
++  // Bhahma hook (NAV-T8): the local new tab page.
++  map.AddWebUIConfig(std::make_unique<bhahma::NtpUIConfig>());
    map.AddWebUIConfig(std::make_unique<AccessibilityUIConfig>());
    map.AddWebUIConfig(std::make_unique<AutofillInternalsUIConfig>());
    map.AddWebUIConfig(std::make_unique<BluetoothInternalsUIConfig>());
 diff --git a/chrome/chrome_paks.gni b/chrome/chrome_paks.gni
-index d3e76c19e5ab08552f1ce216ca24b59bf43c230b..e2d57ba5299afeaf8c37d11444c4a35d869caef9 100644
+index d3e76c19e5ab08552f1ce216ca24b59bf43c230b..42e667f306626a2b826f47e2e538e92ce3bd87e3 100644
 --- a/chrome/chrome_paks.gni
 +++ b/chrome/chrome_paks.gni
-@@ -144,6 +144,8 @@ template("chrome_extra_paks") {
+@@ -144,6 +144,9 @@ template("chrome_extra_paks") {
      output = "${invoker.output_dir}/resources.pak"
      sources = [
        "$root_gen_dir/base/tracing/protos/tracing_proto_resources.pak",
++      "$root_gen_dir/bhahma/bhahma_ntp_resources.pak",  # Bhahma hook (NAV-T8)
 +      "$root_gen_dir/bhahma/bhahma_palette_resources.pak",  # Bhahma hook (NAV-T6)
 +      "$root_gen_dir/bhahma/bhahma_performance_resources.pak",  # Bhahma hook (LEAN-T6)
        "$root_gen_dir/chrome/browser/glic/resources/glic_browser_resources.pak",
        "$root_gen_dir/chrome/browser_resources.pak",
        "$root_gen_dir/chrome/chrome_unscaled_resources.pak",
-@@ -193,6 +195,8 @@ template("chrome_extra_paks") {
+@@ -193,6 +196,9 @@ template("chrome_extra_paks") {
  
      deps = [
        "//base/tracing/protos:chrome_track_event_resources",
++      "//bhahma/browser/resources/ntp:resources",  # Bhahma hook (NAV-T8)
 +      "//bhahma/browser/resources/palette:resources",  # Bhahma hook (NAV-T6)
 +      "//bhahma/browser/resources/performance:resources",  # Bhahma hook (LEAN-T6)
        "//chrome/app/theme:chrome_unscaled_resources",
        "//chrome/browser:resources",
        "//chrome/browser/glic/resources:browser_resources",
 diff --git a/tools/gritsettings/resource_ids.spec b/tools/gritsettings/resource_ids.spec
-index babc605a472a3c141af803d0d23dd67e1a35a7e2..c3b444df4bb6faebc7744e8a67f0b1078b8ab35f 100644
+index babc605a472a3c141af803d0d23dd67e1a35a7e2..8180e28138c05cdf6aa138f7da28317bfda2429e 100644
 --- a/tools/gritsettings/resource_ids.spec
 +++ b/tools/gritsettings/resource_ids.spec
-@@ -1818,6 +1818,16 @@
+@@ -1818,6 +1818,20 @@
      "includes": [10140],
    },
  
@@ -129,6 +141,10 @@ index babc605a472a3c141af803d0d23dd67e1a35a7e2..c3b444df4bb6faebc7744e8a67f0b107
 +  "<(SHARED_INTERMEDIATE_DIR)/bhahma/browser/resources/palette/resources.grd": {
 +    "META": {"sizes": {"includes": [20]}},
 +    "includes": [10260],
++  },
++  "<(SHARED_INTERMEDIATE_DIR)/bhahma/browser/resources/ntp/resources.grd": {
++    "META": {"sizes": {"includes": [20]}},
++    "includes": [10280],
 +  },
 +
    "<(SHARED_INTERMEDIATE_DIR)/THIS_IS_A_PLACEHOLDER.grd": {

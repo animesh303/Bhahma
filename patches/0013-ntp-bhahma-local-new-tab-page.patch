@@ -1,0 +1,48 @@
+# Bhahma hook patch
+# Serves: NAV-T8, NAV-R7, LEAN-R11
+# Points chrome://newtab at Bhahma's local new tab page (chrome://bhahma-ntp)
+# for regular profiles, whatever the search engine, unless
+# --bhahma-upstream-defaults is set. Extension NTP overrides still win.
+# Files:
+#   chrome/browser/search/BUILD.gn
+#   chrome/browser/search/search.cc
+diff --git a/chrome/browser/search/BUILD.gn b/chrome/browser/search/BUILD.gn
+index efb634ca85863687d0a7a18f79cd9e7d2ae43b1a..445a5cc824c9aa53a2a29304fd200c5cc19205bf 100644
+--- a/chrome/browser/search/BUILD.gn
++++ b/chrome/browser/search/BUILD.gn
+@@ -17,6 +17,8 @@ source_set("search") {
+   public_deps = []
+   deps = [
+     "//base",
++    "//bhahma/browser/nav",  # Bhahma hook (NAV-T8)
++    "//bhahma/components/url",  # Bhahma hook (NAV-T8)
+     "//build:android_buildflags",
+     "//chrome/browser/ntp_tiles",
+     "//chrome/browser/profiles:profile",
+diff --git a/chrome/browser/search/search.cc b/chrome/browser/search/search.cc
+index 96dee8b409b516d772bc81af0834ba0211e8b8cd..eaf337a703a3146319319352f4bfef92a202506c 100644
+--- a/chrome/browser/search/search.cc
++++ b/chrome/browser/search/search.cc
+@@ -4,6 +4,9 @@
+ 
+ #include "chrome/browser/search/search.h"
+ 
++#include "bhahma/browser/nav/nav_prefs.h"  // Bhahma hook (NAV-T8)
++#include "bhahma/components/url/bhahma_scheme.h"  // Bhahma hook (NAV-T8)
++
+ #include <stddef.h>
+ 
+ #include <string>
+@@ -194,6 +197,12 @@ struct NewTabURLDetails {
+       }
+     }
+ #else
++    // Bhahma hook (NAV-T8): the local new tab page, whatever the search
++    // engine. An extension that overrides the NTP still wins, because
++    // chrome_url_overrides apply before this rewrite.
++    if (bhahma::nav::UseLocalNtp()) {
++      return NewTabURLDetails(GURL(bhahma::kNtpURL), NEW_TAB_URL_VALID);
++    }
+     const GURL local_url(default_is_google
+                              ? chrome::ChromeUINewTabPageURLAsGURL()
+                              : GURL(chrome::kChromeUINewTabPageThirdPartyURL));

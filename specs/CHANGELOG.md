@@ -3,6 +3,10 @@
 Newest first. Every scope or requirement change gets an entry with the affected IDs.
 
 ## 2026-12-12
+- LEAN-R6: AI Mode in the address bar (`omnibox::kAimEnabled`) is off by default and listed on bhahma://performance. The 10-minute idle check found its eligibility requests to www.google.com/async/folae after the new tab page stopped all other Google traffic.
+- NAV-R4 AC1: Focus mode applies to one window while it is open and is not saved; the hidden toolbar's shortcuts keep working. Built through a Focus mode flag on WindowFeatureController (hook patch 0014), so the window lays out as in fullscreen; the edge reveal is an event monitor, not overlay views. The command is in patch 0012.
+- NAV-R7 / NAV-T8: the local NTP is built; chrome://newtab is pointed at it by hook patch 0013 (search.cc), not by replacing the WebUI config. Plain TypeScript instead of Lit.
+- LEAN-R11: search suggestions (`search.suggest_enabled`) are off by default and listed on bhahma://performance as an optional feature. Chromium's location bar prefetched Google suggestions for an empty query on every new tab.
 - NAV-R5 AC1: Ctrl+K opens the palette everywhere except while the user is typing in the location bar, where Chromium's behaviour stays. A location bar that only has focus, as on a new tab, does not count.
 - NAV design: the palette is built (see "Palette as built"). Ctrl+K becomes command `IDC_BHAHMA_COMMAND_PALETTE` (patch 0012); its WebUI is registered by patch 0008, now covering all Bhahma WebUI pages.
 

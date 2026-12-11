@@ -22,6 +22,11 @@ inline constexpr char kVerticalTabsCollapsedPref[] =
 // --bhahma-upstream-defaults.
 void OverrideDefaultPrefs(PrefRegistrySimple* registry);
 
+// NAV-R7: whether chrome://newtab opens Bhahma's local NTP
+// (chrome://bhahma-ntp) rather than Chromium's. False under
+// --bhahma-upstream-defaults. Called by hook patch 0013 in search.cc.
+bool UseLocalNtp();
+
 }  // namespace bhahma::nav
 
 #endif  // BHAHMA_BROWSER_NAV_NAV_PREFS_H_

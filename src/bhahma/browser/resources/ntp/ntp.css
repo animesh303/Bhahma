@@ -1,0 +1,122 @@
+/* Copyright 2026 The Bhahma Authors. */
+
+/* Colours come from chrome://theme/colors.css, so themes and dark mode apply
+ * (NAV-R10). */
+:root {
+  --page: var(--color-new-tab-page-background, var(--color-sys-base, #fff));
+  --text: var(--color-new-tab-page-text, var(--color-sys-on-surface, #1b1f24));
+  --muted: var(--color-sys-on-surface-subtle, #5b6470);
+  --tile: var(--color-sys-surface, #f1f3f5);
+  --tile-hover: var(--color-sys-state-hover-on-subtle, #e3e7ea);
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--page);
+  color: var(--text);
+}
+
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 18vh 24px 48px;
+}
+
+h2 {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+
+section + section {
+  margin-top: 40px;
+}
+
+.tiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.tiles a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--tile);
+  color: inherit;
+  text-decoration: none;
+  min-width: 0;
+}
+
+.tiles a:hover,
+.tiles a:focus-visible {
+  background: var(--tile-hover);
+}
+
+.tiles img {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.tiles span,
+.closed .title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.closed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.closed button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.closed button:hover,
+.closed button:focus-visible {
+  background: var(--tile-hover);
+}
+
+.closed img {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.closed .title {
+  flex: 1;
+  min-width: 0;
+}
+
+.closed .count {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.hint {
+  color: var(--muted);
+  margin: 0;
+}
