@@ -10,8 +10,8 @@ Status values: `todo` · `in-progress` · `blocked` · `done` · `verified`.
 |---|---|---|---|
 | M0 | Toolchain and vanilla build | BUILD-T1 to T10 | 9 / 10 |
 | M1 | Branding, lean defaults, performance page, container spike | LEAN-T1 to T9, COMPAT-T1 to T4, CONT-T1 | 9 / 14 |
-| M2 | Navigation UI | NAV-T1 to T11 | 0 / 11 |
-| M3 | AWS palette, omnibox and ARN linkify | CONT-T2 to T5, PAL-T1 to T8 | 3 / 12 |
+| M2 | Navigation UI | NAV-T1 to T11 | 1 / 11 |
+| M3 | AWS palette, omnibox and ARN linkify | CONT-T2 to T5, PAL-T1 to T8 | 4 / 12 |
 | M4 | Containers and guardrails | CONT-T6 to T10, GUARD-T1 to T5 | 0 / 10 |
 | M5 | AWS side panel | PANEL-T1 to T7 | 0 / 7 |
 | M6 | Import, packaging, release | COMPAT-T5 to T6, PKG-T1 to T6 | 0 / 8 |
@@ -38,7 +38,7 @@ Status values: `todo` · `in-progress` · `blocked` · `done` · `verified`.
 | LEAN-T6 | bhahma://performance WebUI | LEAN-R9 | M1 | verified | 2026-12-11: bhahma_browsertests --no-sandbox: PerformancePageBrowserTest 6/6 (every catalog row rendered in the right group; bool pref and int pref toggles write the catalog on/off values and clear back to default; a feature toggle stores the choice and shows the restart banner; reset all; omnibox maps bhahma://performance to the page). bhahma_unittests BhahmaScheme* 3/3. Light and dark screenshots checked | Served at chrome://bhahma-performance (upstream owns chrome://performance). Patches 0008 (config, Mojo binder, pak, resource ids) and 0009 (bhahma:// alias in the URL fixer and omnibox). AC2 rests on the default WebUI CSP; the page loads only chrome:// resources |
 | LEAN-T7 | Toolbar memory indicator | LEAN-R12 | M1 | verified | 2026-12-11: bhahma_browsertests --no-sandbox: TabMemoryButtonBrowserTest 4/4 (hidden by default; shows the active tab's sample and updates; hides and stops listening when switched off; follows the active tab; click opens bhahma://performance); PerformancePage* still 6/6 with the new catalog row | Patch 0010. No new timers: reads TabResourceUsageCollector's existing 2-minute samples. Not yet visually checked: screen capture from the agent session was blocked |
 | LEAN-T8 | Benchmark and netlog scripts | LEAN-R10, LEAN-R11 | M1 | done | | tools/bench_memory.ps1, bench_urls.txt (20 URLs), idle_netcheck.ps1, netlog_hosts.py, idle_allowlist.txt. idle_netcheck produces the allowlist diff on the dev build. The stock-build run is part of LEAN-T9 |
-| LEAN-T9 | Memory benchmark vs stock | LEAN-R1, LEAN-R10 | M1 | in-progress | 2026-12-11: release build, 3 alternating rounds, median working set at 15 min: Bhahma 4455 MB vs stock 5626 MB, ratio 0.79 (target 0.70 or less, not met). See 02 design.md | 2026-12-11 decision: the discard time is configurable (default 30 min, patch 0011; tests LeanDiscardTimeBrowserTest.PolicyUsesPref, PerformancePageBrowserTest.DiscardTimeChoice pass) and LEAN-R10 measures at 45 min. Re-run on the release build pending |
+| LEAN-T9 | Memory benchmark vs stock | LEAN-R1, LEAN-R10 | M1 | in-progress | 2026-12-11: configurable discard time (patch 0011; LeanDiscardTimeBrowserTest, DiscardTimeChoice pass). 45-min benchmark, 2 rounds: working-set ratio 0.92 and 0.58 (mean 0.73); private-bytes ratio 0.66 and 0.62 (mean 0.64). See 02 design.md | Not met on working set. Round 1 discarded no tabs (cause unknown). Next: find why, then re-run or move LEAN-R10 to private bytes |
 | COMPAT-T1 | Branding | COMPAT-R4 | M1 | verified | 2026-12-11: dev build: chrome.exe VersionInfo ProductName/Company = Bhahma / The Bhahma Authors; profile created at %LOCALAPPDATA%\Bhahma\User Data; en-US.pak has 0 "Google Chrome" and 1 "Chromium" (the open-source attribution); 0 orphaned translations across the 6 branded grds; bhahma_browsertests and bhahma_unittests pass | Placeholder logo (tools/gen_placeholder_logo.py) until a final mark exists. Patch 0007 plus tools/apply_branding.py, run by sync.ps1. Omnibox pedal trigger synonyms in 10 locales still contain "Google Chrome" (typed keywords, never shown) |
 | COMPAT-T2 | Hide sign-in and API-keys infobar | COMPAT-R5 | M1 | verified | 2026-12-11: bhahma_browsertests --no-sandbox: CompatNoSigninBrowserTest.NoMissingApiKeysInfoBar and LeanPrefsBrowserTest.BrowserSigninDisallowed pass. Negative check: with the hook returning true, the infobar test fails (finds identifier 45, GOOGLE_API_KEYS_INFOBAR_DELEGATE) | Patch 0004 plus the lean catalog |
 | COMPAT-T3 | Manual extension and theme pass | COMPAT-R1, COMPAT-R2 | M1 | todo | | |
@@ -48,7 +48,7 @@ Status values: `todo` · `in-progress` · `blocked` · `done` · `verified`.
 | NAV-T2 | Vertical rail and BrowserView hook | NAV-R1, NAV-R3 | M2 | todo | | |
 | NAV-T3 | Spaces (tab groups in rail) | NAV-R2 | M2 | todo | | |
 | NAV-T4 | Focus mode | NAV-R4 | M2 | todo | | |
-| NAV-T5 | fuzzy_match component | NAV-R5 | M2 | done | 2026-12-11: quickcheck_components.ps1, FuzzyMatchTest 12/12 pass; 10k entries scored in about 3 ms (target under 50 ms) | Verified once bhahma_unittests (GN) runs it, after the LEAN-T9 benchmark |
+| NAV-T5 | fuzzy_match component | NAV-R5 | M2 | verified | 2026-12-11: bhahma_unittests (dev, GN) FuzzyMatchTest 12/12 pass; 10k entries in 3 ms (target under 50 ms); gn check OK | |
 | NAV-T6 | Command palette WebUI and providers | NAV-R5 | M2 | todo | | |
 | NAV-T7 | Enable split view | NAV-R6 | M2 | todo | | |
 | NAV-T8 | Local NTP | NAV-R7 | M2 | todo | | |
@@ -61,7 +61,7 @@ Status values: `todo` · `in-progress` · `blocked` · `done` · `verified`.
 | CONT-T5 | AwsCliRunner | CONT-R5, PANEL-R2 | M3 | todo | | Shared with PANEL |
 | PAL-T1 | ARN parser | PAL-R1 | M3 | verified | 2026-12-10: quickcheck_components.ps1 (MSVC /W4 /WX + gtest): ArnParserTest 4/4 passed | Also passes under GN bhahma_unittests (2026-12-10) |
 | PAL-T2 | ARN → console URL table | PAL-R2 | M3 | verified | 2026-12-10: quickcheck (MSVC /W4 /WX + gtest): ArnConsoleUrlTest 4/4 (40 ARN cases, all 15 required services deep-linked) | URL formats unconfirmed against the live console: spot-check with a real account. Passes under GN bhahma_unittests (2026-12-10) |
-| PAL-T3 | Service catalog | PAL-R3 | M3 | done | 2026-12-11: quickcheck_components.ps1, ServiceCatalogTest 9/9 pass; 164 services; ec2, lambda, cw, logs, ddb, sm resolve | Verified once bhahma_unittests (GN) runs it. Console paths follow the standard console URL shapes; not yet clicked through in a browser |
+| PAL-T3 | Service catalog | PAL-R3 | M3 | verified | 2026-12-11: bhahma_unittests (dev, GN) ServiceCatalogTest 9/9 pass; 164 services; ec2, lambda, cw, logs, ddb, sm resolve; gn check OK | Console paths follow the standard console URL shapes; not yet clicked through in a browser |
 | PAL-T4 | Omnibox ARN provider | PAL-R4 | M3 | todo | | |
 | PAL-T5 | Omnibox aws keyword | PAL-R5 | M3 | todo | | |
 | PAL-T6 | Palette AWS provider | PAL-R6 | M3 | todo | | |
@@ -75,12 +75,12 @@ Status values: `todo` · `in-progress` · `blocked` · `done` · `verified`.
 | GUARD-T1 | Env classifier | GUARD-R1 | M4 | todo | | |
 | GUARD-T2 | Env frame tint | GUARD-R2 | M4 | todo | | |
 | GUARD-T3 | Console destructive-dialog guard | GUARD-R3 | M4 | todo | | |
-| GUARD-T4 | CLI mutation confirm | GUARD-R4 | M4 | in-progress | 2026-12-11: cli_mutation done; quickcheck CliMutationTest 2/2 pass (33-command table) | The panel confirmation flow and the AwsPanelProdConfirm browser test wait for PANEL-T2/T3 |
+| GUARD-T4 | CLI mutation confirm | GUARD-R4 | M4 | in-progress | 2026-12-11: cli_mutation done; bhahma_unittests CliMutationTest 2/2 pass (33-command table) | The panel confirmation flow and the AwsPanelProdConfirm browser test wait for PANEL-T2/T3 |
 | GUARD-T5 | Account mismatch infobar | GUARD-R5 | M4 | todo | | |
 | PANEL-T1 | Side panel entry | PANEL-R1 | M5 | todo | | |
 | PANEL-T2 | Panel WebUI shell and Mojo | PANEL-R1 | M5 | todo | | |
 | PANEL-T3 | CLI tab | PANEL-R2 | M5 | todo | | |
-| PANEL-T4 | CLI history redaction | PANEL-R2 | M5 | in-progress | 2026-12-11: components/aws/cli_args (tokeniser, aws-only input, redaction); quickcheck CliInputTest 3/3, CliHistoryRedactionTest 5/5 pass | Storing the last 50 commands per container in prefs waits for the panel (PANEL-T2/T3) |
+| PANEL-T4 | CLI history redaction | PANEL-R2 | M5 | in-progress | 2026-12-11: components/aws/cli_args (tokeniser, aws-only input, redaction); bhahma_unittests CliInputTest 3/3, CliHistoryRedactionTest 5/5 pass | Storing the last 50 commands per container in prefs waits for the panel (PANEL-T2/T3) |
 | PANEL-T5 | Logs tab | PANEL-R3 | M5 | todo | | |
 | PANEL-T6 | Cost tab | PANEL-R4 | M5 | todo | | |
 | PANEL-T7 | CLI detection | PANEL-R5 | M5 | todo | | |

@@ -118,6 +118,19 @@ The catalog in `src/bhahma/browser/lean/lean_catalog.cc` holds these entries. "S
 - bhahma://performance shows the setting as a drop-down (catalog item `discard_after`, with a `choices` list).
 - LEAN-R10 now measures at 45 minutes, so the 30-minute default is inside the window.
 
+### Result 2026-12-11 (45 min, release build, 20 URLs, 2 alternating rounds)
+| Round | Bhahma WS / private | Stock WS / private | WS ratio | Private ratio |
+|---|---|---|---|---|
+| 1 | 4147 / 1928 MB (53 proc) | 4515 / 2914 MB (63 proc) | 0.92 | 0.66 |
+| 2 | 3156 / 1740 MB (29 proc) | 5428 / 2821 MB (71 proc) | 0.58 | 0.62 |
+| Mean | 3652 / 1834 MB | 4972 / 2868 MB | **0.73** | **0.64** |
+
+- The machine rebooted during round 1's stock run; that run was repeated after the reboot (the Bhahma run before it was kept).
+- Round 2 shows the discard working: Bhahma went from 48 to 29 processes between 1 and 45 minutes. In round 1 it went from 49 to 53, so no tab was discarded. The cause is not known yet.
+- Stock's working set in round 1 fell by 1.4 GB between samples while its private bytes barely moved, which points to Windows trimming working sets. Private bytes are the steadier measure.
+- LEAN-R10 as written (working set, 0.70 or less) is met in round 2 only, not on the mean.
+- CSV: `out/bench/memory-lean-t9-45m-20261211-1611.csv` (not versioned).
+
 ## Risks
 | Risk | Mitigation |
 |---|---|

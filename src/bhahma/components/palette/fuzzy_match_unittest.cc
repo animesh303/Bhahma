@@ -4,6 +4,7 @@
 
 #include "bhahma/components/palette/fuzzy_match.h"
 
+#include <array>
 #include <chrono>
 #include <string>
 #include <vector>
@@ -95,10 +96,10 @@ TEST(FuzzyMatchTest, ExactMatchScoresHighest) {
 TEST(FuzzyMatchTest, TenThousandEntriesUnder50Ms) {
   std::vector<std::u16string> entries;
   entries.reserve(10000);
-  const std::u16string words[] = {u"Inbox",     u"Pull request", u"lambda",
-                                  u"CloudWatch", u"Dashboard",   u"Settings",
-                                  u"Billing",   u"docs",         u"README"};
-  for (int i = 0; i < 10000; ++i) {
+  const std::array<std::u16string, 9> words = {
+      u"Inbox",   u"Pull request", u"lambda", u"CloudWatch", u"Dashboard",
+      u"Settings", u"Billing",     u"docs",   u"README"};
+  for (size_t i = 0; i < 10000; ++i) {
     std::u16string entry = words[i % 9] + u" - " + words[(i * 7) % 9] +
                            u" | example.com/path/" +
                            std::u16string(1, static_cast<char16_t>(u'a' + i % 26));
