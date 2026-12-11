@@ -15,6 +15,10 @@ namespace bhahma {
 
 inline constexpr char kBhahmaScheme[] = "bhahma";
 
+// bhahma://performance (LEAN-R9).
+inline constexpr char kPerformanceHost[] = "bhahma-performance";
+inline constexpr char kPerformanceURL[] = "chrome://bhahma-performance/";
+
 // Maps typed text such as "bhahma://performance", "BHAHMA:performance/x?y" or
 // "bhahma://performance#z" to "chrome://bhahma-performance/x?y" (and so on).
 // Returns std::nullopt for anything else, including the Windows direct-launch

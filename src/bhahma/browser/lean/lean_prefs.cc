@@ -38,6 +38,10 @@ void RegisterLocalStatePrefs(PrefRegistrySimple* registry) {
   registry->RegisterDictionaryPref(kFeatureChoicesPref);
 }
 
+void RegisterProfilePrefs(PrefRegistrySimple* registry) {
+  registry->RegisterBooleanPref(kShowTabMemoryPref, false);
+}
+
 std::optional<bool> GetFeatureChoice(const PrefService& local_state,
                                      const LeanItem& item) {
   return local_state.GetDict(kFeatureChoicesPref).FindBool(item.id);

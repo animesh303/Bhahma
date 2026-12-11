@@ -26,8 +26,13 @@ void OverrideDefaultPrefs(PrefRegistrySimple* registry, Scope scope);
 // GetFeatureOverrides() reads it on the next start.
 inline constexpr char kFeatureChoicesPref[] = "bhahma.lean.feature_choices";
 
-// Registers Bhahma's own local-state prefs. Called by hook patch 0002.
+// Profile pref behind the toolbar memory indicator (LEAN-R12).
+inline constexpr char kShowTabMemoryPref[] = "bhahma.lean.show_tab_memory";
+
+// Register Bhahma's own local-state and profile prefs. Called by hook patch
+// 0002, before OverrideDefaultPrefs().
 void RegisterLocalStatePrefs(PrefRegistrySimple* registry);
+void RegisterProfilePrefs(PrefRegistrySimple* registry);
 
 // The user's stored choice for a kFeature item, if any.
 std::optional<bool> GetFeatureChoice(const PrefService& local_state,

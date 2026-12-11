@@ -69,8 +69,18 @@ The catalog in `src/bhahma/browser/lean/lean_catalog.cc` holds these entries. "S
 - Strings are English only until Bhahma's UI strings move to a .grd.
 
 ## Memory indicator (LEAN-R12)
-- A toolbar `PageActionView` reads `performance_manager::user_tuning::UserPerformanceTuningManager` / `ResourceUsageTabHelper` data, which already exists for hover cards.
-- When the toggle is off, it is not created at all.
+- `bhahma::TabMemoryButton` (`src/bhahma/browser/ui/views/toolbar/`) is a `ToolbarButton` with a label. Patch 0010 adds it to the toolbar next to the battery saver and performance buttons.
+- Not a page action:
+  - The page-action framework shows text only as a "suggestion chip", and it allows one chip at a time, so a permanent "312 MB" label would compete with Lens, translate and the others.
+  - A page action also touches about six upstream files.
+- The toggle is the Bhahma profile pref `bhahma.lean.show_tab_memory` (default off).
+  - It is registered by `lean::RegisterProfilePrefs` (patch 0002) and listed in the catalog, so it appears on bhahma://performance.
+  - While off, the button is hidden and holds no subscriptions.
+- Data source (AC1):
+  - The button reads `TabResourceUsageTabHelper`, the existing per-tab sample.
+  - `TabResourceUsageCollector` refreshes every 2 minutes and on page loads for tab hover cards, and it already runs in every window. The button only subscribes to it.
+  - When the active tab has not been sampled yet, the button asks for one immediate refresh. That is a one-off query, not a timer.
+- Clicking the button opens bhahma://performance in a new tab.
 
 ## Benchmarks (LEAN-R10, R11)
 - `tools/bench_memory.ps1`:

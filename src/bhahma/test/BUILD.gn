@@ -20,6 +20,7 @@ test("bhahma_browsertests") {
     "//bhahma/browser/aws/spike:browser_tests",
     "//bhahma/browser/compat:browser_tests",
     "//bhahma/browser/lean:browser_tests",
+    "//bhahma/browser/ui/views/toolbar:browser_tests",
     "//bhahma/browser/ui/webui/performance:browser_tests",
     "//chrome/test/base:browser_tests_runner",
   ]

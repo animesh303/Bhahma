@@ -10,15 +10,13 @@
 #include <memory>
 
 #include "bhahma/browser/ui/webui/performance/performance.mojom-forward.h"
+#include "bhahma/components/url/bhahma_scheme.h"
 #include "content/public/browser/webui_config.h"
 #include "content/public/common/url_constants.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
 #include "ui/webui/mojo_web_ui_controller.h"
 
 namespace bhahma {
-
-inline constexpr char kPerformanceHost[] = "bhahma-performance";
-inline constexpr char kPerformanceURL[] = "chrome://bhahma-performance/";
 
 class PerformanceHandler;
 class PerformanceUI;

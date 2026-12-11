@@ -1,5 +1,5 @@
 # Bhahma hook patch
-# Serves: LEAN-T2, LEAN-T6, LEAN-R1, LEAN-R3, LEAN-R4, LEAN-R6, LEAN-R7, COMPAT-R5
+# Serves: LEAN-T2, LEAN-T6, LEAN-T7, LEAN-R1, LEAN-R3, LEAN-R4, LEAN-R6, LEAN-R7, COMPAT-R5
 # Applies the lean catalog's default pref values (//bhahma/browser/lean) after
 # all local-state prefs, and after all profile prefs including those of keyed
 # services, are registered.
@@ -58,7 +58,7 @@ index 4b2bbf598df8bad3481b94d44081991ace5e9a7f..afa18889aa6f9b20b3675444d24f8fb6
      ":profile_manager",
      ":profile_util",
 diff --git a/chrome/browser/profiles/pref_service_builder_utils.cc b/chrome/browser/profiles/pref_service_builder_utils.cc
-index 8986f4d47cc58ab13493cbafea52e91673e25144..f7a9b8695f5b75901b16661d4bf247dccd17419e 100644
+index 8986f4d47cc58ab13493cbafea52e91673e25144..4b6c35c2395b39e3c1d4f3ec31a5ad15ba2cb97e 100644
 --- a/chrome/browser/profiles/pref_service_builder_utils.cc
 +++ b/chrome/browser/profiles/pref_service_builder_utils.cc
 @@ -4,6 +4,8 @@
@@ -70,13 +70,14 @@ index 8986f4d47cc58ab13493cbafea52e91673e25144..f7a9b8695f5b75901b16661d4bf247dc
  #include <stddef.h>
  
  #include <memory>
-@@ -77,6 +79,11 @@ void RegisterProfilePrefs(bool is_signin_profile,
+@@ -77,6 +79,12 @@ void RegisterProfilePrefs(bool is_signin_profile,
        pref_registry);
    BrowserContextDependencyManager::GetInstance()
        ->RegisterProfilePrefsForServices(pref_registry);
 +
-+  // Bhahma hook (LEAN-T2): lean defaults, after every service has
-+  // registered its prefs.
++  // Bhahma hook (LEAN-T2, LEAN-T7): Bhahma's own prefs, then lean defaults
++  // after every service has registered its prefs.
++  bhahma::lean::RegisterProfilePrefs(pref_registry);
 +  bhahma::lean::OverrideDefaultPrefs(pref_registry,
 +                                     bhahma::lean::Scope::kProfile);
  }

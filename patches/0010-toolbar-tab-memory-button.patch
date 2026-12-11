@@ -1,0 +1,44 @@
+# Bhahma hook patch
+# Serves: LEAN-T7, LEAN-R12
+# Adds Bhahma's optional tab memory indicator (//bhahma/browser/ui/views/toolbar)
+# to the toolbar, next to the battery saver and performance buttons. It stays
+# hidden unless bhahma.lean.show_tab_memory is on.
+# Files:
+#   chrome/browser/ui/views/toolbar/BUILD.gn
+#   chrome/browser/ui/views/toolbar/toolbar_view.cc
+diff --git a/chrome/browser/ui/views/toolbar/BUILD.gn b/chrome/browser/ui/views/toolbar/BUILD.gn
+index babf845b412ef0f4a79319d673e8284dcea921c1..ab6c830574f588f035f268a6885f7b8554f0e7a2 100644
+--- a/chrome/browser/ui/views/toolbar/BUILD.gn
++++ b/chrome/browser/ui/views/toolbar/BUILD.gn
+@@ -230,6 +230,7 @@ source_set("impl") {
+ 
+   deps = [
+     ":toolbar",
++    "//bhahma/browser/ui/views/toolbar",  # Bhahma hook (LEAN-T7)
+     "//base:i18n",
+     "//build:branding_buildflags",
+     "//cc/paint",
+diff --git a/chrome/browser/ui/views/toolbar/toolbar_view.cc b/chrome/browser/ui/views/toolbar/toolbar_view.cc
+index 6c8c3d3fb1d2fe0a93961042fe65b1f1e6a941ec..c59a8071e9ea799e613946b2b5376d9aa8470f0f 100644
+--- a/chrome/browser/ui/views/toolbar/toolbar_view.cc
++++ b/chrome/browser/ui/views/toolbar/toolbar_view.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "chrome/browser/ui/views/toolbar/toolbar_view.h"
+ 
++#include "bhahma/browser/ui/views/toolbar/tab_memory_button.h"  // Bhahma hook (LEAN-T7)
++
+ #include <algorithm>
+ #include <memory>
+ #include <utility>
+@@ -558,6 +560,10 @@ void ToolbarView::Init() {
+         AddChildView(std::make_unique<PerformanceInterventionButton>(browser_));
+   }
+ 
++  // Bhahma hook (LEAN-T7): optional tab memory indicator, hidden unless
++  // bhahma.lean.show_tab_memory is on.
++  AddChildView(std::make_unique<bhahma::TabMemoryButton>(browser_));
++
+   if (features::IsWebUIMediaButtonEnabled()) {
+     media_button_ = toolbar_webview_->GetMediaToolbarButton();
+   } else if (media_button) {

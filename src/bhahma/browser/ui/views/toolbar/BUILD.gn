@@ -1,0 +1,66 @@
+# Copyright 2026 The Bhahma Authors.
+#
+# Bhahma toolbar views. //chrome/browser/ui/views/toolbar:impl depends on this
+# through hook patch 0010, so it uses only the narrow, modular //chrome targets
+# (the same ones //chrome/browser/ui/views/performance_controls uses).
+
+import("//build/config/ui.gni")
+
+assert(toolkit_views)
+
+source_set("toolbar") {
+  sources = [
+    "tab_memory_button.cc",
+    "tab_memory_button.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//chrome/browser/ui/views/toolbar:toolbar_button",
+    "//components/prefs",
+    "//ui/base",
+  ]
+
+  deps = [
+    "//bhahma/browser/lean",
+    "//bhahma/components/url",
+    "//chrome/app/vector_icons",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/performance_controls",
+    "//components/tabs:public",
+    "//ui/base/mojom",
+    "//ui/views",
+    "//url",
+  ]
+}
+
+source_set("browser_tests") {
+  testonly = true
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+
+  sources = [ "tab_memory_button_browsertest.cc" ]
+
+  deps = [
+    ":toolbar",
+    "//base",
+    "//bhahma/browser/lean",
+    "//bhahma/components/url",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/performance_controls",
+    "//chrome/test:test_support",
+    "//chrome/test/base:chrome_test_utils",
+    "//chrome/test/base:platform_browser_test",
+    "//components/prefs",
+    "//components/tabs:public",
+    "//content/public/browser",
+    "//content/test:test_support",
+    "//testing/gtest",
+    "//ui/base",
+    "//ui/events",
+    "//ui/views",
+    "//ui/views:test_support",
+    "//url",
+  ]
+}

@@ -8,6 +8,7 @@ Newest first. Every scope or requirement change gets an entry with the affected 
 - LEAN design: the browser sign-in default is set on `signin.allowed_on_next_startup`, which Chromium copies into `signin.allowed` at startup.
 - COMPAT-R4: branding done with a placeholder logo. Product strings are rebranded at sync time by tools/apply_branding.py (message IDs remapped in every translation file), not by maintaining forked .grd files. Install constants (data dir, ProgIDs, URL scheme, CLSIDs) come from patch 0007.
 - LEAN-R9: bhahma://performance is served as chrome://bhahma-performance, because upstream owns chrome://performance. Typed bhahma://<page> maps to chrome://bhahma-<page> (patch 0009). The page uses Mojo and plain TypeScript, not chrome.send or Lit. Feature choices persist in local state (`bhahma.lean.feature_choices`) and apply on the next start.
+- LEAN-R12: the memory indicator is a toolbar button, not a page action. Page actions show text only as one shared suggestion chip. Its toggle (`bhahma.lean.show_tab_memory`) is in the lean catalog and on bhahma://performance.
 - Patch numbering: hook patches are numbered in series order (0001, 0002, ...), not by the area-based numbers in early designs.
 
 ## 2026-12-10 (evening)

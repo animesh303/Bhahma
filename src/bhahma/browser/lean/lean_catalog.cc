@@ -236,6 +236,21 @@ std::vector<LeanItem> BuildCatalog() {
       .restart_required = true,
   });
 
+  // LEAN-R12: optional toolbar indicator of the active tab's memory. A
+  // Bhahma pref, registered by RegisterProfilePrefs().
+  items.push_back({
+      .id = "tab_memory_indicator",
+      .requirement = "LEAN-R12",
+      .label = "Show tab memory in the toolbar",
+      .cost_note = "Shows the active tab's memory from samples the browser "
+                   "already takes; adds no timers.",
+      .kind = Kind::kPref,
+      .scope = Scope::kProfile,
+      .pref_name = "bhahma.lean.show_tab_memory",
+      .value_type = ValueType::kBool,
+      .default_value = 0,
+  });
+
   // COMPAT-R5: browser sign-in needs Google API keys a fork does not have.
   items.push_back({
       .id = "browser_signin",
