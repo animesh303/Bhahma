@@ -1,0 +1,103 @@
+/* Copyright 2026 The Bhahma Authors. */
+
+/* Colours come from chrome://theme/colors.css, so browser themes and dark mode
+ * apply (NAV-R10). The fallbacks are for the page opened on its own. */
+:root {
+  --surface: var(--color-sys-surface, #fff);
+  --text: var(--color-sys-on-surface, #1b1f24);
+  --muted: var(--color-sys-on-surface-subtle, #5b6470);
+  --line: var(--color-sys-divider, #e3e6ea);
+  --selected: var(--color-sys-state-hover-on-subtle, #e8f0fe);
+  --match: var(--color-sys-primary, #0b57d0);
+  --chip: var(--color-sys-neutral-container, #eef1f4);
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--text);
+  overflow: hidden;
+}
+
+.box {
+  width: 560px;
+  display: flex;
+  flex-direction: column;
+}
+
+#query {
+  font: inherit;
+  font-size: 15px;
+  color: inherit;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  padding: 12px 16px;
+  outline: none;
+}
+
+#results {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+#results:empty {
+  display: none;
+}
+
+.result {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 16px;
+  cursor: default;
+  min-height: 22px;
+}
+
+.result[aria-selected='true'] {
+  background: var(--selected);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.title,
+.subtitle {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.subtitle {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.title mark {
+  background: none;
+  color: var(--match);
+  font-weight: 600;
+}
+
+.kind {
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--chip);
+  border-radius: 4px;
+  padding: 2px 6px;
+  flex-shrink: 0;
+}
+
+.empty {
+  margin: 0;
+  padding: 12px 16px;
+  color: var(--muted);
+}

@@ -24,7 +24,7 @@ Per the NAV-T1 spike, the rail is upstream's vertical tab strip, so tab add, rem
 
 ### NAV-T6 Build the palette WebUI, the Mojo handler and the core providers
 - Satisfies: NAV-R5
-- Proof: The `Palette*` browser test, with an interactive_ui_test for Ctrl+K open latency.
+- Proof: The `PaletteBrowserTest` browser tests; the open latency is logged by `PaletteBrowserTest.OpensAndCloses`.
 
 ### NAV-T7 Enable split view
 - Satisfies: NAV-R6

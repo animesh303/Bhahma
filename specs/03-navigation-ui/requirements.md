@@ -22,7 +22,7 @@ WHEN the user presses `Ctrl+Shift+F` THEN the browser SHALL hide the toolbar and
 
 ### NAV-R5 Command palette
 WHEN the user presses `Ctrl+K` THEN a command palette SHALL open within 100 ms. It fuzzy-searches open tabs, history, bookmarks, browser commands, settings pages and extension actions.
-- AC1: Enter activates the top result, the arrow keys move through results, and Esc closes.
+- AC1: Enter activates the top result, the arrow keys move through results, and Esc closes. While the user is typing in the location bar, Ctrl+K keeps Chromium's behaviour (search for the typed text).
 - AC2: Results appear for a 3-character query within 50 ms on a 10,000-entry history.
 - AC3: Providers are pluggable. AWS results (PAL spec) appear only with AWS mode on.
 

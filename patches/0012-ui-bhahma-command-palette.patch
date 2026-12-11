@@ -1,0 +1,142 @@
+# Bhahma hook patch
+# Serves: NAV-T6, NAV-R5
+# Adds the Ctrl+K command-palette command (IDC_BHAHMA_COMMAND_PALETTE, Bhahma's
+# 39090-39099 range). Its action calls //bhahma/browser/ui/views/palette, which
+# falls back to Chromium's focus-search when the location bar has focus. Ctrl+E
+# keeps focus-search. The palette's top-chrome WebUI name (.BhahmaPalette) is
+# added to the TopChromeWebUIName histogram variants, which the WebUI bubble
+# code checks at compile time.
+# Files:
+#   chrome/app/chrome_command_ids.h
+#   chrome/browser/ui/BUILD.gn
+#   chrome/browser/ui/accelerator_table.cc
+#   chrome/browser/ui/actions/chrome_action_id.h
+#   chrome/browser/ui/browser_actions.cc
+#   chrome/browser/ui/browser_command_controller.cc
+#   tools/metrics/histograms/metadata/page/histograms.xml
+#   tools/metrics/histograms/metadata/ui/histograms.xml
+diff --git a/chrome/app/chrome_command_ids.h b/chrome/app/chrome_command_ids.h
+index c0914fd561e7de9bef0771d87d9562128eead200..6ef6784bde02729750ba11c477cbb31bb0a59376 100644
+--- a/chrome/app/chrome_command_ids.h
++++ b/chrome/app/chrome_command_ids.h
+@@ -206,6 +206,8 @@
+ #define IDC_FOCUS_PREVIOUS_PANE         39005
+ #define IDC_FOCUS_BOOKMARKS             39006
+ #define IDC_FOCUS_INACTIVE_POPUP_FOR_ACCESSIBILITY 39007
++// Bhahma hook (NAV-T6): Bhahma commands use 39090-39099.
++#define IDC_BHAHMA_COMMAND_PALETTE      39090
+ #define IDC_FOCUS_WEB_CONTENTS_PANE     39009
+ 
+ // Show various bits of UI
+diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
+index 3dacee3a721f7ea5be4066512a77c91a52cdec2b..a373851ed4510fa916f1c939710a3634240dd03c 100644
+--- a/chrome/browser/ui/BUILD.gn
++++ b/chrome/browser/ui/BUILD.gn
+@@ -281,6 +281,7 @@ if (!is_android) {
+     sources = [ "browser_actions.cc" ]
+     public_deps = [ "//base" ]
+     deps = [
++      "//bhahma/browser/ui/views/palette",  # Bhahma hook (NAV-T6)
+       ":accelerator_table",
+       ":browser_actions",
+       ":browser_command_controller",
+diff --git a/chrome/browser/ui/accelerator_table.cc b/chrome/browser/ui/accelerator_table.cc
+index dc3c34de6e00c923c6f111917407b3c5cfe493c5..b2e40b06881f746acbbf5011a75a5e13203fd263 100644
+--- a/chrome/browser/ui/accelerator_table.cc
++++ b/chrome/browser/ui/accelerator_table.cc
+@@ -146,7 +146,8 @@ constexpr AcceleratorMapping kAcceleratorMap[] = {
+     {ui::VKEY_D, ui::EF_SHIFT_DOWN | ui::EF_ALT_DOWN, IDC_DUPLICATE_TAB},
+     {ui::VKEY_D, ui::EF_ALT_DOWN, IDC_FOCUS_LOCATION},
+     {ui::VKEY_E, ui::EF_CONTROL_DOWN, IDC_FOCUS_SEARCH},
+-    {ui::VKEY_K, ui::EF_CONTROL_DOWN, IDC_FOCUS_SEARCH},
++    // Bhahma hook (NAV-T6): Ctrl+K opens the command palette.
++    {ui::VKEY_K, ui::EF_CONTROL_DOWN, IDC_BHAHMA_COMMAND_PALETTE},
+     {ui::VKEY_T, ui::EF_SHIFT_DOWN | ui::EF_ALT_DOWN, IDC_FOCUS_TOOLBAR},
+     {ui::VKEY_RIGHT, ui::EF_ALT_DOWN, IDC_FORWARD},
+     {ui::VKEY_RIGHT, ui::EF_ALTGR_DOWN, IDC_FORWARD},
+diff --git a/chrome/browser/ui/actions/chrome_action_id.h b/chrome/browser/ui/actions/chrome_action_id.h
+index 9598e87ed0caa94e1673059f5c99ffc66c56de0b..00111e722a6464541b2469b9cf8750329c01ff92 100644
+--- a/chrome/browser/ui/actions/chrome_action_id.h
++++ b/chrome/browser/ui/actions/chrome_action_id.h
+@@ -136,6 +136,8 @@
+   E(kActionFocusToolbar, IDC_FOCUS_TOOLBAR) \
+   E(kActionFocusLocation, IDC_FOCUS_LOCATION) \
+   E(kActionFocusSearch, IDC_FOCUS_SEARCH) \
++  /* Bhahma hook (NAV-T6) */ \
++  E(kActionBhahmaCommandPalette, IDC_BHAHMA_COMMAND_PALETTE) \
+   E(kActionFocusMenuBar, IDC_FOCUS_MENU_BAR) \
+   E(kActionFocusNextPane, IDC_FOCUS_NEXT_PANE) \
+   E(kActionFocusPreviousPane, IDC_FOCUS_PREVIOUS_PANE) \
+diff --git a/chrome/browser/ui/browser_actions.cc b/chrome/browser/ui/browser_actions.cc
+index 120fdf2b9c85c0dceb938f00f4ef53b73d668fe4..2cde7a3d749d7611aa89069fadd4e2d3c746cb2e 100644
+--- a/chrome/browser/ui/browser_actions.cc
++++ b/chrome/browser/ui/browser_actions.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "chrome/browser/ui/browser_actions.h"
+ 
++#include "bhahma/browser/ui/views/palette/palette_controller.h"  // Bhahma hook (NAV-T6)
++
+ #include <memory>
+ #include <optional>
+ #include <string>
+@@ -3772,6 +3774,21 @@ void BrowserActions::InitializeToolbarAndMiscActions() {
+           .SetActionId(kActionFocusSearch)
+           .Build());
+ 
++  // Bhahma hook (NAV-T6): Ctrl+K opens the command palette, except in the
++  // location bar, where it keeps Chromium's behaviour.
++  root_action_item_->AddChild(
++      actions::ActionItem::Builder(
++          base::BindRepeating(
++              [](BrowserWindowInterface* bwi, actions::ActionItem* item,
++                 actions::ActionInvocationContext context) {
++                if (!bhahma::palette::HandleCommandPaletteCommand(bwi)) {
++                  chrome::FocusSearch(bwi);
++                }
++              },
++              bwi))
++          .SetActionId(kActionBhahmaCommandPalette)
++          .Build());
++
+   root_action_item_->AddChild(
+       actions::ActionItem::Builder(
+           base::BindRepeating(
+diff --git a/chrome/browser/ui/browser_command_controller.cc b/chrome/browser/ui/browser_command_controller.cc
+index d9c2776a57968cffbb0c73a3412f603fe8dab504..b439d8524d26364018c34013021d849e327bde4b 100644
+--- a/chrome/browser/ui/browser_command_controller.cc
++++ b/chrome/browser/ui/browser_command_controller.cc
+@@ -1389,6 +1389,9 @@ void BrowserCommandController::UpdateCommandsForFullscreenMode() {
+   command_updater_->UpdateCommandEnabled(IDC_FOCUS_TOOLBAR, show_main_ui);
+   command_updater_->UpdateCommandEnabled(IDC_FOCUS_LOCATION, show_location_bar);
+   command_updater_->UpdateCommandEnabled(IDC_FOCUS_SEARCH, show_main_ui);
++  // Bhahma hook (NAV-T6).
++  command_updater_->UpdateCommandEnabled(IDC_BHAHMA_COMMAND_PALETTE,
++                                         show_main_ui);
+   command_updater_->UpdateCommandEnabled(IDC_FOCUS_MENU_BAR,
+                                          main_not_fullscreen);
+   command_updater_->UpdateCommandEnabled(IDC_FOCUS_NEXT_PANE,
+diff --git a/tools/metrics/histograms/metadata/page/histograms.xml b/tools/metrics/histograms/metadata/page/histograms.xml
+index d2e8e8e43906afdf0fc5acd03dbf23048b532336..ca31d4c0eb55d312d2d4ee7d36636a5c733ac2ed 100644
+--- a/tools/metrics/histograms/metadata/page/histograms.xml
++++ b/tools/metrics/histograms/metadata/page/histograms.xml
+@@ -1094,6 +1094,7 @@ chromium-metrics-reviews@google.com.
+ 
+ <variants name="WebUIName">
+   <variant name=""/>
++  <variant name=".BhahmaPalette"/>
+   <variant name=".BookmarksSidePanel"/>
+   <variant name=".CommentsSidePanel"/>
+   <variant name=".Compose"/>
+diff --git a/tools/metrics/histograms/metadata/ui/histograms.xml b/tools/metrics/histograms/metadata/ui/histograms.xml
+index 5b3967c85d77b242bd61d06a2224f5be17546798..76811c2c9513b39f0b350c990a7e3ca8b70b1c91 100644
+--- a/tools/metrics/histograms/metadata/ui/histograms.xml
++++ b/tools/metrics/histograms/metadata/ui/histograms.xml
+@@ -174,6 +174,7 @@ chromium-metrics-reviews@google.com.
+ 
+ <variants name="TopChromeWebUIName">
+   <variant name=""/>
++  <variant name=".BhahmaPalette"/>
+   <variant name=".BookmarksSidePanel"/>
+   <variant name=".CommentsSidePanel"/>
+   <variant name=".CompanionSidePanelUntrusted"/>

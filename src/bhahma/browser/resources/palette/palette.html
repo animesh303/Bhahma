@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <title>Command palette</title>
+  <link rel="stylesheet" href="chrome://resources/css/text_defaults_md.css">
+  <link rel="stylesheet" href="chrome://theme/colors.css?sets=ui,chrome">
+  <link rel="stylesheet" href="palette.css">
+  <script type="module" src="palette.js"></script>
+</head>
+<body>
+  <div class="box" role="dialog" aria-label="Command palette">
+    <input id="query" type="search" autocomplete="off" spellcheck="false"
+        placeholder="$i18n{placeholder}" aria-controls="results"
+        aria-autocomplete="list" role="combobox" aria-expanded="true">
+    <ul id="results" role="listbox"></ul>
+    <p id="empty" class="empty" hidden>$i18n{noResults}</p>
+  </div>
+  <template id="kinds" data-tab="$i18n{kindTab}"
+      data-command="$i18n{kindCommand}" data-bookmark="$i18n{kindBookmark}"
+      data-history="$i18n{kindHistory}" data-setting="$i18n{kindSetting}">
+  </template>
+</body>
+</html>

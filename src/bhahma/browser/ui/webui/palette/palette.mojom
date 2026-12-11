@@ -1,0 +1,39 @@
+// Copyright 2026 The Bhahma Authors.
+
+// The Ctrl+K command palette (NAV-R5).
+module bhahma.palette.mojom;
+
+// Where a result comes from. The page shows it as a small label.
+enum ResultKind {
+  kTab,
+  kCommand,
+  kBookmark,
+  kHistory,
+  kSetting,
+};
+
+struct Result {
+  // Opaque; passed back to Activate().
+  string id;
+  ResultKind kind;
+  string title;
+  // A URL or a short description; may be empty.
+  string subtitle;
+  // Indices (UTF-16 code units) of the title characters that matched the
+  // query, for highlighting.
+  array<uint32> title_matches;
+};
+
+// Browser-side handler, one per palette page.
+interface PageHandler {
+  // Best results first, at most 50. An empty query returns open tabs in
+  // most-recently-used order and a few common commands.
+  Query(string query) => (array<Result> results);
+  // Switches to, opens or runs the result, then closes the palette. Unknown
+  // ids only close it.
+  Activate(string id);
+  // The page is ready to be shown (sent once after it first renders).
+  ShowUI();
+  // Esc, or focus left the palette.
+  Close();
+};

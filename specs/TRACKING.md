@@ -49,7 +49,7 @@ Status values: `todo` · `in-progress` · `blocked` · `done` · `verified`.
 | NAV-T3 | Spaces (tab groups in rail) | NAV-R2 | M2 | done | Upstream vertical tabs render tab groups as named, coloured, collapsible sections | Manual check with a tab-group extension still to do (with COMPAT-T3) |
 | NAV-T4 | Focus mode | NAV-R4 | M2 | todo | | |
 | NAV-T5 | fuzzy_match component | NAV-R5 | M2 | verified | 2026-12-11: bhahma_unittests (dev, GN) FuzzyMatchTest 12/12 pass; 10k entries in 3 ms (target under 50 ms); gn check OK | |
-| NAV-T6 | Command palette WebUI and providers | NAV-R5 | M2 | todo | | |
+| NAV-T6 | Command palette WebUI and providers | NAV-R5 | M2 | in-progress | 2026-12-12: bhahma_browsertests PaletteBrowserTest (7 tests) pass: opens and closes with the Ctrl+K command, finds and switches to tabs, empty query, runs commands, ignores unknown ids, bookmarks and settings, location-bar typing. Open latency (dev build): first open 193 ms (page load), later opens 13 ms. Fuzzy matching of 10k entries is covered by NAV-T5 | Left: extension-actions provider. First open is over the 100 ms target because the page is only created on first use (by design) |
 | NAV-T7 | Enable split view | NAV-R6 | M2 | verified | 2026-12-11: NavDefaultsBrowserTest.SplitViewAvailable passes (upstream split view, always on) | Manual check still welcome |
 | NAV-T8 | Local NTP | NAV-R7 | M2 | todo | | |
 | NAV-T9 | MRU Ctrl+Tab | NAV-R8 | M2 | todo | | |

@@ -1,0 +1,27 @@
+# Copyright 2026 The Bhahma Authors.
+#
+# Front end of the Ctrl+K command palette (NAV-T6). The pak is added to
+# resources.pak by hook patch 0012 in chrome/chrome_paks.gni.
+
+import("//ui/webui/resources/tools/build_webui.gni")
+
+build_webui("build") {
+  grd_prefix = "bhahma_palette"
+  grit_output_dir = "$root_gen_dir/bhahma"
+
+  mojo_files_deps = [ "//bhahma/browser/ui/webui/palette:mojom_ts__generator" ]
+  mojo_files = [ "$root_gen_dir/bhahma/browser/ui/webui/palette/palette.mojom-webui.ts" ]
+
+  static_files = [
+    "palette.css",
+    "palette.html",
+  ]
+  ts_files = [ "palette.ts" ]
+
+  ts_deps = [
+    "//ui/webui/resources/js:build_ts",
+    "//ui/webui/resources/mojo:build_ts",
+  ]
+
+  webui_context_type = "trusted"
+}

@@ -1,0 +1,60 @@
+# Copyright 2026 The Bhahma Authors.
+#
+# Hosts the command palette bubble (NAV-T6). Hook patch 0012 calls
+# HandleCommandPaletteCommand() from chrome/browser/ui/browser_actions.cc.
+
+import("//build/config/ui.gni")
+
+assert(toolkit_views)
+
+source_set("palette") {
+  sources = [
+    "palette_controller.cc",
+    "palette_controller.h",
+  ]
+
+  public_deps = [ "//base" ]
+
+  deps = [
+    "//bhahma/browser/ui/webui/palette",
+    "//chrome/app:generated_resources",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/omnibox",
+    "//chrome/browser/ui/views/bubble",
+    "//chrome/browser/ui/views/frame:browser_view_header",
+    "//chrome/browser/ui/views/location_bar",
+    "//chrome/browser/ui/views/toolbar",
+    "//ui/gfx/geometry",
+    "//ui/views",
+    "//url",
+  ]
+}
+
+source_set("browser_tests") {
+  testonly = true
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+
+  sources = [ "palette_browsertest.cc" ]
+
+  deps = [
+    ":palette",
+    "//base",
+    "//bhahma/browser/ui/webui/palette",
+    "//chrome/app:command_ids",
+    "//chrome/browser",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/omnibox",
+    "//chrome/browser/ui/views/bubble",
+    "//chrome/browser/ui/views/frame:browser_view_header",
+    "//chrome/browser/ui/views/location_bar",
+    "//chrome/test:test_support",
+    "//components/bookmarks/browser",
+    "//components/bookmarks/test",
+    "//content/public/browser",
+    "//content/test:test_support",
+    "//testing/gtest",
+    "//ui/views",
+    "//url",
+  ]
+}

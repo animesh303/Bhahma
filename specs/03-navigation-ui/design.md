@@ -36,6 +36,14 @@ Superseded by the spike result below: upstream vertical tabs are used. The origi
 - Ranking is a fuzzy score (subsequence plus prefix bonus) multiplied by a type weight and a recency bonus. The scoring code lives in `src/bhahma/components/palette/fuzzy_match.{h,cc}` and is unit-tested.
 - `Ctrl+K` is bound through the accelerator table. When focus is in the omnibox, Ctrl+K keeps its upstream behaviour (search).
 
+### Palette as built (NAV-T6, 2026-12-12)
+- `PaletteController` (//bhahma/browser/ui/views/palette), one per window, holds a `WebUIBubbleManager` for `chrome://bhahma-palette` (a `TopChromeWebUIController`). The bubble hangs from the top centre of the window, below the toolbar. The page is created on the first Ctrl+K and kept, so later opens reuse it.
+- Command `IDC_BHAHMA_COMMAND_PALETTE` (39090; Bhahma's range is 39090-39099) is bound to Ctrl+K (patch 0012). While the user is typing in the location bar, Ctrl+K keeps Chromium's search behaviour; a location bar that merely has focus, as on a new tab, does not count. Ctrl+E keeps focus-search.
+- Providers live in `PaletteHandler`: open tabs of the profile (most recently used first; an empty query leaves out the current tab), commands and settings pages from `palette_catalog.cc`, bookmarks, and history. History (last 90 days, up to 10,000 entries, duplicates removed) is loaded when the palette opens and matched locally; it reloads in the background on each open.
+- Ranking: fuzzy score on the title, or on the URL or keywords at a small penalty, plus a kind bonus (tab 40, command 30, bookmark 20, setting 15, history 0). Ties keep provider order. At most 50 results.
+- `Activate()` accepts only ids it can resolve: tab handles of the same profile, command ids in the catalog, settings sub-pages in the catalog, and http(s) or file URLs.
+- Not yet: the extension-actions provider, and the AWS provider (PAL-T6).
+
 ## Split view (R6)
 Enable the upstream side-by-side or split-view feature through the LEAN feature-override list (`OVERRIDE_ENABLE`). No custom code.
 

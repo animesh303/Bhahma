@@ -2,6 +2,10 @@
 
 Newest first. Every scope or requirement change gets an entry with the affected IDs.
 
+## 2026-12-12
+- NAV-R5 AC1: Ctrl+K opens the palette everywhere except while the user is typing in the location bar, where Chromium's behaviour stays. A location bar that only has focus, as on a new tab, does not count.
+- NAV design: the palette is built (see "Palette as built"). Ctrl+K becomes command `IDC_BHAHMA_COMMAND_PALETTE` (patch 0012); its WebUI is registered by patch 0008, now covering all Bhahma WebUI pages.
+
 ## 2026-12-11 (night)
 - NAV-R1/NAV-T2/NAV-T3: spike NAV-T1 found vertical tabs and split view shipped in 160.0.8195.19. The rail is upstream's vertical tab strip, on and collapsed by default (//bhahma/browser/nav through hook patch 0002); no Bhahma rail view or BrowserView patch. Collapsed width is upstream's 56 px, not 48.
 - NAV-R3 AC1: the single row is the toolbar alone, Chromium's 49 px at 100%, not 40 px; a toolbar restyle is out of M2.

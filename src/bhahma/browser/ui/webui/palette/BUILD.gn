@@ -1,0 +1,54 @@
+# Copyright 2026 The Bhahma Authors.
+#
+# The Ctrl+K command palette WebUI (NAV-T6). Hook patch 0012 registers the
+# config in chrome/browser/ui/webui/chrome_web_ui_configs.cc and the Mojo
+# binder in chrome/browser/chrome_browser_interface_binders_webui_parts_desktop.cc.
+
+import("//mojo/public/tools/bindings/mojom.gni")
+
+mojom("mojom") {
+  sources = [ "palette.mojom" ]
+  webui_module_path = "/"
+}
+
+source_set("palette") {
+  sources = [
+    "palette_catalog.cc",
+    "palette_catalog.h",
+    "palette_handler.cc",
+    "palette_handler.h",
+    "palette_ui.cc",
+    "palette_ui.h",
+  ]
+
+  public_deps = [
+    ":mojom",
+    "//chrome/browser/ui/webui/top_chrome",
+  ]
+
+  deps = [
+    "//base",
+    "//bhahma/browser/resources/palette:resources",
+    "//bhahma/components/palette",
+    "//chrome/app:command_ids",
+    "//chrome/browser/bookmarks",
+    "//chrome/browser/history",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui:browser_commands",
+    "//chrome/browser/ui:chrome_pages",
+    "//chrome/browser/ui:singleton_tabs",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/browser/ui/webui:theme_source",
+    "//chrome/browser/ui/webui:webui_util",
+    "//components/bookmarks/browser",
+    "//components/history/core/browser",
+    "//components/tabs:public",
+    "//content/public/browser",
+    "//content/public/common",
+    "//mojo/public/cpp/bindings",
+    "//ui/base",
+    "//ui/webui",
+    "//url",
+  ]
+}
