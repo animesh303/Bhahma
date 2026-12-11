@@ -11,3 +11,4 @@
 0008-webui-bhahma-performance.patch
 0009-url-bhahma-scheme-alias.patch
 0010-toolbar-tab-memory-button.patch
+0011-memory-saver-bhahma-discard-time.patch

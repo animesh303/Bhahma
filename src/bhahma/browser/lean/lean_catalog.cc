@@ -2,8 +2,11 @@
 
 #include "bhahma/browser/lean/lean_catalog.h"
 
+#include <iterator>
+
 #include "base/command_line.h"
 #include "base/no_destructor.h"
+#include "bhahma/browser/lean/lean_prefs.h"
 #include "components/lens/lens_features.h"
 #include "components/optimization_guide/core/optimization_guide_features.h"
 #include "components/performance_manager/public/features.h"
@@ -62,6 +65,23 @@ std::vector<LeanItem> BuildCatalog() {
       .default_value = kMemorySaverAggressive,
       .on_value = kMemorySaverAggressive,
       .off_value = kMemorySaverMedium,
+  });
+
+  // LEAN-R1: how long an inactive tab waits before aggressive Memory Saver
+  // discards it. Upstream hard-codes 2 hours (hook patch 0011).
+  items.push_back({
+      .id = "discard_after",
+      .requirement = "LEAN-R1",
+      .label = "Discard inactive tabs after",
+      .cost_note = "Shorter saves more memory; a discarded tab reloads when "
+                   "you return to it. Applies to aggressive Memory Saver.",
+      .kind = Kind::kPref,
+      .scope = Scope::kLocalState,
+      .pref_name = kDiscardAfterMinutesPref,
+      .value_type = ValueType::kInt,
+      .default_value = kDefaultDiscardAfterMinutes,
+      .choices = {std::begin(kDiscardAfterMinutesChoices),
+                  std::end(kDiscardAfterMinutesChoices)},
   });
 
   // LEAN-R2: freeze background tabs (intensive wake-up throttling is already
@@ -292,6 +312,10 @@ const LeanItem* FindLeanItem(std::string_view id) {
 }
 
 bool IsOnByDefault(const LeanItem& item) {
+  if (!item.choices.empty()) {
+    // Drop-downs tune a resource saver; list them with the savers.
+    return true;
+  }
   return item.kind == Kind::kFeature ? item.feature_enabled
                                      : item.default_value == item.on_value;
 }

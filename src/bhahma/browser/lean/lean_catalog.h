@@ -62,6 +62,9 @@ struct LeanItem {
   // are 1 and 0.
   int on_value = 1;
   int off_value = 0;
+  // kInt prefs with a fixed set of values (shown as a drop-down rather than a
+  // switch). Empty for on/off items.
+  std::vector<int> choices;
 
   // kFeature only.
   raw_ptr<const base::Feature> feature = nullptr;

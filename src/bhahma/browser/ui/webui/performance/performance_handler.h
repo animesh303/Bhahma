@@ -35,6 +35,9 @@ class PerformanceHandler : public performance::mojom::PageHandler {
   void SetItem(const std::string& id,
                bool on,
                SetItemCallback callback) override;
+  void SetChoice(const std::string& id,
+                 int32_t value,
+                 SetChoiceCallback callback) override;
   void ResetAll(ResetAllCallback callback) override;
   void Restart() override;
 
@@ -42,6 +45,9 @@ class PerformanceHandler : public performance::mojom::PageHandler {
   std::vector<performance::mojom::ItemPtr> ListItems();
   // Returns false if the item does not exist or cannot be changed.
   bool ApplyItem(const std::string& id, bool on);
+  // Returns false if the item does not exist, is not a drop-down, cannot be
+  // changed, or `value` is not one of its choices.
+  bool ApplyChoice(const std::string& id, int value);
 
  private:
   performance::mojom::ItemPtr MakeItem(const lean::LeanItem& item);

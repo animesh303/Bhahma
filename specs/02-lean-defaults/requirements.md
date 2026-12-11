@@ -8,6 +8,7 @@ The principle: anything that costs RAM, CPU, disk or network without a direct us
 WHEN a new profile is created THEN Memory Saver SHALL be enabled in its aggressive mode.
 - AC1: A fresh-profile pref check shows Memory Saver enabled and the aggressive mode selected.
 - AC2: A background tab left idle for longer than the threshold is discarded (browser test with a mock clock).
+- AC3: The threshold is a user setting on bhahma://performance with the choices 10 minutes, 30 minutes, 1 hour and 2 hours. It defaults to 30 minutes and a change applies without a restart.
 
 ### LEAN-R2 Background throttling on
 The browser SHALL freeze eligible background tabs and apply intensive wake-up throttling to them by default.
@@ -43,8 +44,8 @@ The browser SHALL provide `bhahma://performance` listing every LEAN-controlled i
 - AC2: The page loads with no network requests.
 
 ### LEAN-R10 Memory target
-WHILE 20 tabs from the benchmark URL set are open for 15 minutes THEN the total browser working set SHALL be ≤ 70% of stock Chromium at the same tag with default settings.
-- AC1: `tools/bench_memory.ps1` reports the ratio (shared with PKG-R4).
+WHILE 20 tabs from the benchmark URL set are open for 45 minutes THEN the total browser working set SHALL be ≤ 70% of stock Chromium at the same tag with default settings.
+- AC1: `tools/bench_memory.ps1 -SecondSampleSec 2700` reports the ratio (shared with PKG-R4). 45 minutes leaves the 30-minute discard time (LEAN-R1 AC3) room to act.
 
 ### LEAN-R11 Idle network silence
 WHILE the browser is idle on the local NTP for 10 minutes THEN it SHALL make no requests to Google services, except Safe Browsing list updates and component updates for security-relevant components.

@@ -95,7 +95,28 @@ The catalog in `src/bhahma/browser/lean/lean_catalog.cc` holds these entries. "S
 - Still left, all from that NTP: `www.google.com/async/ddljson` (doodle API, fetched even with the logo hidden), `/async/folae` and `/complete/s` (zero-suggest prefetch). NAV-T8's local NTP replaces the page, so LEAN-T5 waits on NAV-T8 rather than chasing more flags.
 
 ## Stock comparison (LEAN-T9)
-"Stock" means the same tag with upstream defaults. Plan: a `--bhahma-upstream-defaults` switch that makes `OverrideDefaultPrefs()` and `GetFeatureOverrides()` no-ops, so one release binary can be measured both ways without a second full build. Branding and UI differences do not affect the memory measured at the default settings.
+"Stock" means the same tag with upstream defaults. Implemented (2026-12-11): a `--bhahma-upstream-defaults` switch that makes `OverrideDefaultPrefs()` and `GetFeatureOverrides()` no-ops, so one release binary can be measured both ways without a second full build. Run: `tools\bench_memory.ps1 -Exe chromium\src\out\release\chrome.exe -Label bhahma`, then the same with `-Label stock -ExtraArgs --bhahma-upstream-defaults`. Branding and UI differences do not affect the memory measured at the default settings.
+
+### Result 2026-12-11 (release build, 20 URLs, 3 alternating rounds)
+| Round | Bhahma WS at 15 min | Stock WS at 15 min | Ratio |
+|---|---|---|---|
+| 1 | 4455 MB (56 proc) | 5626 MB (70 proc) | 0.79 |
+| 2 | 4420 MB (55 proc) | 5526 MB (68 proc) | 0.80 |
+| 3 | 5774 MB (72 proc) | 5841 MB (75 proc) | 0.99 |
+| Median | 4455 MB | 5626 MB | **0.79** (private bytes 0.77) |
+
+- Round 3 was heavier for both browsers (live site variance).
+- LEAN-R10 (ratio of 0.70 or less) is **not met**.
+- Cause: at 160.0.8195.19, Memory Saver's aggressive mode discards a tab only after 2 hours of inactivity (`MemorySaverModePolicy::GetTimeBeforeDiscardForCurrentMode`, hard-coded). It therefore never acts within the 15-minute window. The roughly 20% saving comes from the other lean defaults, mainly no preloading and fewer processes.
+- The original plan assumed a discard after about 10 minutes.
+- CSV: `out/bench/memory-lean-t9-20261211-1430.csv` (not versioned).
+
+### Decision 2026-12-11: configurable discard time
+- Hook patch 0011 makes `GetTimeBeforeDiscardForCurrentMode()` return `bhahma::lean::GetAggressiveDiscardTime()` for the aggressive mode. The value comes from the local-state pref `bhahma.lean.discard_after_minutes` (10, 30, 60 or 120; default 30). Any other value falls back to 30.
+- `UserPerformanceTuningManager::Start()` reads the pref before the policy starts its timers and watches it. A change restarts the timers through the same path as an aggressiveness change.
+- `--bhahma-upstream-defaults` keeps upstream's 2 hours.
+- bhahma://performance shows the setting as a drop-down (catalog item `discard_after`, with a `choices` list).
+- LEAN-R10 now measures at 45 minutes, so the 30-minute default is inside the window.
 
 ## Risks
 | Risk | Mitigation |

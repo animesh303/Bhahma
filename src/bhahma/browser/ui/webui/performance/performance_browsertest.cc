@@ -5,6 +5,7 @@
 
 #include <string>
 
+#include "base/strings/string_number_conversions.h"
 #include "base/test/run_until.h"
 #include "bhahma/browser/lean/lean_catalog.h"
 #include "bhahma/browser/lean/lean_prefs.h"
@@ -71,6 +72,13 @@ IN_PROC_BROWSER_TEST_F(PerformancePageBrowserTest, ListsEveryCatalogItem) {
                               "!!document.querySelector('#" + list +
                                   " #switch-" + item.id + "')"),
               true);
+    if (!item.choices.empty()) {
+      EXPECT_EQ(content::EvalJs(web_contents(),
+                                "document.getElementById('switch-" +
+                                    std::string(item.id) + "').value"),
+                base::NumberToString(item.default_value));
+      continue;
+    }
     EXPECT_EQ(content::EvalJs(web_contents(),
                               "document.getElementById('switch-" +
                                   std::string(item.id) + "').checked"),
@@ -111,6 +119,32 @@ IN_PROC_BROWSER_TEST_F(PerformancePageBrowserTest, IntPrefUsesCatalogValues) {
     return local_state->GetInteger(item->pref_name) == item->off_value;
   }));
   ASSERT_TRUE(content::ExecJs(web_contents(), ClickSwitch("memory_saver")));
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return local_state->FindPreference(item->pref_name)->IsDefaultValue();
+  }));
+}
+
+// LEAN-R1: the discard time is a drop-down; picking the default clears the
+// pref again.
+IN_PROC_BROWSER_TEST_F(PerformancePageBrowserTest, DiscardTimeChoice) {
+  PrefService* local_state = g_browser_process->local_state();
+  const lean::LeanItem* item = lean::FindLeanItem("discard_after");
+  ASSERT_TRUE(item);
+  OpenPage();
+  ASSERT_GT(content::EvalJs(web_contents(), kWaitForRows).ExtractInt(), 0);
+  EXPECT_EQ(content::EvalJs(web_contents(),
+                            "document.getElementById('switch-discard_after')"
+                            ".options.length"),
+            static_cast<int>(item->choices.size()));
+
+  constexpr char kPick[] = R"(
+    const select = document.getElementById('switch-discard_after');
+    select.value = $1;
+    select.dispatchEvent(new Event('change'));)";
+  ASSERT_TRUE(content::ExecJs(web_contents(), content::JsReplace(kPick, "10")));
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return local_state->GetInteger(item->pref_name) == 10; }));
+  ASSERT_TRUE(content::ExecJs(web_contents(), content::JsReplace(kPick, "30")));
   ASSERT_TRUE(base::test::RunUntil([&] {
     return local_state->FindPreference(item->pref_name)->IsDefaultValue();
   }));

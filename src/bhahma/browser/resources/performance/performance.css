@@ -163,6 +163,17 @@ h2 {
   opacity: 0.5;
 }
 
+.choice {
+  background: var(--surface);
+  border: 1px solid var(--switch-off);
+  border-radius: 6px;
+  color: var(--text);
+  flex: none;
+  font: inherit;
+  padding: 4px 8px;
+}
+
+.choice:focus-visible,
 .switch:focus-visible,
 button:focus-visible {
   outline: 2px solid var(--accent);

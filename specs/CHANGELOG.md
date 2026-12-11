@@ -2,6 +2,10 @@
 
 Newest first. Every scope or requirement change gets an entry with the affected IDs.
 
+## 2026-12-11 (evening)
+- LEAN-R1 AC3: the aggressive Memory Saver discard time is a Bhahma setting (10 min, 30 min, 1 h, 2 h; default 30 min) instead of upstream's fixed 2 hours. Hook patch 0011.
+- LEAN-R10: the benchmark measures at 45 minutes instead of 15, so the 30-minute discard time can act.
+
 ## 2026-12-11
 - CONT-R3/CONT-R8: spike CONT-T1 passed. Containers use fixed storage partitions in regular tabs, with hook patches 0005 (noopener popups) and 0006 (new tabs from links). The CONT-R8 profile fallback is not needed. ADR 0002 updated.
 - LEAN-R11: the default NTP is Google-backed. Its remaining idle requests are left to NAV-T8 (local NTP); LEAN-T5 is blocked on it. Three NTP kill switches were added to the lean catalog.

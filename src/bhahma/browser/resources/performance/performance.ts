@@ -18,6 +18,14 @@ function query<T extends Element>(root: ParentNode, selector: string): T {
   return element;
 }
 
+function formatMinutes(minutes: number): string {
+  if (minutes < 60) {
+    return `${minutes} minutes`;
+  }
+  const hours = minutes / 60;
+  return hours === 1 ? '1 hour' : `${hours} hours`;
+}
+
 function renderItem(item: Item): HTMLLIElement {
   const template = getRequiredElement<HTMLTemplateElement>('item-template');
   const fragment = template.content.cloneNode(true) as DocumentFragment;
@@ -43,6 +51,27 @@ function renderItem(item: Item): HTMLLIElement {
   query<HTMLElement>(row, '.restart').hidden = !item.pendingRestart;
   query<HTMLElement>(row, '.managed').hidden = !item.managed;
   query<HTMLElement>(row, '.overridden').hidden = !item.overridden;
+
+  if (item.choices.length) {
+    // A drop-down replaces the switch (for example the discard time).
+    const select = document.createElement('select');
+    select.className = 'choice';
+    select.id = switchId;
+    select.disabled = item.managed;
+    select.setAttribute('aria-describedby', cost.id);
+    for (const value of item.choices) {
+      const option = new Option(formatMinutes(value), String(value));
+      option.selected = value === item.value;
+      select.add(option);
+    }
+    select.addEventListener('change', async () => {
+      select.disabled = true;
+      render((await handler.setChoice(item.id, Number(select.value))).items);
+    });
+    toggle.replaceWith(select);
+    query<HTMLElement>(row, '.changed').hidden = true;
+    return row;
+  }
 
   toggle.addEventListener('change', async () => {
     toggle.disabled = true;

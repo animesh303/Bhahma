@@ -20,6 +20,10 @@ struct Item {
   bool managed;
   // Set by chrome://flags or the command line; the page cannot change it.
   bool overridden;
+  // Drop-down items only (empty otherwise): the allowed values, and the
+  // current one. For the discard time these are minutes.
+  array<int32> choices;
+  int32 value;
 };
 
 // Browser-side handler. Every call returns the full, updated item list.
@@ -27,6 +31,8 @@ interface PageHandler {
   GetItems() => (array<Item> items);
   // Unknown ids and items that cannot be changed are ignored.
   SetItem(string id, bool on) => (array<Item> items);
+  // Sets a drop-down item; values outside its choices are ignored.
+  SetChoice(string id, int32 value) => (array<Item> items);
   // Returns every changeable item to the Bhahma default.
   ResetAll() => (array<Item> items);
   // Restarts the browser, restoring open tabs.

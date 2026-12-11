@@ -2,6 +2,8 @@
 
 #include "bhahma/browser/lean/lean_prefs.h"
 
+#include <algorithm>
+
 #include "base/logging.h"
 #include "base/values.h"
 #include "components/prefs/pref_registry_simple.h"
@@ -10,6 +12,31 @@
 #include "components/prefs/scoped_user_pref_update.h"
 
 namespace bhahma::lean {
+
+namespace {
+
+constexpr base::TimeDelta kUpstreamAggressiveDiscardTime = base::Hours(2);
+
+// Read and written on the UI thread only (see lean_prefs.h).
+constinit base::TimeDelta g_aggressive_discard_time =
+    base::Minutes(kDefaultDiscardAfterMinutes);
+
+}  // namespace
+
+base::TimeDelta GetAggressiveDiscardTime() {
+  return UseUpstreamDefaults() ? kUpstreamAggressiveDiscardTime
+                               : g_aggressive_discard_time;
+}
+
+void UpdateAggressiveDiscardTime(const PrefService& local_state) {
+  int minutes = local_state.GetInteger(kDiscardAfterMinutesPref);
+  // Only the offered choices; anything else (a hand-edited Local State) falls
+  // back to the default.
+  if (!std::ranges::contains(kDiscardAfterMinutesChoices, minutes)) {
+    minutes = kDefaultDiscardAfterMinutes;
+  }
+  g_aggressive_discard_time = base::Minutes(minutes);
+}
 
 void OverrideDefaultPrefs(PrefRegistrySimple* registry, Scope scope) {
   if (UseUpstreamDefaults()) {
@@ -39,6 +66,8 @@ void OverrideDefaultPrefs(PrefRegistrySimple* registry, Scope scope) {
 
 void RegisterLocalStatePrefs(PrefRegistrySimple* registry) {
   registry->RegisterDictionaryPref(kFeatureChoicesPref);
+  registry->RegisterIntegerPref(kDiscardAfterMinutesPref,
+                                kDefaultDiscardAfterMinutes);
 }
 
 void RegisterProfilePrefs(PrefRegistrySimple* registry) {

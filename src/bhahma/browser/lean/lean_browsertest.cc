@@ -6,9 +6,13 @@
 
 #include "base/command_line.h"
 #include "base/feature_list.h"
+#include "base/test/run_until.h"
+#include "base/time/time.h"
 #include "base/values.h"
 #include "bhahma/browser/lean/lean_catalog.h"
 #include "bhahma/browser/lean/lean_features.h"
+#include "bhahma/browser/lean/lean_prefs.h"
+#include "chrome/browser/performance_manager/policies/memory_saver_mode_policy.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/test/base/chrome_test_utils.h"
@@ -122,6 +126,27 @@ IN_PROC_BROWSER_TEST_F(LeanUpstreamDefaultsBrowserTest, NoLeanOverrides) {
             1);
   EXPECT_TRUE(chrome_test_utils::GetProfile(this)->GetPrefs()->GetBoolean(
       "translate.enabled"));
+}
+
+using LeanDiscardTimeBrowserTest = PlatformBrowserTest;
+
+// LEAN-R1: aggressive Memory Saver (Bhahma's default) discards after the
+// user-chosen time, 30 minutes unless changed, and a change applies at once.
+IN_PROC_BROWSER_TEST_F(LeanDiscardTimeBrowserTest, PolicyUsesPref) {
+  auto* policy =
+      performance_manager::policies::MemorySaverModePolicy::GetInstance();
+  ASSERT_TRUE(policy);
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return policy->GetTimeBeforeDiscardForTesting() == base::Minutes(30);
+  }));
+
+  g_browser_process->local_state()->SetInteger(kDiscardAfterMinutesPref, 10);
+  EXPECT_EQ(GetAggressiveDiscardTime(), base::Minutes(10));
+  EXPECT_EQ(policy->GetTimeBeforeDiscardForTesting(), base::Minutes(10));
+
+  // A value outside the choices falls back to the default.
+  g_browser_process->local_state()->SetInteger(kDiscardAfterMinutesPref, 7);
+  EXPECT_EQ(GetAggressiveDiscardTime(), base::Minutes(30));
 }
 
 }  // namespace

@@ -1,0 +1,78 @@
+# Bhahma hook patch
+# Serves: LEAN-T9, LEAN-R1, LEAN-R10
+# Makes aggressive Memory Saver discard inactive tabs after Bhahma's
+# user-chosen time (bhahma.lean.discard_after_minutes, 30 minutes by default)
+# instead of upstream's fixed 2 hours. A change to the pref restarts the timers.
+# Files:
+#   chrome/browser/performance_manager/BUILD.gn
+#   chrome/browser/performance_manager/policies/memory_saver_mode_policy.cc
+#   chrome/browser/performance_manager/user_tuning/user_performance_tuning_manager.cc
+diff --git a/chrome/browser/performance_manager/BUILD.gn b/chrome/browser/performance_manager/BUILD.gn
+index 7a91bf0b70b495387f460fe026fa59ea072a51ac..5b0a817812a0c7d53fe47b2f3393141b0cfa1a59 100644
+--- a/chrome/browser/performance_manager/BUILD.gn
++++ b/chrome/browser/performance_manager/BUILD.gn
+@@ -156,6 +156,7 @@ source_set("impl") {
+   public_deps = [ ":performance_manager" ]
+ 
+   deps = [
++    "//bhahma/browser/lean",  # Bhahma hook (LEAN-T9)
+     "//chrome/browser:browser_process",
+     "//chrome/browser/devtools",
+     "//chrome/browser/glic",
+diff --git a/chrome/browser/performance_manager/policies/memory_saver_mode_policy.cc b/chrome/browser/performance_manager/policies/memory_saver_mode_policy.cc
+index c3f65075d71c5a964894782d87c92ceb263b9eca..50ada3020b60847ab37bd818171bf5d974d149cc 100644
+--- a/chrome/browser/performance_manager/policies/memory_saver_mode_policy.cc
++++ b/chrome/browser/performance_manager/policies/memory_saver_mode_policy.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "chrome/browser/performance_manager/policies/memory_saver_mode_policy.h"
+ 
++#include "bhahma/browser/lean/lean_prefs.h"  // Bhahma hook (LEAN-T9)
++
+ #include "base/feature_list.h"
+ #include "base/notreached.h"
+ #include "chrome/browser/performance_manager/policies/page_discarding_helper.h"
+@@ -227,7 +229,9 @@ base::TimeDelta MemorySaverModePolicy::GetTimeBeforeDiscardForCurrentMode()
+     case MemorySaverModeAggressiveness::kMedium:
+       return base::Hours(4);
+     case MemorySaverModeAggressiveness::kAggressive:
+-      return base::Hours(2);
++      // Bhahma hook (LEAN-T9): user-chosen, 30 minutes by default (upstream
++      // 2 hours).
++      return bhahma::lean::GetAggressiveDiscardTime();
+   }
+   NOTREACHED();
+ }
+diff --git a/chrome/browser/performance_manager/user_tuning/user_performance_tuning_manager.cc b/chrome/browser/performance_manager/user_tuning/user_performance_tuning_manager.cc
+index bb913b0f4df74ec390afd3bafdf26e5425ca34aa..d7c6d8e36b2e3d4ae2416be8c5c94eba6cbccbe1 100644
+--- a/chrome/browser/performance_manager/user_tuning/user_performance_tuning_manager.cc
++++ b/chrome/browser/performance_manager/user_tuning/user_performance_tuning_manager.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "chrome/browser/performance_manager/public/user_tuning/user_performance_tuning_manager.h"
+ 
++#include "bhahma/browser/lean/lean_prefs.h"  // Bhahma hook (LEAN-T9)
++
+ #include <optional>
+ #include <utility>
+ 
+@@ -235,6 +237,19 @@ UserPerformanceTuningManager::UserPerformanceTuningManager(
+ }
+ 
+ void UserPerformanceTuningManager::Start() {
++  // Bhahma hook (LEAN-T9): Bhahma's discard time for aggressive Memory Saver.
++  // Read before the policy starts its timers; a change restarts them.
++  bhahma::lean::UpdateAggressiveDiscardTime(*pref_change_registrar_.prefs());
++  pref_change_registrar_.Add(
++      bhahma::lean::kDiscardAfterMinutesPref,
++      base::BindRepeating(
++          [](UserPerformanceTuningManager* manager) {
++            bhahma::lean::UpdateAggressiveDiscardTime(
++                *manager->pref_change_registrar_.prefs());
++            manager->OnMemorySaverAggressivenessPrefChanged();
++          },
++          base::Unretained(this)));
++
+   pref_change_registrar_.Add(
+       kMemorySaverModeState,
+       base::BindRepeating(

@@ -2,6 +2,7 @@
 
 #include "bhahma/browser/ui/webui/performance/performance_handler.h"
 
+#include <algorithm>
 #include <map>
 #include <optional>
 #include <string>
@@ -74,6 +75,13 @@ void PerformanceHandler::SetItem(const std::string& id,
   std::move(callback).Run(ListItems());
 }
 
+void PerformanceHandler::SetChoice(const std::string& id,
+                                   int32_t value,
+                                   SetChoiceCallback callback) {
+  ApplyChoice(id, value);
+  std::move(callback).Run(ListItems());
+}
+
 void PerformanceHandler::ResetAll(ResetAllCallback callback) {
   for (const LeanItem& item : lean::GetLeanCatalog()) {
     ResetItem(item);
@@ -96,16 +104,35 @@ std::vector<performance::mojom::ItemPtr> PerformanceHandler::ListItems() {
 performance::mojom::ItemPtr PerformanceHandler::MakeItem(
     const LeanItem& item) {
   RememberStartupState(item);
+  bool is_choice = !item.choices.empty();
   return performance::mojom::Item::New(
-      item.id, item.label, item.cost_note, IsOn(item),
+      item.id, item.label, item.cost_note, is_choice || IsOn(item),
       lean::IsOnByDefault(item), item.restart_required,
       IsPendingRestart(item), IsManaged(item),
-      IsOverriddenOnCommandLine(item));
+      IsOverriddenOnCommandLine(item),
+      std::vector<int32_t>(item.choices.begin(), item.choices.end()),
+      is_choice ? GetPrefs(item)->GetInteger(item.pref_name) : 0);
+}
+
+bool PerformanceHandler::ApplyChoice(const std::string& id, int value) {
+  const LeanItem* item = lean::FindLeanItem(id);
+  if (!item || item->choices.empty() || IsManaged(*item) ||
+      !std::ranges::contains(item->choices, value)) {
+    return false;
+  }
+  PrefService* prefs = GetPrefs(*item);
+  if (value == item->default_value) {
+    prefs->ClearPref(item->pref_name);
+  } else {
+    prefs->SetInteger(item->pref_name, value);
+  }
+  return true;
 }
 
 bool PerformanceHandler::ApplyItem(const std::string& id, bool on) {
   const LeanItem* item = lean::FindLeanItem(id);
-  if (!item || IsManaged(*item) || IsOverriddenOnCommandLine(*item)) {
+  if (!item || !item->choices.empty() || IsManaged(*item) ||
+      IsOverriddenOnCommandLine(*item)) {
     return false;
   }
   RememberStartupState(*item);
