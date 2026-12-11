@@ -1,0 +1,59 @@
+# Copyright 2026 The Bhahma Authors.
+#
+# MRU tab switching (NAV-T9). Hook patch 0012 calls CycleTabs() from the
+# Ctrl+Tab and Ctrl+Shift+Tab actions in chrome/browser/ui/browser_actions.cc.
+
+import("//build/config/ui.gni")
+
+assert(toolkit_views)
+
+source_set("mru_tabs") {
+  sources = [
+    "mru_tab_switcher.cc",
+    "mru_tab_switcher.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//components/tabs:public",
+    "//ui/events",
+    "//ui/views",
+  ]
+
+  deps = [
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/browser/ui/views/frame:browser_view_header",
+    "//content/public/browser",
+    "//ui/base",
+    "//ui/color",
+    "//ui/gfx",
+    "//ui/gfx/geometry",
+  ]
+}
+
+source_set("browser_tests") {
+  testonly = true
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+
+  sources = [ "mru_tab_switcher_browsertest.cc" ]
+
+  deps = [
+    ":mru_tabs",
+    "//base",
+    "//chrome/app:command_ids",
+    "//chrome/browser",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/browser/ui/views/frame:browser_view_header",
+    "//chrome/common:constants",
+    "//chrome/test:test_support",
+    "//components/prefs",
+    "//content/test:test_support",
+    "//testing/gtest",
+    "//ui/aura",
+    "//ui/events",
+    "//ui/views",
+  ]
+}

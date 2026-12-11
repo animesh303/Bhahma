@@ -1,0 +1,24 @@
+# Copyright 2026 The Bhahma Authors.
+#
+# chrome://bhahma-arn (PAL-T7), registered by hook patch 0008.
+
+source_set("arn") {
+  sources = [
+    "arn_ui.cc",
+    "arn_ui.h",
+  ]
+  public_deps = [
+    "//bhahma/components/url",
+    "//content/public/browser",
+  ]
+  deps = [
+    "//base",
+    "//bhahma/browser/autocomplete:aws_suggestions",
+    "//bhahma/browser/aws:aws_mode",
+    "//chrome/browser/profiles:profile",
+    "//components/prefs",
+    "//net",
+    "//services/network/public/mojom",
+    "//url",
+  ]
+}

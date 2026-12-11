@@ -1,0 +1,56 @@
+# Copyright 2026 The Bhahma Authors.
+#
+# AWS containers (CONT-R3; specs/05-aws-containers). Hook patch 0017 calls
+# OnTabCreated() from chrome/browser/ui/tabs/tab_features.cc, and patch 0002
+# builds the service factory with the other profile services.
+
+source_set("containers") {
+  sources = [
+    "container_service.cc",
+    "container_service.h",
+    "container_tab_helper.cc",
+    "container_tab_helper.h",
+  ]
+  public_deps = [
+    "//base",
+    "//bhahma/browser/aws:profile_service",
+    "//bhahma/components/aws",
+    "//chrome/browser/profiles:profile",
+    "//components/keyed_service/core",
+    "//content/public/browser",
+    "//url",
+  ]
+  deps = [
+    "//bhahma/browser/aws",
+    "//bhahma/browser/aws:aws_mode",
+    "//bhahma/browser/guardrails",
+    "//bhahma/browser/guardrails:env",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//components/prefs",
+    "//ui/base",
+  ]
+}
+
+source_set("browser_tests") {
+  testonly = true
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+  sources = [ "containers_browsertest.cc" ]
+  deps = [
+    ":containers",
+    "//base",
+    "//chrome/app:command_ids",
+    "//bhahma/browser/aws:aws_mode",
+    "//bhahma/browser/guardrails",
+    "//chrome/browser",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/resource_coordinator",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/test:test_support",
+    "//components/prefs",
+    "//content/test:test_support",
+    "//net:test_support",
+    "//testing/gtest",
+  ]
+}

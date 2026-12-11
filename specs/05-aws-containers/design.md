@@ -26,6 +26,12 @@ src/bhahma/browser/ui/views/aws/
   account_chip_view.{h,cc}     omnibox-leading chip                                                 CONT-R6
 ```
 
+### As built (CONT-T2, CONT-T4, CONT-T5, 2026-12-12)
+- AWS mode is the profile pref `bhahma.aws.enabled` (off, listed on bhahma://performance). `AwsProfileServiceFactory::GetForProfile` returns null while it is off, so nothing reads `~/.aws/config` and no watcher runs. Like every Bhahma KeyedService factory, it is built in `ChromeBrowserMainExtraPartsProfiles` (patch 0002); otherwise a DCHECK fires.
+- `AwsProfileService` reads `AWS_CONFIG_FILE` or `~/.aws/config` lazily on a ThreadPool runner (1 MB cap). It re-reads on file change only while it has observers. It never opens the credentials file or the SSO caches.
+- `AwsCliRunner` is Windows-only for now. It runs only a file named `aws.exe`, found on PATH or in the AWS CLI v2 install dir. The argv vector is quoted per `CommandLineToArgvW` and no shell is involved. Stdin is NUL and stdout/stderr go through pipes, read off-thread and posted back in chunks. The process runs in a job object with kill-on-close, so a timeout, `Cancel()` or destroying the job kills the whole tree. Output is capped, with a `truncated` flag.
+- Tests use a fake `aws.exe` (`//bhahma/browser/aws:fake_aws`, built to `<out>/fake_aws/`). No test runs the real CLI or touches `~/.aws`.
+
 ## Isolation approach (CONT-R3), validated by spike CONT-T1
 1. The partition is `content::StoragePartitionConfig::Create(profile, "bhahma-ct", <container_id>, /*in_memory=*/false)`.
 2. A container tab is created with `content::WebContents::CreateParams` whose `site_instance` comes from `SiteInstance::CreateForFixedStoragePartition(profile, url, config)`.
@@ -38,6 +44,13 @@ src/bhahma/browser/ui/views/aws/
 
 ## Spike result (CONT-T1, 2026-12-11)
 Go: fixed storage partitions meet CONT-R3 in regular tabs, given patches 0005 (noopener popups, content) and 0006 (new tabs from `chrome::Navigate`). Cookie isolation, cross-site navigations, `window.open` with an opener, reload and back already work upstream. The CONT-R8 fallback is not used. The full table is in [ADR 0002](../../docs/adr/0002-containers-via-storage-partitions.md#spike-result). The patch numbers above (0030/0031) were placeholders. Patches are numbered in series order; session restore gets the next free number when CONT-R4 is built.
+
+### As built (CONT-T6, 2026-12-12)
+- A tab is in a container exactly when its main frame's StoragePartition has domain `bhahma-ct`. The partition name is the container id (`c<N>`, from a counter pref, so ids and partitions are never reused). The registry `bhahma.aws.containers` maps id to {profile, colour}. `ContainerService` (`//bhahma/browser/containers`) exists only while AWS mode is on, and only for regular profiles: incognito never gets containers.
+- `ContainerService::OpenTab` creates the WebContents with a SiteInstance fixed to the partition. Popups and link-opened tabs inherit it through patches 0005 and 0006.
+- Patch 0006 was narrowed in CONT-T6. A new tab inherits only when the navigation carries a source SiteInstance or an initiator origin (middle-click, "Open link in new tab"). Chromium fills `source_contents` in for every navigation, so the spike's version also put Ctrl+T, omnibox and bookmark tabs in the container.
+- Patch 0017 calls `OnTabCreated()` from `TabFeatures::Init` and from its discard path. Container tabs get a `ContainerTabHelper`, which looks up the AWS profile, classifies its environment (GUARD-R1) and sets the console guard context (GUARD-R3). It follows config-file changes.
+- Memory Saver discards tabs in place in Chromium 160 (`kWebContentsDiscard`), so a discarded container tab keeps its partition and sign-in (`ContainersBrowserTest.DiscardKeepsContainer`).
 
 ## Console sign-in flow (CONT-R5)
 ```

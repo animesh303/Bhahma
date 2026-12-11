@@ -28,7 +28,10 @@ source_set("palette") {
 
   deps = [
     "//base",
+    "//bhahma/browser/autocomplete:aws_suggestions",
+    "//bhahma/browser/aws:aws_mode",
     "//bhahma/browser/resources/palette:resources",
+    "//bhahma/components/aws",
     "//bhahma/components/palette",
     "//chrome/app:command_ids",
     "//chrome/browser/bookmarks",
@@ -38,7 +41,9 @@ source_set("palette") {
     "//chrome/browser/ui:chrome_pages",
     "//chrome/browser/ui:singleton_tabs",
     "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/extensions",
     "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/browser/ui/toolbar",
     "//chrome/browser/ui/webui:theme_source",
     "//chrome/browser/ui/webui:webui_util",
     "//components/bookmarks/browser",

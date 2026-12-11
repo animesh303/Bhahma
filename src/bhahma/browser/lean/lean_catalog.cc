@@ -302,6 +302,64 @@ std::vector<LeanItem> BuildCatalog() {
       .default_value = 0,
   });
 
+  // CONT-R1: AWS mode, the master switch for every AWS feature. A Bhahma pref,
+  // registered by bhahma::aws::RegisterProfilePrefs().
+  items.push_back({
+      .id = "aws_mode",
+      .requirement = "CONT-R1",
+      .label = "AWS mode",
+      .cost_note = "Reads ~/.aws/config and adds AWS containers, console "
+                   "links and tools. Off: no AWS code runs.",
+      .kind = Kind::kPref,
+      .scope = Scope::kProfile,
+      .pref_name = "bhahma.aws.enabled",
+      .value_type = ValueType::kBool,
+      .default_value = 0,
+  });
+
+  // PAL-R7: ARN links, within AWS mode.
+  items.push_back({
+      .id = "linkify_arns",
+      .requirement = "PAL-R7",
+      .label = "Underline AWS ARNs in pages (with AWS mode)",
+      .cost_note = "Adds a small script to pages while AWS mode is on; it "
+                   "scans page text in idle time.",
+      .kind = Kind::kPref,
+      .scope = Scope::kProfile,
+      .pref_name = "bhahma.aws.linkify_arns",
+      .value_type = ValueType::kBool,
+      .default_value = 1,
+  });
+
+  // GUARD-R3: console guardrails, within AWS mode.
+  items.push_back({
+      .id = "console_guardrails",
+      .requirement = "GUARD-R3",
+      .label = "Guard destructive AWS console actions (with AWS mode)",
+      .cost_note = "Adds a small script to AWS console pages only; in "
+                   "production container tabs it watches for confirmation "
+                   "dialogs.",
+      .kind = Kind::kPref,
+      .scope = Scope::kProfile,
+      .pref_name = "bhahma.aws.guardrails",
+      .value_type = ValueType::kBool,
+      .default_value = 1,
+  });
+
+  // NAV-R9: keyboard link hints.
+  items.push_back({
+      .id = "link_hints",
+      .requirement = "NAV-R9",
+      .label = "Keyboard link hints (press F on a page)",
+      .cost_note = "Adds a small script to every page that waits for the F "
+                   "key.",
+      .kind = Kind::kPref,
+      .scope = Scope::kProfile,
+      .pref_name = "bhahma.nav.link_hints",
+      .value_type = ValueType::kBool,
+      .default_value = 0,
+  });
+
   // COMPAT-R5: browser sign-in needs Google API keys a fork does not have.
   items.push_back({
       .id = "browser_signin",

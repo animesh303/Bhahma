@@ -10,6 +10,10 @@ enum ResultKind {
   kBookmark,
   kHistory,
   kSetting,
+  // AWS services, ARNs and regions (PAL-R6); only while AWS mode is on.
+  kAws,
+  // Installed extensions' toolbar actions (popup or click).
+  kExtension,
 };
 
 struct Result {

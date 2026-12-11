@@ -1,0 +1,23 @@
+# Bhahma hook patch
+# Serves: PAL-T7, NAV-T10, PAL-R7, NAV-R9
+# Allows Bhahma's component extensions (ARN links, link hints, console guard)
+# by ID. //bhahma/browser/extensions loads them from <exe dir>/resources/bhahma
+# only while their settings are on, and unloads them when turned off.
+# Files:
+#   chrome/browser/extensions/component_extensions_allowlist/allowlist.cc
+diff --git a/chrome/browser/extensions/component_extensions_allowlist/allowlist.cc b/chrome/browser/extensions/component_extensions_allowlist/allowlist.cc
+index 720671265ee9851248a0f6369f758f0872e31ca3..31cef54cea2aaaaca954fb03cbb5e70339afbc18 100644
+--- a/chrome/browser/extensions/component_extensions_allowlist/allowlist.cc
++++ b/chrome/browser/extensions/component_extensions_allowlist/allowlist.cc
+@@ -48,6 +48,11 @@ bool IsComponentExtensionAllowlisted(const std::string& extension_id) {
+       extension_misc::kNewTabPageExtensionId,
+ #endif  // BUILDFLAG(ENABLE_WEBUI_NTP)
+       extension_misc::kPdfExtensionId,
++      // Bhahma hook (PAL-T7, NAV-T10, GUARD-T3): //bhahma/browser/extensions
++      // loads these from disk only while their settings are on.
++      "amnhancggmcdagfffdbhpaoojjilfjne",  // ARN links
++      "nilcamnabkmndacoboibjbmbamiafbkm",  // Link hints
++      "beckmnchmeakijobaheiepfhfknkjdpb",  // Console guard
+ #if BUILDFLAG(IS_CHROMEOS)
+       extension_misc::kAssessmentAssistantExtensionId,
+       extension_misc::kAccessibilityCommonExtensionId,

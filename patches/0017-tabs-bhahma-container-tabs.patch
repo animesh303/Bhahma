@@ -1,0 +1,52 @@
+# Bhahma hook patch
+# Serves: CONT-T6, CONT-R3, GUARD-R3
+# Every new tab (and the contents a discard swaps in) is passed to
+# bhahma::containers::OnTabCreated(), which gives tabs in a container
+# StoragePartition their container state and console guard context.
+# Files:
+#   chrome/browser/ui/tabs/BUILD.gn
+#   chrome/browser/ui/tabs/tab_features.cc
+diff --git a/chrome/browser/ui/tabs/BUILD.gn b/chrome/browser/ui/tabs/BUILD.gn
+index 858b0716678bf3e46546f8f4163c5b456ab32879..27251f0503623d29406a99b42d8a582336dbde27 100644
+--- a/chrome/browser/ui/tabs/BUILD.gn
++++ b/chrome/browser/ui/tabs/BUILD.gn
+@@ -549,6 +549,7 @@ if (!is_android) {
+     }
+ 
+     deps = [
++      "//bhahma/browser/containers",  # Bhahma hook (CONT-T6)
+       ":tab_group",
+       ":tab_model",
+       ":tab_strip",
+diff --git a/chrome/browser/ui/tabs/tab_features.cc b/chrome/browser/ui/tabs/tab_features.cc
+index bc809130c3fc25e27a3e8e1cf50f9b7a0ffe6497..bdff7aa91fda82abef493015c955c7c5d083f443 100644
+--- a/chrome/browser/ui/tabs/tab_features.cc
++++ b/chrome/browser/ui/tabs/tab_features.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "chrome/browser/ui/tabs/public/tab_features.h"
+ 
++#include "bhahma/browser/containers/container_tab_helper.h"  // Bhahma hook (CONT-T6)
++
+ #include <stdint.h>
+ 
+ #include <memory>
+@@ -438,6 +440,9 @@ void TabFeatures::Init(TabInterface& tab, Profile* profile) {
+ 
+   CreateSessionServiceTabHelper(tab.GetContents());
+ 
++  // Bhahma hook (CONT-T6): container tabs get their container state.
++  bhahma::containers::OnTabCreated(tab.GetContents());
++
+   zoom::ZoomController::CreateForWebContents(tab.GetContents());
+ 
+   infobars::ContentInfoBarManager::CreateForWebContents(tab.GetContents());
+@@ -1538,6 +1543,8 @@ void TabFeatures::WillDiscardContents(tabs::TabInterface* tab,
+ 
+   CreateSessionServiceTabHelper(new_contents);
+ 
++  bhahma::containers::OnTabCreated(new_contents);  // Bhahma hook (CONT-T6)
++
+   zoom::ZoomController::CreateForWebContents(new_contents);
+ 
+   infobars::ContentInfoBarManager::CreateForWebContents(new_contents);

@@ -33,6 +33,10 @@ function kindLabel(kind: ResultKind): string {
       return kinds['history'] || '';
     case ResultKind.kSetting:
       return kinds['setting'] || '';
+    case ResultKind.kAws:
+      return kinds['aws'] || '';
+    case ResultKind.kExtension:
+      return kinds['extension'] || '';
     default:
       return '';
   }

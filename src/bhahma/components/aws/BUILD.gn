@@ -30,8 +30,14 @@ static_library("aws") {
     "aws_profile.h",
     "cli_args.cc",
     "cli_args.h",
+    "cli_history.cc",
+    "cli_history.h",
     "cli_mutation.cc",
     "cli_mutation.h",
+    "cli_version.cc",
+    "cli_version.h",
+    "env_classifier.cc",
+    "env_classifier.h",
     "service_catalog.cc",
     "service_catalog.h",
   ]
@@ -45,7 +51,9 @@ source_set("unit_tests") {
     "arn_unittest.cc",
     "aws_config_parser_unittest.cc",
     "cli_args_unittest.cc",
+    "cli_history_unittest.cc",
     "cli_mutation_unittest.cc",
+    "env_classifier_unittest.cc",
     "service_catalog_unittest.cc",
   ]
   deps = [

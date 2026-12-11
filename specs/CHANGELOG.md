@@ -2,6 +2,21 @@
 
 Newest first. Every scope or requirement change gets an entry with the affected IDs.
 
+## 2026-12-12 (batch 3)
+- CONT-R3 / CONT-T6: containers are identified by their StoragePartition (`bhahma-ct` domain, the container id as the partition name), with no separate per-tab record. Ids are never reused. There are no containers in incognito. Patch 0017 adds a TabFeatures hook. Patch 0006 is narrowed: only link navigations (with a source SiteInstance or an initiator origin) inherit the container. The spike's rule also put Ctrl+T and omnibox tabs in the container.
+- GUARD-R3 / GUARD-T3: the console guard is its own component extension (`console_guard`) with static content scripts on the console hosts. The browser publishes each container tab's context to the extension's in-memory session storage. AC2 diagnostics are kept there; the bhahma://settings/aws view comes with CONT-T10.
+- Process: parallel agents stopped (usage limit); work continues sequentially. Their finished pieces (GUARD-T1, GUARD-T3, NAV-T6 extension actions, COMPAT-T6 tests, PANEL-T4/T7 core) were reviewed and kept.
+- Known flakes, to fix: FocusModeBrowserTest.CtrlLReveals, MruTabsBrowserTest.HoldCtrlGoesFurtherBack, ComponentExtensionsBrowserTest.LinkifyPerf (timeout under parallel load).
+
+## 2026-12-12 (batch 2)
+- NAV-R8 / NAV-T9: MRU Ctrl+Tab builds on Chromium 160's `browser.ctrl_tab_mru` (now on by default) and its last-active ordering, replacing upstream's two-tab toggle with a hold-Ctrl cycle and overlay (patch 0012). There is no separate MRU tracker.
+- NAV-R9 / NAV-T10: link hints are a separate component extension, loaded only while the setting is on (default off).
+- PAL-R7 / PAL-T7: one component extension per feature; no private `chrome.bhahmaAwsPrivate` API. ARNs open through the new `chrome://bhahma-arn` resolver page (patch 0008), which keeps ARN-to-URL mapping in C++. Patch 0016 allowlists the extension IDs.
+- PAL-R7 AC1 measurement: per 1,000 text nodes on a 5,000-node fixture. A 1,000-node page includes about 1.5 ms of one-time setup per page in the content script's isolated world.
+- PAL-R4 / PAL-R5: the omnibox provider is created through a new `AutocompleteProviderClient` hook (patch 0015), not a build flag. Container routing (PAL-R4 AC2) waits for CONT-T6; PAL-R5's history part is not built.
+- CONT-R1, CONT-R2, CONT-R5: AWS mode switch, profile reader and CLI runner built (see the CONT design "As built"). The CLI runner is Windows-only for now.
+- Process: three agents now implement M4, M5 and M6 in parallel. Builds and test runs are serialised by a machine-wide build lock (tools/build.ps1, tools/locked.ps1), and batch regressions run under one hold of it (tools/batch_regression.ps1).
+
 ## 2026-12-12
 - LEAN-R6: AI Mode in the address bar (`omnibox::kAimEnabled`) is off by default and listed on bhahma://performance. The 10-minute idle check found its eligibility requests to www.google.com/async/folae after the new tab page stopped all other Google traffic.
 - NAV-R4 AC1: Focus mode applies to one window while it is open and is not saved; the hidden toolbar's shortcuts keep working. Built through a Focus mode flag on WindowFeatureController (hook patch 0014), so the window lays out as in fullscreen; the edge reveal is an event monitor, not overlay views. The command is in patch 0012.

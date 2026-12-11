@@ -1,21 +1,24 @@
 # Bhahma hook patch
-# Serves: LEAN-T6, LEAN-R9
+# Serves: LEAN-T6, LEAN-R9, PAL-T4
 # Typed bhahma://<page> opens chrome://bhahma-<page>: the URL fixer rewrites it
 # (//bhahma/components/url) and the omnibox classifies the bhahma scheme as a
 # URL rather than a search. bhahma://<full URL> (Windows direct launch) is left
-# to upstream.
+# to upstream. chrome/browser/autocomplete/BUILD.gn also carries patch 0015's
+# //bhahma/browser/autocomplete dependency (the AWS omnibox provider).
 # Files:
 #   chrome/browser/autocomplete/BUILD.gn
 #   chrome/browser/autocomplete/chrome_autocomplete_scheme_classifier.cc
 #   components/url_formatter/BUILD.gn
 #   components/url_formatter/url_fixer.cc
 diff --git a/chrome/browser/autocomplete/BUILD.gn b/chrome/browser/autocomplete/BUILD.gn
-index bb6d9db614459a380fe58d8bd6dc48e066cbbe41..9b2e030ac28512a8738271d5f6364d73456d8958 100644
+index bb6d9db614459a380fe58d8bd6dc48e066cbbe41..11173869e993a21b89913232291cad8394907a43 100644
 --- a/chrome/browser/autocomplete/BUILD.gn
 +++ b/chrome/browser/autocomplete/BUILD.gn
-@@ -70,6 +70,7 @@ source_set("impl") {
+@@ -69,7 +69,9 @@ source_set("impl") {
+     "zero_suggest_cache_service_factory.cc",
    ]
    deps = [
++    "//bhahma/browser/autocomplete",  # Bhahma hook (PAL-T4)
      ":aim_eligibility_service",
 +    "//bhahma/components/url",  # Bhahma hook (LEAN-T6)
      ":autocomplete",

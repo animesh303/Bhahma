@@ -14,18 +14,23 @@ source_set("browser_tests") {
   testonly = true
   defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
 
-  sources = [ "compat_browsertest.cc" ]
+  sources = [
+    "compat_browsertest.cc",
+    "default_browser_browsertest.cc",
+  ]
 
   deps = [
     "//base",
     "//chrome/browser",
     "//chrome/browser/infobars",
+    "//chrome/browser:shell_integration",
     "//chrome/browser/ui/startup",
     "//chrome/test:test_support",
     "//chrome/test/base:in_process_browser_test",
     "//components/infobars/content",
     "//components/infobars/core",
     "//content/test:test_support",
+    "//chrome/install_static:install_static_util",
     "//google_apis",
     "//testing/gtest",
   ]

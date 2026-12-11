@@ -22,6 +22,9 @@ if (-not (Test-Path (Join-Path $Src '.git'))) { throw 'chromium/src missing: run
 $argsFile = Join-Path $Root "tools\args\$Config.gn"
 $out = "out\$Config"
 
+# One build or test run at a time: parallel agents share chromium/src and out/<config>, and two
+# links of chrome do not fit in 16 GB. tools\locked.ps1 takes the same lock for test runs.
+$lock = Enter-BhahmaBuildLock
 Invoke-BhahmaMirror   # src/bhahma -> chromium/src/bhahma (see env.ps1)
 
 Push-Location $Src
@@ -53,5 +56,6 @@ try {
     Start-Sleep -Seconds 15
   }
   Write-Output ("Build {0} in {1:hh\:mm\:ss} after {2} attempt(s) (exit {3})" -f ($(if ($code) { 'FAILED' } else { 'finished' })), $sw.Elapsed, $attempt, $code)
-  exit $code
-} finally { Pop-Location }
+  $script:exitCode = $code
+} finally { Pop-Location; Exit-BhahmaBuildLock $lock }
+exit $script:exitCode

@@ -64,8 +64,15 @@ Enable the upstream side-by-side or split-view feature through the LEAN feature-
 ## MRU switching (R8)
 `bhahma::MruTabTracker` keeps an activation-order list per Browser. Ctrl+Tab is intercepted only when the pref is on, and a `views` overlay lists the top 8.
 
+### As built (NAV-T9, 2026-12-12)
+- Chromium 160 already has `browser.ctrl_tab_mru` (off upstream) and orders tabs by last-active time, but its own MRU only toggles between two tabs. Bhahma turns the pref on by default (//bhahma/browser/nav) and replaces the cycling inside upstream's `IsCtrlTabMruEnabled` branch (patch 0012) with `bhahma::mru_tabs::CycleTabs`. There is no separate tracker: the order comes from `GetLastActiveTimeTicks`.
+- From the keyboard, a snapshot is taken on the first Ctrl+Tab. Each further Tab moves the selection, and a non-activatable popup lists the tabs after 150 ms. Releasing Ctrl commits; Esc or a mouse press cancels. A quick Ctrl+Tab goes to the previous tab with no overlay. With the setting off, upstream strip order applies.
+
 ## Link hints (R9)
 A small content script is shipped inside the component extension from the PAL design. Its `content_scripts` are registered dynamically through `chrome.scripting.registerContentScripts` only when the pref is on.
+
+### As built (NAV-T10, 2026-12-12)
+Link hints is its own component extension (`link_hints`) with a static content script. The extension is loaded only while `bhahma.nav.link_hints` is on (default off, listed on bhahma://performance), so nothing runs on any page by default. F with no modifiers, outside text fields, labels the visible clickable elements with home-row letter labels of equal length. Typing a label clicks the element (Shift opens links in a new tab). Esc, scrolling or any other key cancels. Hints sit in a shadow-root overlay.
 
 ## Theming (R10)
 The new colour IDs (`kColorBhahmaRail*`, `kColorBhahmaPalette*`) are added through a mixer in `src/bhahma/browser/ui/color/bhahma_color_mixer.cc`. Each is derived from upstream theme colours, so that CWS themes flow through. WebUI uses `chrome://theme/colors.css`.

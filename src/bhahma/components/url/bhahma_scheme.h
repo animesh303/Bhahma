@@ -22,6 +22,9 @@ inline constexpr char kPerformanceURL[] = "chrome://bhahma-performance/";
 // The local new tab page (NAV-R7). chrome://newtab is rewritten to it.
 inline constexpr char kNtpHost[] = "bhahma-ntp";
 inline constexpr char kNtpURL[] = "chrome://bhahma-ntp/";
+// chrome://bhahma-arn/?arn=ARN redirects to the ARN's console page (PAL-R7).
+inline constexpr char kArnHost[] = "bhahma-arn";
+inline constexpr char kArnURL[] = "chrome://bhahma-arn/";
 
 // Maps typed text such as "bhahma://performance", "BHAHMA:performance/x?y" or
 // "bhahma://performance#z" to "chrome://bhahma-performance/x?y" (and so on).

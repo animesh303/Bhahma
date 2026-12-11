@@ -1,0 +1,62 @@
+# Copyright 2026 The Bhahma Authors.
+#
+# AWS suggestions for the omnibox (PAL-T4, PAL-T5) and the palette (PAL-T6).
+# Hook patch 0015 creates AwsProvider from ChromeAutocompleteProviderClient.
+
+source_set("aws_suggestions") {
+  sources = [
+    "aws_suggestions.cc",
+    "aws_suggestions.h",
+  ]
+  public_deps = [ "//url" ]
+  deps = [
+    "//base",
+    "//bhahma/components/aws",
+    "//bhahma/components/palette",
+    "//net",
+  ]
+}
+
+source_set("autocomplete") {
+  sources = [
+    "aws_provider.cc",
+    "aws_provider.h",
+  ]
+  public_deps = [ "//components/omnibox/browser" ]
+  deps = [
+    ":aws_suggestions",
+    "//base",
+    "//components/prefs",
+  ]
+}
+
+source_set("unit_tests") {
+  testonly = true
+  sources = [ "aws_suggestions_unittest.cc" ]
+  deps = [
+    ":aws_suggestions",
+    "//base",
+    "//testing/gtest",
+    "//url",
+  ]
+}
+
+source_set("browser_tests") {
+  testonly = true
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+  sources = [ "aws_provider_browsertest.cc" ]
+  deps = [
+    ":autocomplete",
+    "//base",
+    "//bhahma/browser/aws",
+    "//chrome/browser",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/test:test_support",
+    "//components/omnibox/browser",
+    "//components/prefs",
+    "//content/test:test_support",
+    "//testing/gtest",
+  ]
+}

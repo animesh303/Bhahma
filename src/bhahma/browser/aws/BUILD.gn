@@ -1,0 +1,100 @@
+# Copyright 2026 The Bhahma Authors.
+#
+# AWS mode and its services (specs/05-aws-containers). Everything here is
+# created only while AWS mode is on (CONT-R1).
+
+import("//build/config/ui.gni")
+
+# The master switch (CONT-R1). Hook patch 0002 registers its pref.
+source_set("aws_mode") {
+  sources = [
+    "aws_mode.cc",
+    "aws_mode.h",
+  ]
+  deps = [
+    "//bhahma/browser/guardrails:env",  # GUARD-T1: bhahma.aws.env_rules
+    "//components/prefs",
+  ]
+}
+
+# Runs `aws` with an argv vector, streaming, cancel and timeout (CONT-T5).
+source_set("cli_runner") {
+  sources = [
+    "aws_cli_runner.cc",
+    "aws_cli_runner.h",
+  ]
+  public_deps = [ "//base" ]
+}
+
+# ~/.aws/config profiles, loaded lazily and watched while observed (CONT-T4).
+source_set("profile_service") {
+  sources = [
+    "aws_profile_service.cc",
+    "aws_profile_service.h",
+  ]
+  public_deps = [
+    "//base",
+    "//bhahma/components/aws",
+    "//components/keyed_service/core",
+  ]
+}
+
+# Per-profile services for the browser.
+source_set("aws") {
+  sources = [
+    "aws_profile_service_factory.cc",
+    "aws_profile_service_factory.h",
+  ]
+  public_deps = [
+    ":aws_mode",
+    ":cli_runner",
+    ":profile_service",
+  ]
+  deps = [
+    "//base",
+    "//chrome/browser/profiles:profile",
+    "//components/keyed_service/content",
+    "//components/prefs",
+  ]
+}
+
+# A stand-in for the AWS CLI, at fake_aws/aws.exe, for the runner tests.
+executable("fake_aws") {
+  testonly = true
+  output_dir = "$root_out_dir/fake_aws"
+  output_name = "aws"
+  sources = [ "test/fake_aws.cc" ]
+}
+
+source_set("unit_tests") {
+  testonly = true
+  sources = [
+    "aws_cli_runner_unittest.cc",
+    "aws_profile_service_unittest.cc",
+  ]
+  deps = [
+    ":cli_runner",
+    ":profile_service",
+    "//base",
+    "//base/test:test_support",
+    "//testing/gtest",
+  ]
+  data_deps = [ ":fake_aws" ]
+}
+
+source_set("browser_tests") {
+  testonly = true
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+  sources = [ "aws_mode_browsertest.cc" ]
+  deps = [
+    ":aws",
+    "//base",
+    "//bhahma/browser/lean",
+    "//chrome/browser",
+    "//chrome/browser/profiles:profile",
+    "//chrome/test:test_support",
+    "//components/prefs",
+    "//content/test:test_support",
+    "//testing/gtest",
+  ]
+}

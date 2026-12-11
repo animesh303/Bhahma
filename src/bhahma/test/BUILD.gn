@@ -8,6 +8,9 @@ import("//testing/test.gni")
 test("bhahma_unittests") {
   deps = [
     "//base/test:run_all_unittests",
+    "//bhahma/browser/autocomplete:unit_tests",
+    "//bhahma/browser/aws:unit_tests",
+    "//bhahma/browser/guardrails:unit_tests",
     "//bhahma/components/aws:unit_tests",
     "//bhahma/components/palette:unit_tests",
     "//bhahma/components/url:unit_tests",
@@ -18,12 +21,18 @@ test("bhahma_unittests") {
 # browser test launcher. Each feature adds its :browser_tests source set here.
 test("bhahma_browsertests") {
   deps = [
+    "//bhahma/browser/autocomplete:browser_tests",
+    "//bhahma/browser/aws:browser_tests",
     "//bhahma/browser/aws/spike:browser_tests",
     "//bhahma/browser/compat:browser_tests",
+    "//bhahma/browser/containers:browser_tests",
+    "//bhahma/browser/extensions:browser_tests",
+    "//bhahma/browser/guardrails:browser_tests",
     "//bhahma/browser/lean:browser_tests",
     "//bhahma/browser/nav:browser_tests",
     "//bhahma/browser/ui/webui/ntp:browser_tests",
     "//bhahma/browser/ui/views/focus_mode:browser_tests",
+    "//bhahma/browser/ui/views/mru_tabs:browser_tests",
     "//bhahma/browser/ui/views/palette:browser_tests",
     "//bhahma/browser/ui/views/toolbar:browser_tests",
     "//bhahma/browser/ui/webui/performance:browser_tests",

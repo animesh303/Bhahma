@@ -1,0 +1,41 @@
+# Copyright 2026 The Bhahma Authors.
+#
+# Bhahma's component extensions, copied to <out>/resources/bhahma/<name>,
+# where //bhahma/browser/extensions loads them from (PAL-T7, PAL-T8, NAV-T10,
+# GUARD-T3).
+# The installer ships the same folder (PKG).
+
+copy("arn_links") {
+  sources = [
+    "arn_links/background.js",
+    "arn_links/linkify.js",
+    "arn_links/manifest.json",
+  ]
+  outputs = [ "$root_out_dir/resources/bhahma/arn_links/{{source_file_part}}" ]
+}
+
+copy("link_hints") {
+  sources = [
+    "link_hints/link_hints.js",
+    "link_hints/manifest.json",
+  ]
+  outputs = [ "$root_out_dir/resources/bhahma/link_hints/{{source_file_part}}" ]
+}
+
+copy("console_guard") {
+  sources = [
+    "console_guard/background.js",
+    "console_guard/guard.js",
+    "console_guard/manifest.json",
+  ]
+  outputs =
+      [ "$root_out_dir/resources/bhahma/console_guard/{{source_file_part}}" ]
+}
+
+group("extensions") {
+  public_deps = [
+    ":arn_links",
+    ":console_guard",
+    ":link_hints",
+  ]
+}

@@ -1,12 +1,14 @@
 # Bhahma hook patch
-# Serves: CONT-T1, CONT-R3
+# Serves: CONT-T1, CONT-T6, CONT-R3
 # A new tab opened from a Bhahma container tab without an opener (middle-click,
-# "Open link in new tab") is created in the container's StoragePartition.
+# "Open link in new tab") is created in the container's StoragePartition;
+# Ctrl+T, omnibox and bookmark navigations (no source SiteInstance and no
+# initiator origin) open normal tabs.
 # Limited to the "bhahma-ct" partition domain.
 # Files:
 #   chrome/browser/ui/navigator/browser_navigator.cc
 diff --git a/chrome/browser/ui/navigator/browser_navigator.cc b/chrome/browser/ui/navigator/browser_navigator.cc
-index a0b70b956954e67a3033193623542d5519972583..b1cde3300a6d9768425a082b78ce3ad1badf6f13 100644
+index a0b70b956954e67a3033193623542d5519972583..397d9831166bb0e65188fb7199134758face56f0 100644
 --- a/chrome/browser/ui/navigator/browser_navigator.cc
 +++ b/chrome/browser/ui/navigator/browser_navigator.cc
 @@ -68,6 +68,8 @@
@@ -18,14 +20,19 @@ index a0b70b956954e67a3033193623542d5519972583..b1cde3300a6d9768425a082b78ce3ad1
  #include "content/public/browser/browser_url_handler.h"
  #include "content/public/browser/navigation_controller.h"
  #include "content/public/browser/navigation_entry.h"
-@@ -592,6 +594,24 @@ std::unique_ptr<content::WebContents> CreateTargetContents(
+@@ -592,6 +594,29 @@ std::unique_ptr<content::WebContents> CreateTargetContents(
        params.opener ? params.opener->GetSiteInstance()
                      : tab_util::GetSiteInstanceForNewTab(
                            params.browser->GetProfile(), url);
-+  // Bhahma hook (CONT-T1): a new tab opened from a container tab (middle-click,
-+  // "Open link in new tab") stays in the container's StoragePartition.
++  // Bhahma hook (CONT-T1, CONT-T6): a new tab opened from a link in a
++  // container tab (middle-click, "Open link in new tab") stays in the
++  // container's StoragePartition. Link navigations carry a source
++  // SiteInstance or the link's initiator origin. Ctrl+T, the omnibox and
++  // bookmarks carry neither (source_contents alone is filled in for every
++  // navigation) and open normal tabs.
 +  if (!params.opener &&
-+      (params.source_site_instance || params.source_contents)) {
++      (params.source_site_instance ||
++       (params.source_contents && params.initiator_origin))) {
 +    content::StoragePartition* source_partition =
 +        params.source_site_instance
 +            ? params.browser->GetProfile()->GetStoragePartition(

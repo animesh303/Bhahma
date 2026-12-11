@@ -10,9 +10,9 @@ Status values: `todo` · `in-progress` · `blocked` · `done` · `verified`.
 |---|---|---|---|
 | M0 | Toolchain and vanilla build | BUILD-T1 to T10 | 9 / 10 |
 | M1 | Branding, lean defaults, performance page, container spike | LEAN-T1 to T9, COMPAT-T1 to T4, CONT-T1 | 11 / 14 |
-| M2 | Navigation UI | NAV-T1 to T11 | 6 / 11 |
-| M3 | AWS palette, omnibox and ARN linkify | CONT-T2 to T5, PAL-T1 to T8 | 4 / 12 |
-| M4 | Containers and guardrails | CONT-T6 to T10, GUARD-T1 to T5 | 0 / 10 |
+| M2 | Navigation UI | NAV-T1 to T11 | 9 / 11 |
+| M3 | AWS palette, omnibox and ARN linkify | CONT-T2 to T5, PAL-T1 to T8 | 12 / 12 |
+| M4 | Containers and guardrails | CONT-T6 to T10, GUARD-T1 to T5 | 3 / 10 |
 | M5 | AWS side panel | PANEL-T1 to T7 | 0 / 7 |
 | M6 | Import, packaging, release | COMPAT-T5 to T6, PKG-T1 to T6 | 0 / 8 |
 
@@ -49,32 +49,32 @@ Status values: `todo` · `in-progress` · `blocked` · `done` · `verified`.
 | NAV-T3 | Spaces (tab groups in rail) | NAV-R2 | M2 | done | Upstream vertical tabs render tab groups as named, coloured, collapsible sections | Manual check with a tab-group extension still to do (with COMPAT-T3) |
 | NAV-T4 | Focus mode | NAV-R4 | M2 | verified | 2026-12-12: bhahma_browsertests FocusMode* 5/5 pass (HidesAndRestores incl. the vertical rail, CommandsStayEnabled, CtrlLReveals, OtherKeysKeepHidden, PerWindow); batch regression run: all bhahma_browsertests and bhahma_unittests pass | Hook patch 0014 (WindowFeatureController) and command in 0012. Edge reveal by pointer is not covered by a test (needs real mouse input); manual check pending |
 | NAV-T5 | fuzzy_match component | NAV-R5 | M2 | verified | 2026-12-11: bhahma_unittests (dev, GN) FuzzyMatchTest 12/12 pass; 10k entries in 3 ms (target under 50 ms); gn check OK | |
-| NAV-T6 | Command palette WebUI and providers | NAV-R5 | M2 | in-progress | 2026-12-12: bhahma_browsertests PaletteBrowserTest (7 tests) pass: opens and closes with the Ctrl+K command, finds and switches to tabs, empty query, runs commands, ignores unknown ids, bookmarks and settings, location-bar typing. Open latency (dev build): first open 193 ms (page load), later opens 13 ms. Fuzzy matching of 10k entries is covered by NAV-T5 | Left: extension-actions provider. First open is over the 100 ms target because the page is only created on first use (by design) |
+| NAV-T6 | Command palette WebUI and providers | NAV-R5 | M2 | verified | 2026-12-12 batch regression (out/regression/20261212-050520): bhahma_unittests 80/80, bhahma_browsertests 90/90, idle netcheck 0 unexpected hosts, check_specs OK: PaletteBrowserTest 7/7, PaletteAwsBrowserTest 5/5, PaletteExtensionsBrowserTest 4/4 (extension actions: RunsAction, OpensPopup, IgnoresUnknownExtension) | Left: extension-actions provider. First open is over the 100 ms target because the page is only created on first use (by design) |
 | NAV-T7 | Enable split view | NAV-R6 | M2 | verified | 2026-12-11: NavDefaultsBrowserTest.SplitViewAvailable passes (upstream split view, always on) | Manual check still welcome |
 | NAV-T8 | Local NTP | NAV-R7 | M2 | verified | 2026-12-12: BhahmaNtpBrowserTest NewTabIsLocalNtp, NoNetworkRequests, RestoresRecentlyClosed and BhahmaNtpUpstreamBrowserTest pass; batch regression run passes; 10-min idle check with the NTP open: 0 unexpected hosts | Hook patch 0013 (search.cc); WebUI registered by 0008. FCP not measured |
-| NAV-T9 | MRU Ctrl+Tab | NAV-R8 | M2 | todo | | |
-| NAV-T10 | Link hints (optional) | NAV-R9 | M2 | todo | | |
+| NAV-T9 | MRU Ctrl+Tab | NAV-R8 | M2 | verified | 2026-12-12 batch regression (out/regression/20261212-020850): bhahma_unittests 68/68, bhahma_browsertests 70/70, idle netcheck 0 unexpected hosts, check_specs OK: MruTabsBrowserTest 7/7 (OnByDefault, MruOrder, QuickSwitchGoesToPrevious, HoldCtrlGoesFurtherBack, EscapeCancels, ClosedTabDuringCycle, SettingOffUsesStripOrder) | HoldCtrlGoesFurtherBack flaked once in the full run (passed on retry): watch. Builds on upstream browser.ctrl_tab_mru (patch 0012) |
+| NAV-T10 | Link hints (optional) | NAV-R9 | M2 | verified | 2026-12-12 batch regression (out/regression/20261212-020850): bhahma_unittests 68/68, bhahma_browsertests 70/70, idle netcheck 0 unexpected hosts, check_specs OK: ComponentExtensionsBrowserTest.LinkHints and LinkHintsOff; FollowSettings (loaded only while the pref is on) | Separate component extension link_hints; default off, on bhahma://performance |
 | NAV-T11 | Colour mixer and themes | NAV-R10 | M2 | todo | | |
-| CONT-T2 | AWS mode switch | CONT-R1 | M3 | todo | | |
+| CONT-T2 | AWS mode switch | CONT-R1 | M3 | verified | 2026-12-12 batch regression (out/regression/20261212-020850): bhahma_unittests 68/68, bhahma_browsertests 70/70, idle netcheck 0 unexpected hosts, check_specs OK: AwsModeOffBrowserTest 3/3 (NothingRegistered, ListedOnPerformancePage, TurningOnCreatesService); ComponentExtensionsBrowserTest.NothingByDefault | Pref bhahma.aws.enabled (patch 0002) |
 | CONT-T3 | aws_config_parser | CONT-R2 | M3 | verified | 2026-12-10: quickcheck_components.ps1 (MSVC /W4 /WX + gtest): AwsConfigParserTest 10/10 passed | Also passes under GN bhahma_unittests (2026-12-10) |
-| CONT-T4 | AwsProfileService | CONT-R2 | M3 | todo | | |
-| CONT-T5 | AwsCliRunner | CONT-R5, PANEL-R2 | M3 | todo | | Shared with PANEL |
+| CONT-T4 | AwsProfileService | CONT-R2 | M3 | verified | 2026-12-12 batch regression (out/regression/20261212-020850): bhahma_unittests 68/68, bhahma_browsertests 70/70, idle netcheck 0 unexpected hosts, check_specs OK: AwsProfileServiceTest 4/4 (LoadsLazily, MissingFile, ReloadsOnChangeWhileObserved, ReloadOnRequest) | Reads only AWS_CONFIG_FILE or ~/.aws/config |
+| CONT-T5 | AwsCliRunner | CONT-R5, PANEL-R2 | M3 | verified | 2026-12-12 batch regression (out/regression/20261212-020850): bhahma_unittests 68/68, bhahma_browsertests 70/70, idle netcheck 0 unexpected hosts, check_specs OK: AwsCliRunnerTest 7/7 (PassesArgvUnchanged, SeparatesStderrAndExitCode, TimeoutKills, CancelKills, DestroyingJobKills, TruncatesOutput, RejectsOtherExecutables) with fake aws.exe | Shared with PANEL. Shared with PANEL. Windows-only; no real AWS CLI on this machine, so a real-CLI smoke test is still open |
 | PAL-T1 | ARN parser | PAL-R1 | M3 | verified | 2026-12-10: quickcheck_components.ps1 (MSVC /W4 /WX + gtest): ArnParserTest 4/4 passed | Also passes under GN bhahma_unittests (2026-12-10) |
 | PAL-T2 | ARN → console URL table | PAL-R2 | M3 | verified | 2026-12-10: quickcheck (MSVC /W4 /WX + gtest): ArnConsoleUrlTest 4/4 (40 ARN cases, all 15 required services deep-linked) | URL formats unconfirmed against the live console: spot-check with a real account. Passes under GN bhahma_unittests (2026-12-10) |
 | PAL-T3 | Service catalog | PAL-R3 | M3 | verified | 2026-12-11: bhahma_unittests (dev, GN) ServiceCatalogTest 9/9 pass; 164 services; ec2, lambda, cw, logs, ddb, sm resolve; gn check OK | Console paths follow the standard console URL shapes; not yet clicked through in a browser |
-| PAL-T4 | Omnibox ARN provider | PAL-R4 | M3 | todo | | |
-| PAL-T5 | Omnibox aws keyword | PAL-R5 | M3 | todo | | |
-| PAL-T6 | Palette AWS provider | PAL-R6 | M3 | todo | | |
-| PAL-T7 | Component extension and private API | PAL-R7 | M3 | todo | | |
-| PAL-T8 | ARN linkify script | PAL-R7 | M3 | todo | | |
-| CONT-T6 | Container service and navigate inherit | CONT-R3 | M4 | todo | | Depends on CONT-T1 |
+| PAL-T4 | Omnibox ARN provider | PAL-R4 | M3 | verified | 2026-12-12 batch regression (out/regression/20261212-020850): bhahma_unittests 68/68, bhahma_browsertests 70/70, idle netcheck 0 unexpected hosts, check_specs OK: AwsSuggestionsTest.Arn; OmniboxAwsArnBrowserTest 3/3 (PasteArnOpensConsole, S3BucketArn, OffDoesNothing) | Patch 0015. Container routing (PAL-R4 AC2) waits for CONT-T6 |
+| PAL-T5 | Omnibox aws keyword | PAL-R5 | M3 | verified | 2026-12-12 batch regression (out/regression/20261212-020850): bhahma_unittests 68/68, bhahma_browsertests 70/70, idle netcheck 0 unexpected hosts, check_specs OK: AwsSuggestionsTest 5/5; OmniboxAwsKeywordBrowserTest 3/3 (AwsLamOpensLambda, UsesCurrentRegion, OffDoesNothing) | PAL-R5 history part not built |
+| PAL-T6 | Palette AWS provider | PAL-R6 | M3 | verified | 2026-12-12 batch regression (out/regression/20261212-020850): bhahma_unittests 68/68, bhahma_browsertests 70/70, idle netcheck 0 unexpected hosts, check_specs OK: PaletteAwsBrowserTest 5/5 (OffNoAwsResults, ServiceOpensConsole, ArnIsTopResult, SwitchRegion, IgnoresForgedIds) | "Open console for profile X" waits for containers (CONT-T6/T8) |
+| PAL-T7 | Component extension and private API | PAL-R7 | M3 | verified | 2026-12-12 batch regression (out/regression/20261212-020850): bhahma_unittests 68/68, bhahma_browsertests 70/70, idle netcheck 0 unexpected hosts, check_specs OK: ComponentExtensionsBrowserTest FollowSettings, OpenInConsole, ArnPage | No private API: chrome://bhahma-arn resolver (patch 0008); allowlist patch 0016 |
+| PAL-T8 | ARN linkify script | PAL-R7 | M3 | verified | 2026-12-12 batch regression (out/regression/20261212-020850): bhahma_unittests 68/68, bhahma_browsertests 70/70, idle netcheck 0 unexpected hosts, check_specs OK: ComponentExtensionsBrowserTest Linkifies (AC2 inputs/textarea/contenteditable skipped, late DOM) and LinkifyPerf: 0.88-0.98 ms per 1,000 text nodes on the 5,000-node fixture (AC1 < 2 ms) | 1,000-node page totals 2.3-3 ms incl. ~1.5 ms one-time isolated-world setup (CHANGELOG 2026-12-12 batch 2). AC3 per-site off not covered by a test yet |
+| CONT-T6 | Container service and navigate inherit | CONT-R3 | M4 | verified | 2026-12-12 batch regression (out/regression/20261212-050520): bhahma_unittests 80/80, bhahma_browsertests 90/90, idle netcheck 0 unexpected hosts, check_specs OK: ContainersBrowserTest 7/7 (OffMeansNoService, IdsAreNeverReused, CookiesAreIsolated = AC1 incl. Ctrl+T from a container opens a normal tab, LinksStayInContainer = AC2 window.open with/without opener, middle-click, context-menu OpenURL, CrossSiteStaysInContainer = AC3 incl. reload, DiscardKeepsContainer, GuardContextFollowsProfile); ContainerSpikeBrowserTest 6/6 with --run-manual | Patch 0017 (TabFeatures hook); patch 0006 narrowed so Ctrl+T/omnibox/bookmark tabs never inherit a container. No UI to open a container yet (CONT-T8/T10) |
 | CONT-T7 | Container session restore | CONT-R4 | M4 | todo | | |
 | CONT-T8 | Console sign-in flow | CONT-R5 | M4 | todo | | |
 | CONT-T9 | Colour band and account chip | CONT-R6 | M4 | todo | | |
 | CONT-T10 | Container management UI | CONT-R7 | M4 | todo | | |
-| GUARD-T1 | Env classifier | GUARD-R1 | M4 | todo | | |
+| GUARD-T1 | Env classifier | GUARD-R1 | M4 | verified | 2026-12-12 batch regression (out/regression/20261212-050520): bhahma_unittests 80/80, bhahma_browsertests 90/90, idle netcheck 0 unexpected hosts, check_specs OK: EnvClassifierTest 5/5, EnvClassifierPrefsTest 3/3 | Rules pref bhahma.aws.env_rules (guardrails/env_rules) |
 | GUARD-T2 | Env frame tint | GUARD-R2 | M4 | todo | | |
-| GUARD-T3 | Console destructive-dialog guard | GUARD-R3 | M4 | todo | | |
+| GUARD-T3 | Console destructive-dialog guard | GUARD-R3 | M4 | verified | 2026-12-12 batch regression (out/regression/20261212-050520): bhahma_unittests 80/80, bhahma_browsertests 90/90, idle netcheck 0 unexpected hosts, check_specs OK: ConsoleGuardrailsBrowserTest 6/6 (FollowsSettings, ProdDialogNeedsPhrase = AC1, AliasIsThePhrase, ContextSurvivesReload, NotProdNotGuarded, FailsOpenWithDiagnostic = AC2) on an HTTPS fixture at *.console.aws.amazon.com (mock cert verifier); context fed by containers (ContainersBrowserTest.GuardContextFollowsProfile) | console_guard component extension; pref bhahma.aws.guardrails (on within AWS mode, on bhahma://performance). AC2 diagnostics are collected; showing them in bhahma://settings/aws waits for CONT-T10 |
 | GUARD-T4 | CLI mutation confirm | GUARD-R4 | M4 | in-progress | 2026-12-11: cli_mutation done; bhahma_unittests CliMutationTest 2/2 pass (33-command table) | The panel confirmation flow and the AwsPanelProdConfirm browser test wait for PANEL-T2/T3 |
 | GUARD-T5 | Account mismatch infobar | GUARD-R5 | M4 | todo | | |
 | PANEL-T1 | Side panel entry | PANEL-R1 | M5 | todo | | |
@@ -85,7 +85,7 @@ Status values: `todo` · `in-progress` · `blocked` · `done` · `verified`.
 | PANEL-T6 | Cost tab | PANEL-R4 | M5 | todo | | |
 | PANEL-T7 | CLI detection | PANEL-R5 | M5 | todo | | |
 | COMPAT-T5 | Chrome profile importer | COMPAT-R6 | M6 | todo | | |
-| COMPAT-T6 | Default-browser check | COMPAT-R7 | M6 | todo | | |
+| COMPAT-T6 | Default-browser check | COMPAT-R7 | M6 | done | | DefaultBrowserCheckBrowserTest 2/2 (BrandedRegistration, CanBeMadeDefault) pass in the 2026-12-12 regression; the spec proof (manual check on the installed build) waits for PKG-T2 |
 | PKG-T1 | Version and about page | PKG-R3 | M6 | todo | | |
 | PKG-T2 | Installer | PKG-R1 | M6 | todo | | |
 | PKG-T3 | Portable zip | PKG-R2 | M6 | todo | | |

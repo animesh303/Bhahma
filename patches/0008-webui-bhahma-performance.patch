@@ -1,9 +1,10 @@
 # Bhahma hook patch
-# Serves: LEAN-T6, NAV-T6, LEAN-R9, NAV-R5
+# Serves: LEAN-T6, NAV-T6, NAV-T8, PAL-T7, LEAN-R9, NAV-R5, NAV-R7, PAL-R7
 # Registers Bhahma's WebUI pages: bhahma://performance (served as
-# chrome://bhahma-performance) and the command palette
-# (chrome://bhahma-palette): their WebUI configs, Mojo PageHandler binders,
-# paks in resources.pak, and grit resource id ranges.
+# chrome://bhahma-performance), the command palette (chrome://bhahma-palette),
+# the local new tab page (chrome://bhahma-ntp) and the ARN redirect
+# (chrome://bhahma-arn): their WebUI configs, Mojo PageHandler binders, paks in
+# resources.pak, and grit resource id ranges.
 # Files:
 #   chrome/browser/BUILD.gn
 #   chrome/browser/chrome_browser_interface_binders_webui_parts_desktop.cc
@@ -12,13 +13,14 @@
 #   chrome/chrome_paks.gni
 #   tools/gritsettings/resource_ids.spec
 diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
-index b2a20a729e8ccc1cb85e9fa0391d15e8dc605d47..a02eacc7ec39e700baa75fe029d105ae77ecc514 100644
+index b2a20a729e8ccc1cb85e9fa0391d15e8dc605d47..d26217967d025f241d73f90843f7a4442334e4f6 100644
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -511,6 +511,9 @@ if (!is_android) {
+@@ -511,6 +511,10 @@ if (!is_android) {
      sources = [ "chrome_browser_interface_binders_webui_parts_desktop.cc" ]
      deps = [
        ":chrome_browser_interface_binders_webui_parts",
++      "//bhahma/browser/ui/webui/arn",  # Bhahma hook (PAL-T7)
 +      "//bhahma/browser/ui/webui/ntp",  # Bhahma hook (NAV-T8)
 +      "//bhahma/browser/ui/webui/palette",  # Bhahma hook (NAV-T6)
 +      "//bhahma/browser/ui/webui/performance",  # Bhahma hook (LEAN-T6)
@@ -60,13 +62,14 @@ index 439abdc68229f5e7df3af77777409542325361a7..5bf5df2598d20beb7c7d15653ed04b93
        search_engine_choice::mojom::PageHandlerFactory, SearchEngineChoiceUI>(
        map);
 diff --git a/chrome/browser/ui/webui/BUILD.gn b/chrome/browser/ui/webui/BUILD.gn
-index 18acd1f5e577f151c167e20f968e49c72de33cbd..02f1065310fb2391fdf2854c223cf421fab29451 100644
+index 18acd1f5e577f151c167e20f968e49c72de33cbd..3d1548fdb296c068c85d244c3e33c72fa42ef2f5 100644
 --- a/chrome/browser/ui/webui/BUILD.gn
 +++ b/chrome/browser/ui/webui/BUILD.gn
-@@ -46,6 +46,9 @@ source_set("configs") {
+@@ -46,6 +46,10 @@ source_set("configs") {
    deps = [
      ":gcm_internals_ui",
      ":net_export_ui",
++    "//bhahma/browser/ui/webui/arn",  # Bhahma hook (PAL-T7)
 +    "//bhahma/browser/ui/webui/ntp",  # Bhahma hook (NAV-T8)
 +    "//bhahma/browser/ui/webui/palette",  # Bhahma hook (NAV-T6)
 +    "//bhahma/browser/ui/webui/performance",  # Bhahma hook (LEAN-T6)
@@ -74,13 +77,14 @@ index 18acd1f5e577f151c167e20f968e49c72de33cbd..02f1065310fb2391fdf2854c223cf421
      ":signin_internals_ui",
      ":webui",
 diff --git a/chrome/browser/ui/webui/chrome_web_ui_configs.cc b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
-index 85d248f624c1b85a8b153a50911fa3b46752b014..43c7c47df1a43674308556c2d8a0cb4fdefb946c 100644
+index 85d248f624c1b85a8b153a50911fa3b46752b014..d049d35f14faf4591536b989d39a3e4cfd9f81e6 100644
 --- a/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 +++ b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
-@@ -4,6 +4,10 @@
+@@ -4,6 +4,11 @@
  
  #include "chrome/browser/ui/webui/chrome_web_ui_configs.h"
  
++#include "bhahma/browser/ui/webui/arn/arn_ui.h"  // Bhahma hook (PAL-T7)
 +#include "bhahma/browser/ui/webui/ntp/ntp_ui.h"  // Bhahma hook (NAV-T8)
 +#include "bhahma/browser/ui/webui/palette/palette_ui.h"  // Bhahma hook (NAV-T6)
 +#include "bhahma/browser/ui/webui/performance/performance_ui.h"  // Bhahma hook (LEAN-T6)
@@ -88,7 +92,7 @@ index 85d248f624c1b85a8b153a50911fa3b46752b014..43c7c47df1a43674308556c2d8a0cb4f
  #include "build/android_buildflags.h"
  #include "build/branding_buildflags.h"
  #include "build/build_config.h"
-@@ -265,6 +269,12 @@ void RegisterChromeWebUIConfigs() {
+@@ -265,6 +270,14 @@ void RegisterChromeWebUIConfigs() {
  #endif  // BUILDFLAG(IS_CHROMEOS)
  
    auto& map = content::WebUIConfigMap::GetInstance();
@@ -98,6 +102,8 @@ index 85d248f624c1b85a8b153a50911fa3b46752b014..43c7c47df1a43674308556c2d8a0cb4f
 +  map.AddWebUIConfig(std::make_unique<bhahma::PaletteUIConfig>());
 +  // Bhahma hook (NAV-T8): the local new tab page.
 +  map.AddWebUIConfig(std::make_unique<bhahma::NtpUIConfig>());
++  // Bhahma hook (PAL-T7): ARN -> AWS console redirect.
++  map.AddWebUIConfig(std::make_unique<bhahma::ArnUIConfig>());
    map.AddWebUIConfig(std::make_unique<AccessibilityUIConfig>());
    map.AddWebUIConfig(std::make_unique<AutofillInternalsUIConfig>());
    map.AddWebUIConfig(std::make_unique<BluetoothInternalsUIConfig>());

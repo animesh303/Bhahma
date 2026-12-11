@@ -23,6 +23,10 @@ void SetBoolDefault(PrefRegistrySimple* registry, const char* name, bool value) 
 
 }  // namespace
 
+void RegisterProfilePrefs(PrefRegistrySimple* registry) {
+  registry->RegisterBooleanPref(kLinkHintsPref, false);
+}
+
 void OverrideDefaultPrefs(PrefRegistrySimple* registry) {
   if (lean::UseUpstreamDefaults()) {
     return;
@@ -32,6 +36,9 @@ void OverrideDefaultPrefs(PrefRegistrySimple* registry) {
   // default) and the user can switch back in Settings > Appearance.
   SetBoolDefault(registry, kVerticalTabsEnabledPref, true);
   SetBoolDefault(registry, kVerticalTabsCollapsedPref, true);
+  // NAV-R8: Ctrl+Tab goes to recently used tabs (Settings > Appearance turns
+  // it off). //bhahma/browser/ui/views/mru_tabs adds cycling further back.
+  SetBoolDefault(registry, kCtrlTabMruPref, true);
 }
 
 bool UseLocalNtp() {

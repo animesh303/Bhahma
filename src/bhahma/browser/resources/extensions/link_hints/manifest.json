@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Bhahma link hints",
+  "description": "Press F on a page to label links and buttons, then type a label to click it (NAV-R9). Loaded only while keyboard link hints are on.",
+  "version": "1.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnpyRblhvUx46mK+SHmjBQxdH4GRKDvI38mH39ilYkwGe3EtabjBVvPeAHaydTUhE/qKtb0xbpZy8ekzkZyU0kBgy1MnFKeGW6eiH7i9xXiVgpo0J13Sv0/guq2Z9093BympuHr2CPwYgOP54x0qnP14wn7VyQ4YQmk9OlaxASADVMJFmwIaUko5UB5ybjkxUj5KUQq8m7twlGEKbNagkccQ0tSYmL2PHFMsV6EGg0ds00XG22YyrFK82t3oIZMpGKLHoSw36D1LUqX8FMSZPbMopZu8P1J2cu/ZDcJsKt9AopBXoiYJyX8mEG51kKziKEHZUh+k7DSIR5Ivlj50F+QIDAQAB",
+  "content_scripts": [{
+    "matches": ["http://*/*", "https://*/*", "file://*/*"],
+    "js": ["link_hints.js"],
+    "run_at": "document_idle",
+    "all_frames": false
+  }],
+  "incognito": "split"
+}

@@ -1,0 +1,72 @@
+# Copyright 2026 The Bhahma Authors.
+#
+# AWS guardrails, browser side (specs/08-aws-guardrails). The console guard
+# (GUARD-T3) is the console_guard component extension; this publishes each
+# container tab's guard context to it.
+
+source_set("guardrails") {
+  sources = [
+    "console_guard.cc",
+    "console_guard.h",
+  ]
+  public_deps = [ "//base" ]
+  deps = [
+    "//bhahma/components/aws",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//components/sessions",
+    "//content/public/browser",
+    "//extensions/browser",
+    "//extensions/browser/api/storage",
+  ]
+}
+
+source_set("browser_tests") {
+  testonly = true
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+  sources = [ "console_guard_browsertest.cc" ]
+  deps = [
+    ":guardrails",
+    "//base",
+    "//bhahma/browser/aws:aws_mode",
+    "//bhahma/browser/extensions",
+    "//chrome/browser",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/test:test_support",
+    "//components/prefs",
+    "//content/test:test_support",
+    "//extensions/browser",
+    "//net:test_support",
+    "//testing/gtest",
+  ]
+}
+
+# GUARD-T1: environment rules pref + RE2 classifier. Kept apart from
+# :guardrails so AWS mode's pref registration does not pull in extensions.
+source_set("env") {
+  sources = [
+    "env_rules.cc",
+    "env_rules.h",
+  ]
+  public_deps = [
+    "//base",
+    "//bhahma/components/aws",
+  ]
+  deps = [
+    "//components/prefs",
+    "//third_party/re2",
+  ]
+}
+
+source_set("unit_tests") {
+  testonly = true
+  sources = [ "env_rules_unittest.cc" ]
+  deps = [
+    ":env",
+    "//components/prefs:test_support",
+    "//testing/gtest",
+  ]
+}

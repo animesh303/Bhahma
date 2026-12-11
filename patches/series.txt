@@ -15,3 +15,6 @@
 0012-ui-bhahma-command-palette.patch
 0013-ntp-bhahma-local-new-tab-page.patch
 0014-ui-bhahma-focus-mode.patch
+0015-omnibox-bhahma-aws-provider.patch
+0016-extensions-bhahma-component-allowlist.patch
+0017-tabs-bhahma-container-tabs.patch

@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Bhahma ARN links",
+  "description": "Underlines AWS ARNs in pages and opens them in the AWS console (PAL-R7). Loaded only while AWS mode and Linkify ARNs are on.",
+  "version": "1.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArPyUqk3cSiOHBC5daYah6zQUHeJ86z9B0YQulj62BUQYyl4zMl1owfFbhnhJrXwukK97XEq97oDcP+YoLa97wjDqQKi56ySxfe6XVKRzuZGzDal/OoVLqcEZl3HAh89V8ndjT7dvX2CfdMfICUinHZvIXuM32ZbLnTxpSJ/umnlRh3xbK+u+x7Lx35KRU9nOVFJ5mLrl5YZnI+v6qWGVwhvlB0NRE3wu1tbK8qGVZb8ENnBq7MI35JVdQS9vHFNEbc5nbCGP3Wu4a7v5vak4Ih/aHEz3S5sC3UYgKrETnYM1AQ3T9cQSSy/e5Yt+RvBm0hhpNj2pr/GvJzHN6lYoAwIDAQAB",
+  "permissions": ["scripting", "storage"],
+  "host_permissions": ["<all_urls>"],
+  "background": {"service_worker": "background.js"},
+  "incognito": "split"
+}

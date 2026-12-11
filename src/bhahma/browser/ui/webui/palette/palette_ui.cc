@@ -43,6 +43,8 @@ PaletteUI::PaletteUI(content::WebUI* web_ui)
   source->AddString("kindBookmark", "Bookmark");
   source->AddString("kindHistory", "History");
   source->AddString("kindSetting", "Settings");
+  source->AddString("kindAws", "AWS");
+  source->AddString("kindExtension", "Extension");
 
   webui::SetupWebUIDataSource(source, kBhahmaPaletteResources,
                               IDR_BHAHMA_PALETTE_PALETTE_HTML);

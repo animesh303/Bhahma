@@ -61,3 +61,22 @@ if (Test-Path $vswhere) {
   $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
   if ($vs) { $env:vs2022_install = $vs }
 }
+
+# Build lock (parallel agents): builds (build.ps1) and test runs (locked.ps1) take this
+# machine-wide mutex so only one of them touches chromium/src/bhahma and out/ at a time.
+function Enter-BhahmaBuildLock {
+  $m = New-Object System.Threading.Mutex($false, 'Global\BhahmaBuildLock')
+  $waited = $false
+  try {
+    if (-not $m.WaitOne(0)) {
+      Write-Output '==> waiting for the Bhahma build lock (another build or test run is active)'
+      $waited = $true
+      [void]$m.WaitOne()
+    }
+  } catch [System.Threading.AbandonedMutexException] { }   # previous holder died: we own it now
+  if ($waited) { Write-Output '==> build lock acquired' }
+  return $m
+}
+function Exit-BhahmaBuildLock($m) {
+  if ($m) { try { $m.ReleaseMutex() } catch { }; $m.Dispose() }
+}

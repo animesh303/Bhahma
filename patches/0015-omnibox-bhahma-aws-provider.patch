@@ -1,0 +1,156 @@
+# Bhahma hook patch
+# Serves: PAL-T4, PAL-T5, PAL-R4, PAL-R5
+# Adds the omnibox provider type kBhahmaAws, on by default on desktop. The
+# controller asks AutocompleteProviderClient::CreateBhahmaAwsProvider() for it,
+# so components/omnibox does not depend on Bhahma; Chrome's client creates
+# //bhahma/browser/autocomplete's AwsProvider, which does nothing while AWS mode
+# is off. The //bhahma/browser/autocomplete dep in chrome/browser/autocomplete/BUILD.gn
+# is carried by patch 0009, which owns that file.
+# Files:
+#   chrome/browser/autocomplete/chrome_autocomplete_provider_client.cc
+#   chrome/browser/autocomplete/chrome_autocomplete_provider_client.h
+#   components/omnibox/browser/autocomplete_classifier.cc
+#   components/omnibox/browser/autocomplete_controller.cc
+#   components/omnibox/browser/autocomplete_provider.cc
+#   components/omnibox/browser/autocomplete_provider.h
+#   components/omnibox/browser/autocomplete_provider_client.cc
+#   components/omnibox/browser/autocomplete_provider_client.h
+diff --git a/chrome/browser/autocomplete/chrome_autocomplete_provider_client.cc b/chrome/browser/autocomplete/chrome_autocomplete_provider_client.cc
+index 89a050c458aea331ca36387c4fd1303efdd96f45..3ff740a25e747590a915a4e8d89f38dd9ca8dedc 100644
+--- a/chrome/browser/autocomplete/chrome_autocomplete_provider_client.cc
++++ b/chrome/browser/autocomplete/chrome_autocomplete_provider_client.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "chrome/browser/autocomplete/chrome_autocomplete_provider_client.h"
+ 
++#include "bhahma/browser/autocomplete/aws_provider.h"  // Bhahma hook (PAL-T4)
++
+ #include <stddef.h>
+ 
+ #include <algorithm>
+@@ -387,6 +389,12 @@ ChromeAutocompleteProviderClient::GetUnscopedExtensionProviderDelegate(
+ #endif
+ }
+ 
++// Bhahma hook (PAL-T4): the provider is inert while AWS mode is off.
++scoped_refptr<AutocompleteProvider>
++ChromeAutocompleteProviderClient::CreateBhahmaAwsProvider() {
++  return base::MakeRefCounted<bhahma::aws::AwsProvider>(this);
++}
++
+ std::string ChromeAutocompleteProviderClient::GetAcceptLanguages() const {
+   return profile_->GetPrefs()->GetString(language::prefs::kAcceptLanguages);
+ }
+diff --git a/chrome/browser/autocomplete/chrome_autocomplete_provider_client.h b/chrome/browser/autocomplete/chrome_autocomplete_provider_client.h
+index b04a4f4e18d005cb0ce73194bf2efb83b5eeae63..ee1188c077f0c5ecf669957c590dc8bb70501e68 100644
+--- a/chrome/browser/autocomplete/chrome_autocomplete_provider_client.h
++++ b/chrome/browser/autocomplete/chrome_autocomplete_provider_client.h
+@@ -91,6 +91,8 @@ class ChromeAutocompleteProviderClient : public AutocompleteProviderClient {
+   std::unique_ptr<UnscopedExtensionProviderDelegate>
+   GetUnscopedExtensionProviderDelegate(
+       UnscopedExtensionProvider* provider) override;
++  // Bhahma hook (PAL-T4).
++  scoped_refptr<AutocompleteProvider> CreateBhahmaAwsProvider() override;
+   std::string GetAcceptLanguages() const override;
+   std::string GetEmbedderRepresentationOfAboutScheme() const override;
+   std::vector<std::u16string> GetBuiltinURLs() override;
+diff --git a/components/omnibox/browser/autocomplete_classifier.cc b/components/omnibox/browser/autocomplete_classifier.cc
+index fcefe378ff3f45a686b54728d3757bd04a6ab3f7..74287ebaf2b588e701075893875525f77c319704 100644
+--- a/components/omnibox/browser/autocomplete_classifier.cc
++++ b/components/omnibox/browser/autocomplete_classifier.cc
+@@ -112,6 +112,7 @@ int AutocompleteClassifier::DefaultOmniboxProviders(bool is_low_memory_device) {
+            ? AutocompleteProvider::Type::kCrossDeviceTab
+            : AutocompleteProvider::Type::kNone) |
+       AutocompleteProvider::Type::kBookmark |
++      AutocompleteProvider::Type::kBhahmaAws |  // Bhahma hook (PAL-T4)
+       AutocompleteProvider::Type::kBuiltin |
+       AutocompleteProvider::Type::kHistoryQuick |
+       AutocompleteProvider::Type::kHistoryUrl |
+diff --git a/components/omnibox/browser/autocomplete_controller.cc b/components/omnibox/browser/autocomplete_controller.cc
+index 68c4ede1fb9f646473062c068d3e881f7fda7d8e..1526244adaf084ff141cd9093d785b5ac23e6743 100644
+--- a/components/omnibox/browser/autocomplete_controller.cc
++++ b/components/omnibox/browser/autocomplete_controller.cc
+@@ -1447,6 +1447,14 @@ void AutocompleteController::InitializeAsyncProviders(int provider_types) {
+     contextual_search_provider_ = contextual_search_provider.get();
+     providers_.push_back(std::move(contextual_search_provider));
+   }
++  // Bhahma hook (PAL-T4).
++  if (provider_types &
++      static_cast<int>(AutocompleteProvider::Type::kBhahmaAws)) {
++    if (scoped_refptr<AutocompleteProvider> aws_provider =
++            provider_client_->CreateBhahmaAwsProvider()) {
++      providers_.push_back(std::move(aws_provider));
++    }
++  }
+ }
+ 
+ void AutocompleteController::InitializeSyncProviders(int provider_types) {
+diff --git a/components/omnibox/browser/autocomplete_provider.cc b/components/omnibox/browser/autocomplete_provider.cc
+index 27654797c78ad6e0b7ab8777d05084cfdeff2692..31a478664b1407e9f3e5253817003fa99ff2ae85 100644
+--- a/components/omnibox/browser/autocomplete_provider.cc
++++ b/components/omnibox/browser/autocomplete_provider.cc
+@@ -95,6 +95,8 @@ const char* AutocompleteProvider::TypeToString(Type type) {
+       return "TabGroup";
+     case AutocompleteProvider::Type::kCrossDeviceTab:
+       return "CrossDeviceTab";
++    case AutocompleteProvider::Type::kBhahmaAws:  // Bhahma hook (PAL-T4)
++      return "BhahmaAws";
+     default:
+       DUMP_WILL_BE_NOTREACHED()
+           << "Unhandled AutocompleteProvider::Type " << static_cast<int>(type);
+diff --git a/components/omnibox/browser/autocomplete_provider.h b/components/omnibox/browser/autocomplete_provider.h
+index 7663fb7f8d8636ea785c785e323fecca125d48f3..92fda90a30fdd01a8f66dfdd6984d34cfc4633e1 100644
+--- a/components/omnibox/browser/autocomplete_provider.h
++++ b/components/omnibox/browser/autocomplete_provider.h
+@@ -185,6 +185,9 @@ class AutocompleteProvider
+     kContextualSearch = 1 << 25,
+     kTabGroup = 1 << 26,
+     kCrossDeviceTab = 1 << 27,
++    // Bhahma hook (PAL-T4): AWS console suggestions, created by the embedder
++    // through AutocompleteProviderClient::CreateBhahmaAwsProvider().
++    kBhahmaAws = 1 << 28,
+ 
+     // When adding a value here, also update:
+     // - omnibox_event.proto
+diff --git a/components/omnibox/browser/autocomplete_provider_client.cc b/components/omnibox/browser/autocomplete_provider_client.cc
+index 37656b49a36db8c46487c291d0935776de9ab3ce..a73be0e6855845f89cdf3e964cd512e495cb4882 100644
+--- a/components/omnibox/browser/autocomplete_provider_client.cc
++++ b/components/omnibox/browser/autocomplete_provider_client.cc
+@@ -5,8 +5,15 @@
+ #include "components/omnibox/browser/autocomplete_provider_client.h"
+ 
+ #include "base/notreached.h"
++#include "components/omnibox/browser/autocomplete_provider.h"
+ #include "components/omnibox/browser/omnibox_field_trial.h"
+ 
++// Bhahma hook (PAL-T4).
++scoped_refptr<AutocompleteProvider>
++AutocompleteProviderClient::CreateBhahmaAwsProvider() {
++  return nullptr;
++}
++
+ history_clusters::HistoryClustersService*
+ AutocompleteProviderClient::GetHistoryClustersService() {
+   return nullptr;
+diff --git a/components/omnibox/browser/autocomplete_provider_client.h b/components/omnibox/browser/autocomplete_provider_client.h
+index b5e09fac90c4d6d5e32eea749e6545df5bb5c058..1ebc71d14cbdd59d352fe3250971d12769c3b3da 100644
+--- a/components/omnibox/browser/autocomplete_provider_client.h
++++ b/components/omnibox/browser/autocomplete_provider_client.h
+@@ -82,6 +82,8 @@ class TabGroupSyncService;
+ 
+ class TemplateURLService;
+ 
++class AutocompleteProvider;  // Bhahma hook (PAL-T4)
++
+ class AutocompleteProviderClient : public OmniboxAction::Client {
+  public:
+   ~AutocompleteProviderClient() override = default;
+@@ -114,6 +116,8 @@ class AutocompleteProviderClient : public OmniboxAction::Client {
+   GetKeywordExtensionsDelegate(KeywordProvider* keyword_provider) = 0;
+   virtual std::unique_ptr<UnscopedExtensionProviderDelegate>
+   GetUnscopedExtensionProviderDelegate(UnscopedExtensionProvider* provider) = 0;
++  // Bhahma hook (PAL-T4): the embedder's AWS provider, or null.
++  virtual scoped_refptr<AutocompleteProvider> CreateBhahmaAwsProvider();
+   virtual OmniboxTriggeredFeatureService* GetOmniboxTriggeredFeatureService()
+       const = 0;
+   virtual AutocompleteScoringModelService* GetAutocompleteScoringModelService()

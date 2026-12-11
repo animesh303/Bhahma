@@ -16,6 +16,12 @@ namespace bhahma::nav {
 inline constexpr char kVerticalTabsEnabledPref[] = "vertical_tabs.enabled";
 inline constexpr char kVerticalTabsCollapsedPref[] =
     "vertical_tabs.collapsed_state";
+inline constexpr char kCtrlTabMruPref[] = "browser.ctrl_tab_mru";
+// NAV-R9: keyboard link hints, a Bhahma pref (off by default).
+inline constexpr char kLinkHintsPref[] = "bhahma.nav.link_hints";
+
+// Registers Bhahma's navigation prefs. Called by hook patch 0002.
+void RegisterProfilePrefs(PrefRegistrySimple* registry);
 
 // Sets Bhahma's navigation defaults on the profile registry. Call after every
 // service has registered its prefs. Does nothing under

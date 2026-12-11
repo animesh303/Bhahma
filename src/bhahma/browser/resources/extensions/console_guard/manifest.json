@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Bhahma console guard",
+  "description": "Asks for the account alias or profile name before destructive actions in the AWS console of a production account (GUARD-R3). Loaded only while AWS mode and console guardrails are on.",
+  "version": "1.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmZaSFaElgWIpJkPK/euUp/l37JHO68SpduscHps5x+XKPKuLUAhQD7y8orrL2Nsx6qg3b/D5FnEd3uqIMipYf0nCMTV986J2flFe4+9ogN/g3P/x/wv2m3DiqglCvcuq40mbblu8EHnB7p4TJFOCME3JPGPtkUE+PmdBZ0Lyw/iYJSrofCI7DzcO9VNjRyIdlwhj6vUZE8B/R6OtHNffrumYeWKIw4fLXbsQZB1DZrA+qboihDkbEHiRBlkXl60mfdyQjt1Esx7V8W3VIYs+/tMUOr7eAEV/Lxf8AV4EQrh/rFfYzFpus67rfcixehww4a40TCjwejR1xfQ7k5RHzwIDAQAB",
+  "permissions": ["storage"],
+  "background": {"service_worker": "background.js"},
+  "content_scripts": [{
+    "matches": [
+      "https://*.console.aws.amazon.com/*",
+      "https://*.console.amazonaws-us-gov.com/*",
+      "https://*.console.amazonaws.cn/*"
+    ],
+    "js": ["guard.js"],
+    "run_at": "document_idle",
+    "all_frames": true
+  }],
+  "incognito": "split"
+}

@@ -12,7 +12,10 @@
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/time/time.h"
+#include "bhahma/browser/autocomplete/aws_suggestions.h"
+#include "bhahma/browser/aws/aws_mode.h"
 #include "bhahma/browser/ui/webui/palette/palette_catalog.h"
+#include "bhahma/components/aws/service_catalog.h"
 #include "bhahma/components/palette/fuzzy_match.h"
 #include "chrome/browser/bookmarks/bookmark_model_factory.h"
 #include "chrome/browser/history/history_service_factory.h"
@@ -21,8 +24,11 @@
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface_iterator.h"
 #include "chrome/browser/ui/chrome_pages.h"
+#include "chrome/browser/ui/extensions/extensions_container.h"
 #include "chrome/browser/ui/singleton_tabs.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
+#include "chrome/browser/ui/toolbar/toolbar_action_view_model.h"
+#include "chrome/browser/ui/toolbar/toolbar_actions_model.h"
 #include "chrome/browser/ui/webui/top_chrome/top_chrome_web_ui_controller.h"
 #include "chrome/browser/ui/webui/webui_embedding_context.h"
 #include "components/bookmarks/browser/bookmark_model.h"
@@ -30,6 +36,7 @@
 #include "components/history/core/browser/history_service.h"
 #include "components/history/core/browser/history_types.h"
 #include "components/tabs/public/tab_interface.h"
+#include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_ui.h"
 #include "ui/base/base_window.h"
@@ -55,6 +62,10 @@ int KindBonus(mojom::ResultKind kind) {
       return 20;
     case mojom::ResultKind::kSetting:
       return 15;
+    case mojom::ResultKind::kAws:
+      return 35;
+    case mojom::ResultKind::kExtension:
+      return 25;
     case mojom::ResultKind::kHistory:
       return 0;
   }
@@ -66,6 +77,14 @@ constexpr std::string_view kTabPrefix = "tab:";
 constexpr std::string_view kCommandPrefix = "cmd:";
 constexpr std::string_view kUrlPrefix = "url:";
 constexpr std::string_view kSettingPrefix = "set:";
+// An extension ID; activation checks it against the toolbar actions model.
+constexpr std::string_view kExtensionPrefix = "ext:";
+// PAL-R6. Activation re-derives the URL from these, never from the page.
+constexpr std::string_view kAwsArnPrefix = "aws-arn:";
+constexpr std::string_view kAwsServicePrefix = "aws-svc:";
+constexpr std::string_view kAwsRegionPrefix = "aws-region:";
+// An ARN is what the user pasted: it outranks everything.
+constexpr int kArnScore = 100000;
 
 struct Candidate {
   int score = 0;
@@ -127,6 +146,20 @@ class Collector {
     return true;
   }
 
+  // Adds an item with a score of its own (no fuzzy match).
+  void AddScored(mojom::ResultKind kind,
+                 std::string id,
+                 std::u16string_view title,
+                 std::u16string_view subtitle,
+                 int score) {
+    auto result = mojom::Result::New();
+    result->id = std::move(id);
+    result->kind = kind;
+    result->title = base::UTF16ToUTF8(title);
+    result->subtitle = base::UTF16ToUTF8(subtitle);
+    candidates_.push_back({score, candidates_.size(), std::move(result)});
+  }
+
   std::vector<mojom::ResultPtr> Take() && {
     std::stable_sort(candidates_.begin(), candidates_.end(),
                      [](const Candidate& a, const Candidate& b) {
@@ -146,6 +179,12 @@ class Collector {
   std::u16string_view query_;
   std::vector<Candidate> candidates_;
 };
+
+// PAL-R6, defined below.
+void CollectAws(const std::u16string& query,
+                BrowserWindowInterface* browser,
+                Collector& collector);
+void ActivateAws(std::string_view id, BrowserWindowInterface* browser);
 
 std::u16string TabTitle(content::WebContents* contents) {
   std::u16string title = contents->GetTitle();
@@ -279,6 +318,26 @@ std::vector<mojom::ResultPtr> PaletteHandler::Collect(
     return std::move(collector).Take();
   }
 
+  // PAL-R6: AWS results, only while AWS mode is on.
+  if (aws::IsAwsModeEnabled(*profile->GetPrefs())) {
+    CollectAws(query, browser, collector);
+  }
+
+  // Installed extensions' actions (open the popup, or click the action).
+  if (ToolbarActionsModel* actions = ToolbarActionsModel::Get(profile);
+      actions && actions->actions_initialized()) {
+    for (const ToolbarActionsModel::ActionId& action_id :
+         actions->action_ids()) {
+      const std::u16string name = actions->GetExtensionName(action_id);
+      if (name.empty()) {
+        continue;
+      }
+      collector.Add(mojom::ResultKind::kExtension,
+                    base::StrCat({kExtensionPrefix, action_id}), name,
+                    u"Extension", u"extension " + name);
+    }
+  }
+
   for (const SettingEntry& setting : GetSettings()) {
     collector.Add(mojom::ResultKind::kSetting,
                   base::StrCat({kSettingPrefix, setting.sub_page}),
@@ -310,6 +369,60 @@ std::vector<mojom::ResultPtr> PaletteHandler::Collect(
 
   return std::move(collector).Take();
 }
+
+namespace {
+
+void CollectAws(const std::u16string& query,
+                BrowserWindowInterface* browser,
+                Collector& collector) {
+  if (std::optional<aws::ArnSuggestion> arn = aws::SuggestForArn(query)) {
+    collector.AddScored(
+        mojom::ResultKind::kAws,
+        base::StrCat({kAwsArnPrefix,
+                      base::TrimWhitespaceASCII(base::UTF16ToUTF8(query),
+                                                base::TRIM_ALL)}),
+        arn->title, base::UTF8ToUTF16(arn->url.host()), kArnScore);
+    return;
+  }
+  content::WebContents* active = browser->GetTabStripModel()
+                                     ->GetActiveWebContents();
+  const GURL current = active ? active->GetVisibleURL() : GURL();
+  const std::string region = aws::RegionFromConsoleUrl(current);
+  const std::u16string where =
+      base::UTF8ToUTF16(region.empty() ? "AWS console" : "AWS console, " + region);
+
+  for (const aws::ServiceSuggestion& service :
+       aws::SuggestServices(query, region, 8)) {
+    const aws::AwsService* entry =
+        aws::ServiceCatalog::Get().Find(service.service_id);
+    std::u16string keywords = base::UTF8ToUTF16(service.service_id);
+    if (entry) {
+      for (const std::string& alias : entry->aliases) {
+        keywords += u" " + base::UTF8ToUTF16(alias);
+      }
+    }
+    collector.Add(mojom::ResultKind::kAws,
+                  base::StrCat({kAwsServicePrefix, service.service_id}),
+                  service.name, where, keywords);
+  }
+
+  // "Switch region to ..." on a console page.
+  if (aws::IsConsoleUrl(current)) {
+    for (const aws::AwsRegion& candidate : aws::GetAwsRegions()) {
+      if (candidate.id == region) {
+        continue;
+      }
+      const std::u16string title = base::UTF8ToUTF16(
+          base::StrCat({"Switch region to ", candidate.id}));
+      collector.Add(mojom::ResultKind::kAws,
+                    base::StrCat({kAwsRegionPrefix, candidate.id}), title,
+                    base::UTF8ToUTF16(candidate.name),
+                    base::UTF8ToUTF16(candidate.name));
+    }
+  }
+}
+
+}  // namespace
 
 void PaletteHandler::Activate(const std::string& id) {
   BrowserWindowInterface* browser = GetBrowser();
@@ -357,6 +470,26 @@ void PaletteHandler::Activate(const std::string& id) {
         return;
       }
     }
+  } else if (base::StartsWith(rest, kExtensionPrefix)) {
+    const std::string action_id(rest.substr(kExtensionPrefix.size()));
+    ToolbarActionsModel* actions =
+        ToolbarActionsModel::Get(browser->GetProfile());
+    if (!actions || !actions->action_ids().contains(action_id)) {
+      return;
+    }
+    // Like choosing it in the Extensions menu: shows its popup, or runs
+    // its action (and grants the tab access, as a click does).
+    if (ExtensionsContainer* container = ExtensionsContainer::From(*browser)) {
+      if (ToolbarActionViewModel* action =
+              container->GetActionForId(action_id)) {
+        action->ExecuteUserAction(
+            ToolbarActionViewModel::InvocationSource::kMenuEntry);
+      }
+    }
+  } else if (base::StartsWith(rest, kAwsArnPrefix) ||
+             base::StartsWith(rest, kAwsServicePrefix) ||
+             base::StartsWith(rest, kAwsRegionPrefix)) {
+    ActivateAws(rest, browser);
   } else if (base::StartsWith(rest, kUrlPrefix)) {
     GURL url(rest.substr(kUrlPrefix.size()));
     // Bookmarks and history only hold web and file URLs, but check anyway:
@@ -366,6 +499,40 @@ void PaletteHandler::Activate(const std::string& id) {
     }
   }
 }
+
+namespace {
+
+void ActivateAws(std::string_view id, BrowserWindowInterface* browser) {
+  if (!aws::IsAwsModeEnabled(*browser->GetProfile()->GetPrefs())) {
+    return;
+  }
+  content::WebContents* active =
+      browser->GetTabStripModel()->GetActiveWebContents();
+  const GURL current = active ? active->GetVisibleURL() : GURL();
+  if (base::StartsWith(id, kAwsArnPrefix)) {
+    if (std::optional<aws::ArnSuggestion> arn = aws::SuggestForArn(
+            base::UTF8ToUTF16(id.substr(kAwsArnPrefix.size())))) {
+      ShowSingletonTab(browser, arn->url);
+    }
+  } else if (base::StartsWith(id, kAwsServicePrefix)) {
+    const aws::AwsService* service = aws::ServiceCatalog::Get().Find(
+        id.substr(kAwsServicePrefix.size()));
+    if (service) {
+      ShowSingletonTab(browser,
+                       GURL(aws::ServiceCatalog::ConsoleUrl(
+                           *service, aws::RegionFromConsoleUrl(current))));
+    }
+  } else if (base::StartsWith(id, kAwsRegionPrefix)) {
+    const GURL url =
+        aws::WithConsoleRegion(current, id.substr(kAwsRegionPrefix.size()));
+    if (active && url.is_valid()) {
+      active->GetController().LoadURL(url, content::Referrer(),
+                                      ui::PAGE_TRANSITION_LINK, std::string());
+    }
+  }
+}
+
+}  // namespace
 
 void PaletteHandler::ShowUI() {
   if (auto embedder = webui_controller_->embedder()) {

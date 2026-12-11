@@ -1,0 +1,49 @@
+# Copyright 2026 The Bhahma Authors.
+#
+# Loads Bhahma's component extensions while their settings are on (PAL-T7,
+# NAV-T10). Hook patch 0002 registers the service factory; 0016 allowlists the
+# extension IDs.
+
+source_set("extensions") {
+  sources = [
+    "component_extensions.cc",
+    "component_extensions.h",
+  ]
+  public_deps = [
+    "//base",
+    "//chrome/browser/profiles:profile",
+    "//components/keyed_service/core",
+    "//components/prefs",
+  ]
+  deps = [
+    "//bhahma/browser/aws:aws_mode",
+    "//bhahma/browser/guardrails",
+    "//bhahma/browser/nav",
+    "//chrome/browser/extensions",
+    "//extensions/common",
+  ]
+  data_deps = [ "//bhahma/browser/resources/extensions" ]
+}
+
+source_set("browser_tests") {
+  testonly = true
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+  sources = [ "component_extensions_browsertest.cc" ]
+  deps = [
+    ":extensions",
+    "//base",
+    "//bhahma/browser/aws:aws_mode",
+    "//bhahma/browser/nav",
+    "//bhahma/browser/ui/webui/arn",
+    "//chrome/browser",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/test:test_support",
+    "//components/prefs",
+    "//content/test:test_support",
+    "//extensions/browser",
+    "//net:test_support",
+    "//testing/gtest",
+  ]
+}

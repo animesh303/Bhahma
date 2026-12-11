@@ -1,5 +1,5 @@
 # Bhahma hook patch
-# Serves: NAV-T6, NAV-R5, NAV-T4, NAV-R4
+# Serves: NAV-T6, NAV-R5, NAV-T4, NAV-R4, NAV-T9, NAV-R8
 # Adds the Ctrl+K command-palette command (IDC_BHAHMA_COMMAND_PALETTE, Bhahma's
 # 39090-39099 range). Its action calls //bhahma/browser/ui/views/palette, which
 # falls back to Chromium's focus-search while the user is typing in the location
@@ -8,6 +8,8 @@
 # code checks at compile time. It also adds the Ctrl+Shift+F Focus mode command
 # (IDC_BHAHMA_FOCUS_MODE), whose action calls //bhahma/browser/ui/views/focus_mode,
 # and keeps the toolbar's commands enabled while Focus mode hides it (see 0014).
+# With Chromium's Ctrl+Tab MRU setting on, the Ctrl+Tab actions call
+# //bhahma/browser/ui/views/mru_tabs, which cycles further back while Ctrl is held.
 # Files:
 #   chrome/app/chrome_command_ids.h
 #   chrome/browser/ui/BUILD.gn
@@ -32,14 +34,15 @@ index c0914fd561e7de9bef0771d87d9562128eead200..8101fb0fcc6382a77c86d9647c6182cd
  
  // Show various bits of UI
 diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
-index 3dacee3a721f7ea5be4066512a77c91a52cdec2b..a459de78f9d4b55571e44fb5e8c393ead8dcb3b5 100644
+index 3dacee3a721f7ea5be4066512a77c91a52cdec2b..ba0bd1646926cbc8f2374d6b20b32297dba10dd9 100644
 --- a/chrome/browser/ui/BUILD.gn
 +++ b/chrome/browser/ui/BUILD.gn
-@@ -281,6 +281,8 @@ if (!is_android) {
+@@ -281,6 +281,9 @@ if (!is_android) {
      sources = [ "browser_actions.cc" ]
      public_deps = [ "//base" ]
      deps = [
 +      "//bhahma/browser/ui/views/focus_mode",  # Bhahma hook (NAV-T4)
++      "//bhahma/browser/ui/views/mru_tabs",  # Bhahma hook (NAV-T9)
 +      "//bhahma/browser/ui/views/palette",  # Bhahma hook (NAV-T6)
        ":accelerator_table",
        ":browser_actions",
@@ -76,20 +79,55 @@ index 9598e87ed0caa94e1673059f5c99ffc66c56de0b..6e7f4a431f8df688b78e3eecbcb0114e
    E(kActionFocusNextPane, IDC_FOCUS_NEXT_PANE) \
    E(kActionFocusPreviousPane, IDC_FOCUS_PREVIOUS_PANE) \
 diff --git a/chrome/browser/ui/browser_actions.cc b/chrome/browser/ui/browser_actions.cc
-index 120fdf2b9c85c0dceb938f00f4ef53b73d668fe4..8e773bb91bcb4a03aabb02420fa4d4437c0beda7 100644
+index 120fdf2b9c85c0dceb938f00f4ef53b73d668fe4..a84f59a931607afa0be63f320c1d3e76d8216512 100644
 --- a/chrome/browser/ui/browser_actions.cc
 +++ b/chrome/browser/ui/browser_actions.cc
-@@ -4,6 +4,9 @@
+@@ -4,6 +4,10 @@
  
  #include "chrome/browser/ui/browser_actions.h"
  
 +#include "bhahma/browser/ui/views/focus_mode/focus_mode_controller.h"  // Bhahma hook (NAV-T4)
++#include "bhahma/browser/ui/views/mru_tabs/mru_tab_switcher.h"  // Bhahma hook (NAV-T9)
 +#include "bhahma/browser/ui/views/palette/palette_controller.h"  // Bhahma hook (NAV-T6)
 +
  #include <memory>
  #include <optional>
  #include <string>
-@@ -3772,6 +3775,33 @@ void BrowserActions::InitializeToolbarAndMiscActions() {
+@@ -3265,7 +3269,15 @@ void BrowserActions::InitializeToolbarAndMiscActions() {
+                 if (chrome::IsCtrlTabMruEnabled(bwi)) {
+                   base::RecordAction(
+                       base::UserMetricsAction("Accel_CycleToNextTab"));
+-                  chrome::CycleToMruTab(bwi);
++                  // Bhahma hook (NAV-T9): hold Ctrl to cycle further back.
++                  if (!bhahma::mru_tabs::CycleTabs(
++                          bwi, /*forward=*/true,
++                          context.GetProperty(
++                              chrome::kActionInvocationSourceKey) ==
++                              chrome::ActionInvocationSource::
++                                  kKeyboardShortcut)) {
++                    chrome::CycleToMruTab(bwi);
++                  }
+                 } else {
+                   base::RecordAction(
+                       base::UserMetricsAction("Accel_SelectNextTab"));
+@@ -3284,7 +3296,15 @@ void BrowserActions::InitializeToolbarAndMiscActions() {
+                 if (chrome::IsCtrlTabMruEnabled(bwi)) {
+                   base::RecordAction(
+                       base::UserMetricsAction("Accel_CycleToPrevTab"));
+-                  chrome::CycleToMruTab(bwi);
++                  // Bhahma hook (NAV-T9): hold Ctrl to cycle further back.
++                  if (!bhahma::mru_tabs::CycleTabs(
++                          bwi, /*forward=*/false,
++                          context.GetProperty(
++                              chrome::kActionInvocationSourceKey) ==
++                              chrome::ActionInvocationSource::
++                                  kKeyboardShortcut)) {
++                    chrome::CycleToMruTab(bwi);
++                  }
+                 } else {
+                   base::RecordAction(
+                       base::UserMetricsAction("Accel_SelectPreviousTab"));
+@@ -3772,6 +3792,33 @@ void BrowserActions::InitializeToolbarAndMiscActions() {
            .SetActionId(kActionFocusSearch)
            .Build());
  
