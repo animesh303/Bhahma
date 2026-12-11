@@ -12,6 +12,9 @@
 namespace bhahma::lean {
 
 void OverrideDefaultPrefs(PrefRegistrySimple* registry, Scope scope) {
+  if (UseUpstreamDefaults()) {
+    return;
+  }
   for (const LeanItem& item : GetLeanCatalog()) {
     if (item.kind != Kind::kPref || item.scope != scope) {
       continue;

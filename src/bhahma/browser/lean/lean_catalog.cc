@@ -2,6 +2,7 @@
 
 #include "bhahma/browser/lean/lean_catalog.h"
 
+#include "base/command_line.h"
 #include "base/no_destructor.h"
 #include "components/lens/lens_features.h"
 #include "components/optimization_guide/core/optimization_guide_features.h"
@@ -274,6 +275,11 @@ const std::vector<LeanItem>& GetLeanCatalog() {
   static const base::NoDestructor<std::vector<LeanItem>> catalog(
       BuildCatalog());
   return *catalog;
+}
+
+bool UseUpstreamDefaults() {
+  return base::CommandLine::ForCurrentProcess()->HasSwitch(
+      kUpstreamDefaultsSwitch);
 }
 
 const LeanItem* FindLeanItem(std::string_view id) {

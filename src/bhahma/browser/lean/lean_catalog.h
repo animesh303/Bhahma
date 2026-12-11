@@ -71,6 +71,12 @@ struct LeanItem {
   bool restart_required = false;
 };
 
+// --bhahma-upstream-defaults: start with Chromium's own defaults (no lean
+// pref defaults, no lean feature overrides, stored feature choices ignored).
+// For measuring Bhahma against stock Chromium with one binary (LEAN-T9).
+inline constexpr char kUpstreamDefaultsSwitch[] = "bhahma-upstream-defaults";
+bool UseUpstreamDefaults();
+
 // Every LEAN-controlled item, in display order.
 const std::vector<LeanItem>& GetLeanCatalog();
 

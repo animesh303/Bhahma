@@ -4,9 +4,11 @@
 // (LEAN-T3) and LeanKeepOn* (LEAN-T4). They run against a fresh profile, so
 // every pref still has its default value.
 
+#include "base/command_line.h"
 #include "base/feature_list.h"
 #include "base/values.h"
 #include "bhahma/browser/lean/lean_catalog.h"
+#include "bhahma/browser/lean/lean_features.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/test/base/chrome_test_utils.h"
@@ -93,6 +95,33 @@ IN_PROC_BROWSER_TEST_F(LeanKeepOnBrowserTest, ResourceSaversStayOn) {
 
 IN_PROC_BROWSER_TEST_F(LeanKeepOnBrowserTest, FullSiteIsolationStaysOn) {
   EXPECT_TRUE(content::SiteIsolationPolicy::UseDedicatedProcessesForAllSites());
+}
+
+// LEAN-T9: --bhahma-upstream-defaults starts with Chromium's own defaults, so
+// one binary can be benchmarked both ways.
+class LeanUpstreamDefaultsBrowserTest : public PlatformBrowserTest {
+ protected:
+  void SetUpCommandLine(base::CommandLine* command_line) override {
+    PlatformBrowserTest::SetUpCommandLine(command_line);
+    command_line->AppendSwitch(kUpstreamDefaultsSwitch);
+  }
+};
+
+IN_PROC_BROWSER_TEST_F(LeanUpstreamDefaultsBrowserTest, NoLeanOverrides) {
+  EXPECT_TRUE(UseUpstreamDefaults());
+  EXPECT_TRUE(GetFeatureOverrides(g_browser_process->local_state()).empty());
+
+  // Upstream values for a few catalog prefs: Memory Saver off, medium
+  // aggressiveness, translate offered.
+  PrefService* local_state = g_browser_process->local_state();
+  EXPECT_EQ(local_state->GetInteger(
+                "performance_tuning.high_efficiency_mode.state"),
+            0);
+  EXPECT_EQ(local_state->GetInteger(
+                "performance_tuning.high_efficiency_mode.aggressiveness"),
+            1);
+  EXPECT_TRUE(chrome_test_utils::GetProfile(this)->GetPrefs()->GetBoolean(
+      "translate.enabled"));
 }
 
 }  // namespace

@@ -11,6 +11,9 @@ namespace bhahma::lean {
 std::vector<base::FeatureList::FeatureOverrideInfo> GetFeatureOverrides(
     const PrefService* local_state) {
   std::vector<base::FeatureList::FeatureOverrideInfo> overrides;
+  if (UseUpstreamDefaults()) {
+    return overrides;
+  }
   for (const LeanItem& item : GetLeanCatalog()) {
     if (item.kind != Kind::kFeature) {
       continue;
