@@ -13,6 +13,7 @@
 #ifndef BHAHMA_BROWSER_LEAN_LEAN_CATALOG_H_
 #define BHAHMA_BROWSER_LEAN_LEAN_CATALOG_H_
 
+#include <string_view>
 #include <vector>
 
 #include "base/memory/raw_ptr.h"
@@ -56,6 +57,11 @@ struct LeanItem {
   ValueType value_type = ValueType::kBool;
   // The Bhahma default. For kBool, 0 is false and 1 is true.
   int default_value = 0;
+  // The values bhahma://performance writes when the item is switched on or
+  // off. "On" means the feature the label names is active. For kBool these
+  // are 1 and 0.
+  int on_value = 1;
+  int off_value = 0;
 
   // kFeature only.
   raw_ptr<const base::Feature> feature = nullptr;
@@ -67,6 +73,12 @@ struct LeanItem {
 
 // Every LEAN-controlled item, in display order.
 const std::vector<LeanItem>& GetLeanCatalog();
+
+// The item with this id, or nullptr.
+const LeanItem* FindLeanItem(std::string_view id);
+
+// Whether the item is on by default in Bhahma.
+bool IsOnByDefault(const LeanItem& item);
 
 }  // namespace bhahma::lean
 

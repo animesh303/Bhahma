@@ -9,7 +9,7 @@ Status values: `todo` · `in-progress` · `blocked` · `done` · `verified`.
 | Milestone | Scope | Tasks | Verified |
 |---|---|---|---|
 | M0 | Toolchain and vanilla build | BUILD-T1 to T10 | 9 / 10 |
-| M1 | Branding, lean defaults, performance page, container spike | LEAN-T1 to T9, COMPAT-T1 to T4, CONT-T1 | 7 / 14 |
+| M1 | Branding, lean defaults, performance page, container spike | LEAN-T1 to T9, COMPAT-T1 to T4, CONT-T1 | 8 / 14 |
 | M2 | Navigation UI | NAV-T1 to T11 | 0 / 11 |
 | M3 | AWS palette, omnibox and ARN linkify | CONT-T2 to T5, PAL-T1 to T8 | 3 / 12 |
 | M4 | Containers and guardrails | CONT-T6 to T10, GUARD-T1 to T5 | 0 / 10 |
@@ -35,7 +35,7 @@ Status values: `todo` · `in-progress` · `blocked` · `done` · `verified`.
 | LEAN-T3 | Feature-override hook | LEAN-R2, LEAN-R5 | M1 | verified | 2026-12-11: bhahma_browsertests --gtest_filter=Lean* --no-sandbox: 5/5 passed (LeanFeaturesBrowserTest.CatalogOverridesApplied: InfiniteTabsFreezing on; OptimizationTargetPrediction, LensStandalone, LensOverlay off) | Patch 0003 |
 | LEAN-T4 | Keep-on assertion test | LEAN-R8 | M1 | verified | 2026-12-11: bhahma_browsertests --gtest_filter=Lean* --no-sandbox: 5/5 passed (LeanKeepOnBrowserTest: IntensiveWakeUpThrottling, hardware acceleration, tab freezing, battery saver, full site isolation) | |
 | LEAN-T5 | Disable variations and consent prompts | LEAN-R7, LEAN-R11 | M1 | blocked | | Blocked on NAV-T8 (local NTP). 2026-12-11 idle_netcheck, 1 min, dev build: no variations or metrics traffic (unbranded build; metrics off). NTP kill switches (OneGoogleBar, logo, middle-slot promo) added to the catalog removed gstatic/play/ogads. Still left, all from the Google-backed NTP: www.google.com /async/ddljson (doodle API), /async/folae, /complete/s (zero-suggest prefetch) |
-| LEAN-T6 | bhahma://performance WebUI | LEAN-R9 | M1 | todo | | |
+| LEAN-T6 | bhahma://performance WebUI | LEAN-R9 | M1 | verified | 2026-12-11: bhahma_browsertests --no-sandbox: PerformancePageBrowserTest 6/6 (every catalog row rendered in the right group; bool pref and int pref toggles write the catalog on/off values and clear back to default; a feature toggle stores the choice and shows the restart banner; reset all; omnibox maps bhahma://performance to the page). bhahma_unittests BhahmaScheme* 3/3. Light and dark screenshots checked | Served at chrome://bhahma-performance (upstream owns chrome://performance). Patches 0008 (config, Mojo binder, pak, resource ids) and 0009 (bhahma:// alias in the URL fixer and omnibox). AC2 rests on the default WebUI CSP; the page loads only chrome:// resources |
 | LEAN-T7 | Toolbar memory indicator | LEAN-R12 | M1 | todo | | |
 | LEAN-T8 | Benchmark and netlog scripts | LEAN-R10, LEAN-R11 | M1 | done | | tools/bench_memory.ps1, bench_urls.txt (20 URLs), idle_netcheck.ps1, netlog_hosts.py, idle_allowlist.txt. idle_netcheck produces the allowlist diff on the dev build. The stock-build run is part of LEAN-T9 |
 | LEAN-T9 | Memory benchmark vs stock | LEAN-R10 | M1 | todo | | |

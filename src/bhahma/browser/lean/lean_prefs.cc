@@ -5,7 +5,9 @@
 #include "base/logging.h"
 #include "base/values.h"
 #include "components/prefs/pref_registry_simple.h"
+#include "components/prefs/pref_service.h"
 #include "components/prefs/pref_store.h"
+#include "components/prefs/scoped_user_pref_update.h"
 
 namespace bhahma::lean {
 
@@ -29,6 +31,26 @@ void OverrideDefaultPrefs(PrefRegistrySimple* registry, Scope scope) {
       continue;
     }
     registry->SetDefaultPrefValue(item.pref_name, std::move(value));
+  }
+}
+
+void RegisterLocalStatePrefs(PrefRegistrySimple* registry) {
+  registry->RegisterDictionaryPref(kFeatureChoicesPref);
+}
+
+std::optional<bool> GetFeatureChoice(const PrefService& local_state,
+                                     const LeanItem& item) {
+  return local_state.GetDict(kFeatureChoicesPref).FindBool(item.id);
+}
+
+void SetFeatureChoice(PrefService& local_state,
+                      const LeanItem& item,
+                      std::optional<bool> on) {
+  ScopedDictPrefUpdate update(&local_state, kFeatureChoicesPref);
+  if (on.has_value()) {
+    update->Set(item.id, *on);
+  } else {
+    update->Remove(item.id);
   }
 }
 

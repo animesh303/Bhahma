@@ -18,8 +18,17 @@ namespace {
 constexpr int kMemorySaverEnabled = 2;
 //   ...::MemorySaverModeAggressiveness::kAggressive
 constexpr int kMemorySaverAggressive = 2;
+//   ...::MemorySaverModeState::kDisabled
+constexpr int kMemorySaverDisabled = 0;
+//   ...::MemorySaverModeAggressiveness::kMedium (the upstream default)
+constexpr int kMemorySaverMedium = 1;
 //   NetworkPredictionOptions::kDisabled (chrome/browser/preloading)
 constexpr int kNetworkPredictionDisabled = 2;
+//   NetworkPredictionOptions::kDefault (the upstream default, same as
+//   kStandard)
+constexpr int kNetworkPredictionDefault = 1;
+//   GenAILocalFoundationalModelEnterprisePolicySettings::kAllowed
+constexpr int kOnDeviceModelAllowed = 0;
 //   GenAILocalFoundationalModelEnterprisePolicySettings::kDisallowed
 constexpr int kOnDeviceModelDisallowed = 1;
 
@@ -37,6 +46,8 @@ std::vector<LeanItem> BuildCatalog() {
       .pref_name = "performance_tuning.high_efficiency_mode.state",
       .value_type = ValueType::kInt,
       .default_value = kMemorySaverEnabled,
+      .on_value = kMemorySaverEnabled,
+      .off_value = kMemorySaverDisabled,
   });
   items.push_back({
       .id = "memory_saver_aggressiveness",
@@ -48,6 +59,8 @@ std::vector<LeanItem> BuildCatalog() {
       .pref_name = "performance_tuning.high_efficiency_mode.aggressiveness",
       .value_type = ValueType::kInt,
       .default_value = kMemorySaverAggressive,
+      .on_value = kMemorySaverAggressive,
+      .off_value = kMemorySaverMedium,
   });
 
   // LEAN-R2: freeze background tabs (intensive wake-up throttling is already
@@ -76,6 +89,8 @@ std::vector<LeanItem> BuildCatalog() {
       .pref_name = "net.network_prediction_options",
       .value_type = ValueType::kInt,
       .default_value = kNetworkPredictionDisabled,
+      .on_value = kNetworkPredictionDefault,
+      .off_value = kNetworkPredictionDisabled,
   });
 
   // LEAN-R4: no background running after the last window closes.
@@ -103,6 +118,8 @@ std::vector<LeanItem> BuildCatalog() {
       .pref_name = "optimization_guide.gen_ai_local_foundational_model_settings",
       .value_type = ValueType::kInt,
       .default_value = kOnDeviceModelDisallowed,
+      .on_value = kOnDeviceModelAllowed,
+      .off_value = kOnDeviceModelDisallowed,
   });
   items.push_back({
       .id = "optimization_guide_models",
@@ -230,6 +247,7 @@ std::vector<LeanItem> BuildCatalog() {
       .pref_name = "signin.allowed_on_next_startup",
       .value_type = ValueType::kBool,
       .default_value = 0,
+      .restart_required = true,
   });
 
   return items;
@@ -241,6 +259,20 @@ const std::vector<LeanItem>& GetLeanCatalog() {
   static const base::NoDestructor<std::vector<LeanItem>> catalog(
       BuildCatalog());
   return *catalog;
+}
+
+const LeanItem* FindLeanItem(std::string_view id) {
+  for (const LeanItem& item : GetLeanCatalog()) {
+    if (id == item.id) {
+      return &item;
+    }
+  }
+  return nullptr;
+}
+
+bool IsOnByDefault(const LeanItem& item) {
+  return item.kind == Kind::kFeature ? item.feature_enabled
+                                     : item.default_value == item.on_value;
 }
 
 }  // namespace bhahma::lean

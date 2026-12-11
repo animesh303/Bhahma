@@ -1,0 +1,62 @@
+# Copyright 2026 The Bhahma Authors.
+#
+# bhahma://performance (LEAN-T6). Hook patch 0008 registers the config in
+# chrome/browser/ui/webui/chrome_web_ui_configs.cc and the Mojo binder in
+# chrome/browser/chrome_browser_interface_binders_webui_parts_desktop.cc.
+
+import("//mojo/public/tools/bindings/mojom.gni")
+
+mojom("mojom") {
+  sources = [ "performance.mojom" ]
+  webui_module_path = "/"
+}
+
+source_set("performance") {
+  sources = [
+    "performance_handler.cc",
+    "performance_handler.h",
+    "performance_ui.cc",
+    "performance_ui.h",
+  ]
+
+  public_deps = [ ":mojom" ]
+
+  deps = [
+    "//base",
+    "//bhahma/browser/lean",
+    "//bhahma/browser/resources/performance:resources",
+    "//chrome/browser:browser_process",
+    "//chrome/browser/lifetime",
+    "//chrome/browser/profiles:profile",
+    "//components/prefs",
+    "//content/public/browser",
+    "//content/public/common",
+    "//mojo/public/cpp/bindings",
+    "//ui/webui",
+  ]
+}
+
+source_set("browser_tests") {
+  testonly = true
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+
+  sources = [ "performance_browsertest.cc" ]
+
+  deps = [
+    ":performance",
+    "//base",
+    "//bhahma/browser/lean",
+    "//chrome/browser:browser_process",
+    "//chrome/browser/autocomplete",
+    "//chrome/browser/profiles:profile",
+    "//chrome/test:test_support",
+    "//chrome/test/base:chrome_test_utils",
+    "//chrome/test/base:platform_browser_test",
+    "//components/omnibox/browser",
+    "//components/prefs",
+    "//content/public/browser",
+    "//content/test:test_support",
+    "//testing/gtest",
+    "//url",
+  ]
+}

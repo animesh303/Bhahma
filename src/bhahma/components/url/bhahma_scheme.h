@@ -1,0 +1,27 @@
+// Copyright 2026 The Bhahma Authors.
+//
+// bhahma://<page> is what users type for Bhahma's internal pages. Each page
+// is served as chrome://bhahma-<page>, because upstream already owns some of
+// the short hosts (chrome://performance opens Settings).
+
+#ifndef BHAHMA_COMPONENTS_URL_BHAHMA_SCHEME_H_
+#define BHAHMA_COMPONENTS_URL_BHAHMA_SCHEME_H_
+
+#include <optional>
+#include <string>
+#include <string_view>
+
+namespace bhahma {
+
+inline constexpr char kBhahmaScheme[] = "bhahma";
+
+// Maps typed text such as "bhahma://performance", "BHAHMA:performance/x?y" or
+// "bhahma://performance#z" to "chrome://bhahma-performance/x?y" (and so on).
+// Returns std::nullopt for anything else, including the Windows direct-launch
+// form "bhahma://https://example.com", which wraps a full URL and is handled
+// by Chromium's direct-launch code. `text` must already be trimmed.
+std::optional<std::string> MapBhahmaSchemeToChrome(std::string_view text);
+
+}  // namespace bhahma
+
+#endif  // BHAHMA_COMPONENTS_URL_BHAHMA_SCHEME_H_

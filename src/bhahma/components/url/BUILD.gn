@@ -1,0 +1,21 @@
+# Copyright 2026 The Bhahma Authors.
+#
+# The bhahma:// alias for Bhahma's internal pages (LEAN-R9). Pure C++ with no
+# //base, because //components/url_formatter depends on it through hook patch
+# 0009.
+
+static_library("url") {
+  sources = [
+    "bhahma_scheme.cc",
+    "bhahma_scheme.h",
+  ]
+}
+
+source_set("unit_tests") {
+  testonly = true
+  sources = [ "bhahma_scheme_unittest.cc" ]
+  deps = [
+    ":url",
+    "//testing/gtest",
+  ]
+}

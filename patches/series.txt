@@ -8,3 +8,5 @@
 0005-content-container-noopener-popups.patch
 0006-navigator-container-new-tabs.patch
 0007-branding-install-constants.patch
+0008-webui-bhahma-performance.patch
+0009-url-bhahma-scheme-alias.patch

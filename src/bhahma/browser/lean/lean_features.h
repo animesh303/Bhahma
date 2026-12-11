@@ -11,9 +11,15 @@
 
 #include "base/feature_list.h"
 
+class PrefService;
+
 namespace bhahma::lean {
 
-std::vector<base::FeatureList::FeatureOverrideInfo> GetFeatureOverrides();
+// One override per kFeature catalog item: the user's choice stored in
+// `local_state` by bhahma://performance if there is one, else the Bhahma
+// default. `local_state` may be null (catalog defaults only).
+std::vector<base::FeatureList::FeatureOverrideInfo> GetFeatureOverrides(
+    const PrefService* local_state);
 
 }  // namespace bhahma::lean
 

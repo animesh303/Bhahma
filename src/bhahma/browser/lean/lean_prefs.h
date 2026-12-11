@@ -6,9 +6,12 @@
 #ifndef BHAHMA_BROWSER_LEAN_LEAN_PREFS_H_
 #define BHAHMA_BROWSER_LEAN_LEAN_PREFS_H_
 
+#include <optional>
+
 #include "bhahma/browser/lean/lean_catalog.h"
 
 class PrefRegistrySimple;
+class PrefService;
 
 namespace bhahma::lean {
 
@@ -17,6 +20,22 @@ namespace bhahma::lean {
 // still wins. A catalog pref that is not registered is skipped with a warning;
 // the LeanPrefs browser test turns that into a failure.
 void OverrideDefaultPrefs(PrefRegistrySimple* registry, Scope scope);
+
+// Local-state dict of the user's choices for kFeature items, keyed by item id.
+// Features cannot change at runtime, so bhahma://performance writes here and
+// GetFeatureOverrides() reads it on the next start.
+inline constexpr char kFeatureChoicesPref[] = "bhahma.lean.feature_choices";
+
+// Registers Bhahma's own local-state prefs. Called by hook patch 0002.
+void RegisterLocalStatePrefs(PrefRegistrySimple* registry);
+
+// The user's stored choice for a kFeature item, if any.
+std::optional<bool> GetFeatureChoice(const PrefService& local_state,
+                                     const LeanItem& item);
+// Stores a choice; std::nullopt clears it (back to the Bhahma default).
+void SetFeatureChoice(PrefService& local_state,
+                      const LeanItem& item,
+                      std::optional<bool> on);
 
 }  // namespace bhahma::lean
 

@@ -44,10 +44,29 @@ The catalog in `src/bhahma/browser/lean/lean_catalog.cc` holds these entries. "S
 - Pref names are written as strings in the catalog, which keeps `//bhahma/browser/lean` free of `//chrome/browser` deps (the hooked targets depend on it, so it must not depend back). A renamed pref fails `LeanPrefs*`.
 
 ## bhahma://performance (LEAN-R9)
-- WebUI in `src/bhahma/browser/ui/webui/performance/`, written in TypeScript and Lit, with a Mojo page handler.
-- A single declarative table, `lean_catalog.cc` (`{id, label, cost_note, kind: pref|feature, key, restart_required}`), drives both the page and the overrides. It is the single source of truth.
-- Feature toggles cannot change at runtime, so they are written to a `bhahma.feature_overrides` local-state dict. `GetFeatureOverrides()` reads it on the next start, and the page shows a restart banner.
-- Registered through the `chrome_web_ui_configs.cc` hook. `bhahma://` is an alias of the `chrome://` scheme, implemented by mapping the host in the URL fixer and the WebUI controller factory. If aliasing proves invasive, the pages stay at `chrome://bhahma-*`. That decision is recorded here.
+- Code:
+  - Browser side in `src/bhahma/browser/ui/webui/performance/`: `PerformanceUI` (a `MojoWebUIController`), `PerformanceHandler` and `performance.mojom`.
+  - Front end in `src/bhahma/browser/resources/performance/`: plain TypeScript, an HTML template and CSS, built with `build_webui`.
+  - No Lit: one static list does not need a component framework, and leaving it out keeps the page small.
+  - Mojo rather than `chrome.send`: upstream lint rejects `chrome.send` in new WebUI pages.
+- The lean catalog drives both the page and the overrides, so it is the single source of truth.
+  - Each item has `on_value` and `off_value`, the values the page writes. "On" means the feature the label names is active.
+  - Any pref value other than `off_value` counts as on (for example, extended preloading).
+  - Switching an item to the Bhahma default clears the pref, so later catalog changes still reach the user.
+- Feature toggles cannot change at runtime.
+  - The page writes the choice to the local-state dict `bhahma.lean.feature_choices`, keyed by item id. Choosing the default removes the key.
+  - Patch 0003 passes local state to `GetFeatureOverrides()`, which applies the stored choice on the next start.
+  - Patch 0002 registers the dict.
+- Items marked `restart_required`: features, and `signin.allowed_on_next_startup`.
+  - The handler records each one's state the first time the page sees it in a browser process.
+  - A differing choice shows "Applies after restart" and a banner with a Restart button (`chrome::AttemptRestart`, which restores tabs).
+- Items set by policy are shown as managed. Features named in `--enable-features` / `--disable-features` are shown as set by flags or the command line; `chrome://flags` is applied as those switches. In both cases the switch is disabled.
+- URL decision (2026-12-11):
+  - Upstream already owns `chrome://performance`, which opens Settings > Performance. The page is therefore served at `chrome://bhahma-performance`.
+  - Patch 0008 adds the WebUI config, the Mojo binder and the pak.
+  - The `bhahma://` alias (typing `bhahma://performance`) is a URL-fixer mapping, tracked with the other `bhahma://` pages under NAV-T8.
+- AC2 (no network): the page loads only from `chrome://bhahma-performance` and `chrome://resources`. The default WebUI CSP blocks other origins.
+- Strings are English only until Bhahma's UI strings move to a .grd.
 
 ## Memory indicator (LEAN-R12)
 - A toolbar `PageActionView` reads `performance_manager::user_tuning::UserPerformanceTuningManager` / `ResourceUsageTabHelper` data, which already exists for hover cards.

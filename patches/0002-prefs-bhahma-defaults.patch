@@ -1,5 +1,5 @@
 # Bhahma hook patch
-# Serves: LEAN-T2, LEAN-R1, LEAN-R3, LEAN-R4, LEAN-R6, LEAN-R7, COMPAT-R5
+# Serves: LEAN-T2, LEAN-T6, LEAN-R1, LEAN-R3, LEAN-R4, LEAN-R6, LEAN-R7, COMPAT-R5
 # Applies the lean catalog's default pref values (//bhahma/browser/lean) after
 # all local-state prefs, and after all profile prefs including those of keyed
 # services, are registered.
@@ -21,7 +21,7 @@ index 69141d4c13d14f5ce400cf6de4956f7d1eae1c5d..b6d12183f4f423666fac20331e92f552
      "//chrome/browser:browser_process",
      "//chrome/browser:browser_process_impl",
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index 9a3e612b5203b112d7aa874489940a4b32c2bce7..0181f180170027816b9fa26e1f5a5596178f2773 100644
+index 9a3e612b5203b112d7aa874489940a4b32c2bce7..2d3e02f95adcabdd97b3962a1f5439201c4994af 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
 @@ -4,6 +4,8 @@
@@ -33,12 +33,14 @@ index 9a3e612b5203b112d7aa874489940a4b32c2bce7..0181f180170027816b9fa26e1f5a5596
  #include <array>
  #include <optional>
  #include <string>
-@@ -2145,6 +2147,9 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
+@@ -2145,6 +2147,11 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
  
    // This is intentionally last.
    RegisterLocalStatePrefsForMigration(registry);
 +
-+  // Bhahma hook (LEAN-T2): lean defaults, after every pref is registered.
++  // Bhahma hook (LEAN-T2, LEAN-T6): Bhahma's own prefs, then lean defaults
++  // after every pref is registered.
++  bhahma::lean::RegisterLocalStatePrefs(registry);
 +  bhahma::lean::OverrideDefaultPrefs(registry, bhahma::lean::Scope::kLocalState);
  }
  

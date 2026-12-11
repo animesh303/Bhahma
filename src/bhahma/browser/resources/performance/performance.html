@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <title>$i18n{title}</title>
+  <link rel="stylesheet" href="chrome://resources/css/text_defaults_md.css">
+  <link rel="stylesheet" href="performance.css">
+  <script type="module" src="performance.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>$i18n{title}</h1>
+      <p class="intro">$i18n{intro}</p>
+    </header>
+
+    <div id="restart-banner" class="banner" role="status" hidden>
+      <span>$i18n{restartBanner}</span>
+      <button id="restart" class="action">$i18n{restartButton}</button>
+    </div>
+
+    <section aria-labelledby="saving-heading">
+      <h2 id="saving-heading">$i18n{savingHeading}</h2>
+      <ul id="saving" class="items"></ul>
+    </section>
+
+    <section aria-labelledby="optional-heading">
+      <h2 id="optional-heading">$i18n{optionalHeading}</h2>
+      <ul id="optional" class="items"></ul>
+    </section>
+
+    <footer>
+      <button id="reset" class="secondary">$i18n{resetButton}</button>
+    </footer>
+  </main>
+
+  <template id="item-template">
+    <li class="item">
+      <div class="text">
+        <label class="label"></label>
+        <span class="cost"></span>
+        <span class="badges">
+          <span class="badge changed" hidden>$i18n{changed}</span>
+          <span class="badge restart" hidden>$i18n{restartNeeded}</span>
+          <span class="badge managed" hidden>$i18n{managed}</span>
+          <span class="badge overridden" hidden>$i18n{overridden}</span>
+        </span>
+      </div>
+      <input type="checkbox" role="switch" class="switch">
+    </li>
+  </template>
+</body>
+</html>

@@ -18,7 +18,7 @@ index a7421153a172c1e1da835c90b1a289752d8a3868..f24b853cfd0565a014ec3c5831d10df1
      "//chrome/browser:browser_process_platform_part",
      "//chrome/browser:buildflags",
 diff --git a/chrome/browser/metrics/chrome_feature_list_creator.cc b/chrome/browser/metrics/chrome_feature_list_creator.cc
-index 19001ca39dd0d3b4319e49082495ef67e0be420a..9d9b3146ed87375f86f565520802f651b54a5e4d 100644
+index 19001ca39dd0d3b4319e49082495ef67e0be420a..ed785689874f9c0dc31e499cb75688ecfce715e1 100644
 --- a/chrome/browser/metrics/chrome_feature_list_creator.cc
 +++ b/chrome/browser/metrics/chrome_feature_list_creator.cc
 @@ -4,6 +4,8 @@
@@ -30,7 +30,7 @@ index 19001ca39dd0d3b4319e49082495ef67e0be420a..9d9b3146ed87375f86f565520802f651
  #include <memory>
  #include <string>
  #include <utility>
-@@ -246,5 +248,12 @@ ChromeFeatureListCreator::GetPlatformFieldTrials() {
+@@ -246,5 +248,13 @@ ChromeFeatureListCreator::GetPlatformFieldTrials() {
  std::vector<base::FeatureList::FeatureOverrideInfo>
  ChromeFeatureListCreator::GetExtraFeatureOverrides(
      const base::CommandLine& command_line) {
@@ -39,7 +39,8 @@ index 19001ca39dd0d3b4319e49082495ef67e0be420a..9d9b3146ed87375f86f565520802f651
 +      content::GetSwitchDependentFeatureOverrides(command_line);
 +  // Bhahma hook (LEAN-T3): lean feature overrides. The command line and
 +  // chrome://flags are registered first, so they still win.
-+  for (const auto& info : bhahma::lean::GetFeatureOverrides()) {
++  for (const auto& info :
++       bhahma::lean::GetFeatureOverrides(local_state_.get())) {
 +    overrides.push_back(info);
 +  }
 +  return overrides;
