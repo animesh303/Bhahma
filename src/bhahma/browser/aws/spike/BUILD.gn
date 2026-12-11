@@ -1,0 +1,25 @@
+# Copyright 2026 The Bhahma Authors.
+#
+# CONT-T1 spike: throwaway browser tests for fixed storage partitions in
+# regular tabs. Their results are recorded in specs/05-aws-containers/design.md
+# and docs/adr/0002; this folder can be deleted once containers are built.
+
+source_set("browser_tests") {
+  testonly = true
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+
+  sources = [ "container_spike_browsertest.cc" ]
+
+  deps = [
+    "//base",
+    "//chrome/browser",
+    "//chrome/browser/profiles:profile",
+    "//chrome/test:test_support",
+    "//chrome/test/base:in_process_browser_test",
+    "//content/public/browser",
+    "//content/test:test_support",
+    "//net:test_support",
+    "//testing/gtest",
+    "//third_party/blink/public/common",
+  ]
+}

@@ -1,0 +1,45 @@
+# Bhahma hook patch
+# Serves: CONT-T1, CONT-R3
+# A new tab opened from a Bhahma container tab without an opener (middle-click,
+# "Open link in new tab") is created in the container's StoragePartition.
+# Limited to the "bhahma-ct" partition domain.
+# Files:
+#   chrome/browser/ui/navigator/browser_navigator.cc
+diff --git a/chrome/browser/ui/navigator/browser_navigator.cc b/chrome/browser/ui/navigator/browser_navigator.cc
+index a0b70b956954e67a3033193623542d5519972583..b1cde3300a6d9768425a082b78ce3ad1badf6f13 100644
+--- a/chrome/browser/ui/navigator/browser_navigator.cc
++++ b/chrome/browser/ui/navigator/browser_navigator.cc
+@@ -68,6 +68,8 @@
+ #include "components/tab_groups/tab_group_id.h"
+ #include "components/tabs/public/split_tab_data.h"
+ #include "components/tabs/public/tab_interface.h"
++#include "content/public/browser/storage_partition.h"  // Bhahma hook (CONT-T1)
++#include "content/public/browser/storage_partition_config.h"
+ #include "content/public/browser/browser_url_handler.h"
+ #include "content/public/browser/navigation_controller.h"
+ #include "content/public/browser/navigation_entry.h"
+@@ -592,6 +594,24 @@ std::unique_ptr<content::WebContents> CreateTargetContents(
+       params.opener ? params.opener->GetSiteInstance()
+                     : tab_util::GetSiteInstanceForNewTab(
+                           params.browser->GetProfile(), url);
++  // Bhahma hook (CONT-T1): a new tab opened from a container tab (middle-click,
++  // "Open link in new tab") stays in the container's StoragePartition.
++  if (!params.opener &&
++      (params.source_site_instance || params.source_contents)) {
++    content::StoragePartition* source_partition =
++        params.source_site_instance
++            ? params.browser->GetProfile()->GetStoragePartition(
++                  params.source_site_instance.get(), /*can_create=*/false)
++            : params.source_contents->GetPrimaryMainFrame()
++                  ->GetStoragePartition();
++    if (source_partition &&
++        source_partition->GetConfig().partition_domain() == "bhahma-ct") {
++      initial_site_instance_for_new_contents =
++          content::SiteInstance::CreateForFixedStoragePartition(
++              params.browser->GetProfile(), url,
++              source_partition->GetConfig());
++    }
++  }
+ 
+   WebContents::CreateParams create_params(
+       params.browser->GetProfile(), initial_site_instance_for_new_contents);

@@ -1,0 +1,26 @@
+# Bhahma hook patch
+# Serves: CONT-T1, CONT-R3
+# A noopener window (window.open(..., 'noopener'), target=_blank links) opened
+# from a Bhahma container tab gets a SiteInstance fixed to the container's
+# StoragePartition instead of a default-partition one. Limited to the
+# "bhahma-ct" partition domain, so other fixed-partition users (isolated web
+# apps, controlled frames) keep upstream behaviour.
+# Files:
+#   content/browser/web_contents/web_contents_impl.cc
+diff --git a/content/browser/web_contents/web_contents_impl.cc b/content/browser/web_contents/web_contents_impl.cc
+index 923a1dccd118809318edc1a5bd1efcefdcc41364..eb4a54b48d5712cff5e13858496bd8fc48287689 100644
+--- a/content/browser/web_contents/web_contents_impl.cc
++++ b/content/browser/web_contents/web_contents_impl.cc
+@@ -5872,6 +5872,12 @@ FrameTree* WebContentsImpl::CreateNewWindow(
+       // as long as they preserve the guest's StoragePartition.
+       site_instance =
+           SiteInstance::CreateForGuest(GetBrowserContext(), partition_config);
++    } else if (source_site_instance->IsFixedStoragePartition() &&
++               partition_config.partition_domain() == "bhahma-ct") {
++      // Bhahma hook (CONT-T1): noopener windows opened from a container tab
++      // stay in the container's StoragePartition.
++      site_instance = SiteInstance::CreateForFixedStoragePartition(
++          GetBrowserContext(), params.target_url, partition_config);
+     } else {
+       site_instance = SiteInstance::Create(GetBrowserContext());
+     }

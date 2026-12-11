@@ -2,6 +2,12 @@
 
 Newest first. Every scope or requirement change gets an entry with the affected IDs.
 
+## 2026-12-11
+- CONT-R3/CONT-R8: spike CONT-T1 passed. Containers use fixed storage partitions in regular tabs, with hook patches 0005 (noopener popups) and 0006 (new tabs from links). The CONT-R8 profile fallback is not needed. ADR 0002 updated.
+- LEAN-R11: the default NTP is Google-backed. Its remaining idle requests are left to NAV-T8 (local NTP); LEAN-T5 is blocked on it. Three NTP kill switches were added to the lean catalog.
+- LEAN design: the browser sign-in default is set on `signin.allowed_on_next_startup`, which Chromium copies into `signin.allowed` at startup.
+- Patch numbering: hook patches are numbered in series order (0001, 0002, ...), not by the area-based numbers in early designs.
+
 ## 2026-12-10 (evening)
 - BUILD-R3: `//bhahma` is now a robocopy mirror of `src/bhahma` refreshed before each build, not a directory junction. siso cannot resolve paths through junctions, and symlinks need admin or Developer Mode. ADR 0001 updated.
 - BUILD-R5 AC1: `enable_nacl=false` removed from the build args; Chromium 160 no longer declares that argument (gn warned it was unused).

@@ -36,6 +36,9 @@ src/bhahma/browser/ui/views/aws/
 4. Session restore: `container_id` is stored in `SessionService` extra data (`sessions::SerializedNavigationEntry` / tab extra data key `bhahma_container`), and is read in `SessionRestore` through `0031-containers-session.patch`.
 5. If any of points 3 or 4 fails in the spike → CONT-R8 fallback (one Chrome profile per container, using `ProfileManager::CreateProfileAsync` with a hidden-from-picker flag).
 
+## Spike result (CONT-T1, 2026-12-11)
+Go: fixed storage partitions meet CONT-R3 in regular tabs, given patches 0005 (noopener popups, content) and 0006 (new tabs from `chrome::Navigate`). Cookie isolation, cross-site navigations, `window.open` with an opener, reload and back already work upstream. The CONT-R8 fallback is not used. The full table is in [ADR 0002](../../docs/adr/0002-containers-via-storage-partitions.md#spike-result). The patch numbers above (0030/0031) were placeholders. Patches are numbered in series order; session restore gets the next free number when CONT-R4 is built.
+
 ## Console sign-in flow (CONT-R5)
 ```
 User: Open console (profile P)

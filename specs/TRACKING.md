@@ -9,7 +9,7 @@ Status values: `todo` · `in-progress` · `blocked` · `done` · `verified`.
 | Milestone | Scope | Tasks | Verified |
 |---|---|---|---|
 | M0 | Toolchain and vanilla build | BUILD-T1 to T10 | 9 / 10 |
-| M1 | Branding, lean defaults, performance page, container spike | LEAN-T1 to T9, COMPAT-T1 to T4, CONT-T1 | 5 / 14 |
+| M1 | Branding, lean defaults, performance page, container spike | LEAN-T1 to T9, COMPAT-T1 to T4, CONT-T1 | 6 / 14 |
 | M2 | Navigation UI | NAV-T1 to T11 | 0 / 11 |
 | M3 | AWS palette, omnibox and ARN linkify | CONT-T2 to T5, PAL-T1 to T8 | 3 / 12 |
 | M4 | Containers and guardrails | CONT-T6 to T10, GUARD-T1 to T5 | 0 / 10 |
@@ -43,7 +43,7 @@ Status values: `todo` · `in-progress` · `blocked` · `done` · `verified`.
 | COMPAT-T2 | Hide sign-in and API-keys infobar | COMPAT-R5 | M1 | verified | 2026-12-11: bhahma_browsertests --no-sandbox: CompatNoSigninBrowserTest.NoMissingApiKeysInfoBar and LeanPrefsBrowserTest.BrowserSigninDisallowed pass. Negative check: with the hook returning true, the infobar test fails (finds identifier 45, GOOGLE_API_KEYS_INFOBAR_DELEGATE) | Patch 0004 plus the lean catalog |
 | COMPAT-T3 | Manual extension and theme pass | COMPAT-R1, COMPAT-R2 | M1 | todo | | |
 | COMPAT-T4 | Upstream extension and theme test subsets | COMPAT-R3 | M1 | todo | | |
-| CONT-T1 | Spike: fixed partitions for tabs | CONT-R3, CONT-R8 | M1 | todo | | Highest technical risk |
+| CONT-T1 | Spike: fixed partitions for tabs | CONT-R3, CONT-R8 | M1 | verified | 2026-12-11: ContainerSpike* 6/6 pass with patches 0005+0006 (AC1 cookie isolation, AC3 cross-site, AC2 window.open with and without opener, middle-click, reload/back). Upstream alone fails noopener and middle-click; negative check confirmed. Decision: go, no CONT-R8 fallback (ADR 0002) | Session restore left to CONT-R4 |
 | NAV-T1 | Spike: upstream vertical tabs and split view | NAV-R1, NAV-R6 | M2 | todo | | |
 | NAV-T2 | Vertical rail and BrowserView hook | NAV-R1, NAV-R3 | M2 | todo | | |
 | NAV-T3 | Spaces (tab groups in rail) | NAV-R2 | M2 | todo | | |
