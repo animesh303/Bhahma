@@ -1,0 +1,211 @@
+// Copyright 2026 The Bhahma Authors.
+
+#include "bhahma/browser/lean/lean_catalog.h"
+
+#include "base/no_destructor.h"
+#include "components/lens/lens_features.h"
+#include "components/optimization_guide/core/optimization_guide_features.h"
+#include "components/performance_manager/public/features.h"
+
+namespace bhahma::lean {
+
+namespace {
+
+// Values copied from upstream enums, checked against the pinned tag by the
+// audit in specs/02-lean-defaults/design.md (LEAN-T1):
+//   performance_manager::user_tuning::prefs::MemorySaverModeState::kEnabled
+constexpr int kMemorySaverEnabled = 2;
+//   ...::MemorySaverModeAggressiveness::kAggressive
+constexpr int kMemorySaverAggressive = 2;
+//   NetworkPredictionOptions::kDisabled (chrome/browser/preloading)
+constexpr int kNetworkPredictionDisabled = 2;
+//   GenAILocalFoundationalModelEnterprisePolicySettings::kDisallowed
+constexpr int kOnDeviceModelDisallowed = 1;
+
+std::vector<LeanItem> BuildCatalog() {
+  std::vector<LeanItem> items;
+
+  // LEAN-R1: Memory Saver on, aggressive.
+  items.push_back({
+      .id = "memory_saver",
+      .requirement = "LEAN-R1",
+      .label = "Memory Saver",
+      .cost_note = "Frees memory from inactive tabs; they reload when opened.",
+      .kind = Kind::kPref,
+      .scope = Scope::kLocalState,
+      .pref_name = "performance_tuning.high_efficiency_mode.state",
+      .value_type = ValueType::kInt,
+      .default_value = kMemorySaverEnabled,
+  });
+  items.push_back({
+      .id = "memory_saver_aggressiveness",
+      .requirement = "LEAN-R1",
+      .label = "Memory Saver: aggressive",
+      .cost_note = "Discards inactive tabs sooner, saving the most memory.",
+      .kind = Kind::kPref,
+      .scope = Scope::kLocalState,
+      .pref_name = "performance_tuning.high_efficiency_mode.aggressiveness",
+      .value_type = ValueType::kInt,
+      .default_value = kMemorySaverAggressive,
+  });
+
+  // LEAN-R2: freeze background tabs (intensive wake-up throttling is already
+  // on upstream; LeanKeepOn asserts it).
+  items.push_back({
+      .id = "background_tab_freezing",
+      .requirement = "LEAN-R2",
+      .label = "Freeze background tabs",
+      .cost_note = "Stops CPU use in background tabs, apart from brief "
+                   "periodic wake-ups.",
+      .kind = Kind::kFeature,
+      .feature = &performance_manager::features::kInfiniteTabsFreezing,
+      .feature_enabled = true,
+      .restart_required = true,
+  });
+
+  // LEAN-R3: no network prediction or preloading.
+  items.push_back({
+      .id = "network_prediction",
+      .requirement = "LEAN-R3",
+      .label = "Preload pages",
+      .cost_note = "Uses network, CPU and memory for pages you may never "
+                   "open.",
+      .kind = Kind::kPref,
+      .scope = Scope::kProfile,
+      .pref_name = "net.network_prediction_options",
+      .value_type = ValueType::kInt,
+      .default_value = kNetworkPredictionDisabled,
+  });
+
+  // LEAN-R4: no background running after the last window closes.
+  items.push_back({
+      .id = "background_mode",
+      .requirement = "LEAN-R4",
+      .label = "Keep running in the background",
+      .cost_note = "Keeps browser processes alive after you close every "
+                   "window.",
+      .kind = Kind::kPref,
+      .scope = Scope::kLocalState,
+      .pref_name = "background_mode.enabled",
+      .value_type = ValueType::kBool,
+      .default_value = 0,
+  });
+
+  // LEAN-R5: no on-device AI or prediction model downloads.
+  items.push_back({
+      .id = "on_device_ai_model",
+      .requirement = "LEAN-R5",
+      .label = "On-device AI model",
+      .cost_note = "Downloads a multi-GB model and uses GPU memory to run it.",
+      .kind = Kind::kPref,
+      .scope = Scope::kLocalState,
+      .pref_name = "optimization_guide.gen_ai_local_foundational_model_settings",
+      .value_type = ValueType::kInt,
+      .default_value = kOnDeviceModelDisallowed,
+  });
+  items.push_back({
+      .id = "optimization_guide_models",
+      .requirement = "LEAN-R5",
+      .label = "Optimization Guide prediction models",
+      .cost_note = "Downloads and runs machine-learning models in the "
+                   "background.",
+      .kind = Kind::kFeature,
+      .feature = &optimization_guide::features::kOptimizationTargetPrediction,
+      .feature_enabled = false,
+      .restart_required = true,
+  });
+
+  // LEAN-R6: optional Google-service features off.
+  items.push_back({
+      .id = "translate",
+      .requirement = "LEAN-R6",
+      .label = "Offer to translate pages",
+      .cost_note = "Runs language detection on every page you load.",
+      .kind = Kind::kPref,
+      .scope = Scope::kProfile,
+      .pref_name = "translate.enabled",
+      .value_type = ValueType::kBool,
+      .default_value = 0,
+  });
+  items.push_back({
+      .id = "lens",
+      .requirement = "LEAN-R6",
+      .label = "Google Lens",
+      .cost_note = "Adds Lens entry points and uploads screenshots when used.",
+      .kind = Kind::kFeature,
+      .feature = &lens::features::kLensStandalone,
+      .feature_enabled = false,
+      .restart_required = true,
+  });
+  items.push_back({
+      .id = "lens_overlay",
+      .requirement = "LEAN-R6",
+      .label = "Google Lens overlay",
+      .cost_note = "Adds the Lens overlay and its preloaded resources.",
+      .kind = Kind::kFeature,
+      .feature = &lens::features::kLensOverlay,
+      .feature_enabled = false,
+      .restart_required = true,
+  });
+  items.push_back({
+      .id = "journeys",
+      .requirement = "LEAN-R6",
+      .label = "Journeys in history",
+      .cost_note = "Clusters your history in the background.",
+      .kind = Kind::kPref,
+      .scope = Scope::kProfile,
+      .pref_name = "history_clusters.visible",
+      .value_type = ValueType::kBool,
+      .default_value = 0,
+  });
+  items.push_back({
+      .id = "media_router",
+      .requirement = "LEAN-R6",
+      .label = "Cast (Media Router)",
+      .cost_note = "Scans the local network for cast devices.",
+      .kind = Kind::kPref,
+      .scope = Scope::kProfile,
+      .pref_name = "media_router.enable_media_router",
+      .value_type = ValueType::kBool,
+      .default_value = 0,
+  });
+
+  // LEAN-R7: no metrics reporting. (Unbranded builds never fetch the
+  // variations seed; see design.md.)
+  items.push_back({
+      .id = "metrics_reporting",
+      .requirement = "LEAN-R7",
+      .label = "Send usage statistics",
+      .cost_note = "Uploads usage and crash reports.",
+      .kind = Kind::kPref,
+      .scope = Scope::kLocalState,
+      .pref_name = "user_experience_metrics.reporting_enabled",
+      .value_type = ValueType::kBool,
+      .default_value = 0,
+  });
+
+  // COMPAT-R5: browser sign-in needs Google API keys a fork does not have.
+  items.push_back({
+      .id = "browser_signin",
+      .requirement = "COMPAT-R5",
+      .label = "Browser sign-in",
+      .cost_note = "Needs Google API keys, which Bhahma does not ship.",
+      .kind = Kind::kPref,
+      .scope = Scope::kProfile,
+      .pref_name = "signin.allowed_on_next_startup",
+      .value_type = ValueType::kBool,
+      .default_value = 0,
+  });
+
+  return items;
+}
+
+}  // namespace
+
+const std::vector<LeanItem>& GetLeanCatalog() {
+  static const base::NoDestructor<std::vector<LeanItem>> catalog(
+      BuildCatalog());
+  return *catalog;
+}
+
+}  // namespace bhahma::lean

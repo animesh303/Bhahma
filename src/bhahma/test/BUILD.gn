@@ -11,3 +11,13 @@ test("bhahma_unittests") {
     "//bhahma/components/aws:unit_tests",
   ]
 }
+
+# Browser tests (BUILD-R7): in-process browser tests run with Chromium's
+# browser test launcher. Each feature adds its :browser_tests source set here.
+test("bhahma_browsertests") {
+  deps = [
+    "//bhahma/browser/lean:browser_tests",
+    "//chrome/test/base:browser_tests_runner",
+  ]
+  data_deps = [ "//chrome" ]
+}

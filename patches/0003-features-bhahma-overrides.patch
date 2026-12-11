@@ -1,0 +1,46 @@
+# Bhahma hook patch
+# Serves: LEAN-T3, LEAN-R2, LEAN-R5, LEAN-R6
+# Appends the lean catalog's feature overrides to the extra overrides that
+# ChromeFeatureListCreator registers after the command line and chrome://flags.
+# Files:
+#   chrome/browser/metrics/BUILD.gn
+#   chrome/browser/metrics/chrome_feature_list_creator.cc
+diff --git a/chrome/browser/metrics/BUILD.gn b/chrome/browser/metrics/BUILD.gn
+index a7421153a172c1e1da835c90b1a289752d8a3868..f24b853cfd0565a014ec3c5831d10df163cc5ea4 100644
+--- a/chrome/browser/metrics/BUILD.gn
++++ b/chrome/browser/metrics/BUILD.gn
+@@ -275,6 +275,7 @@ source_set("impl") {
+   public_deps = [ ":metrics" ]
+ 
+   deps = [
++    "//bhahma/browser/lean",  # Bhahma hook (LEAN-T3)
+     "//build/config/compiler:compiler_buildflags",
+     "//chrome/browser:browser_process_platform_part",
+     "//chrome/browser:buildflags",
+diff --git a/chrome/browser/metrics/chrome_feature_list_creator.cc b/chrome/browser/metrics/chrome_feature_list_creator.cc
+index 19001ca39dd0d3b4319e49082495ef67e0be420a..9d9b3146ed87375f86f565520802f651b54a5e4d 100644
+--- a/chrome/browser/metrics/chrome_feature_list_creator.cc
++++ b/chrome/browser/metrics/chrome_feature_list_creator.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "chrome/browser/metrics/chrome_feature_list_creator.h"
+ 
++#include "bhahma/browser/lean/lean_features.h"  // Bhahma hook (LEAN-T3)
++
+ #include <memory>
+ #include <string>
+ #include <utility>
+@@ -246,5 +248,12 @@ ChromeFeatureListCreator::GetPlatformFieldTrials() {
+ std::vector<base::FeatureList::FeatureOverrideInfo>
+ ChromeFeatureListCreator::GetExtraFeatureOverrides(
+     const base::CommandLine& command_line) {
+-  return content::GetSwitchDependentFeatureOverrides(command_line);
++  std::vector<base::FeatureList::FeatureOverrideInfo> overrides =
++      content::GetSwitchDependentFeatureOverrides(command_line);
++  // Bhahma hook (LEAN-T3): lean feature overrides. The command line and
++  // chrome://flags are registered first, so they still win.
++  for (const auto& info : bhahma::lean::GetFeatureOverrides()) {
++    overrides.push_back(info);
++  }
++  return overrides;
+ }

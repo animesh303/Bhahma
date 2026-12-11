@@ -2,3 +2,5 @@
 # Each patch header names the task/requirement IDs it serves and the upstream files it owns.
 # Patches are added from BUILD-T10 onward (after the vanilla build, BUILD-T9).
 0001-build-add-bhahma-gn-all.patch
+0002-prefs-bhahma-defaults.patch
+0003-features-bhahma-overrides.patch

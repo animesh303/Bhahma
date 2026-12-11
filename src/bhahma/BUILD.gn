@@ -4,5 +4,8 @@
 
 group("gn_all") {
   testonly = true
-  deps = [ "//bhahma/test:bhahma_unittests" ]
+  deps = [
+    "//bhahma/test:bhahma_browsertests",
+    "//bhahma/test:bhahma_unittests",
+  ]
 }

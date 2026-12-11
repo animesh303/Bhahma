@@ -6,21 +6,42 @@ Requirements: LEAN-R1 to LEAN-R12.
 1. **Default pref overrides** (`src/bhahma/browser/lean/lean_prefs.cc`). `bhahma::OverrideDefaultPrefs(PrefRegistrySyncable*)` calls `SetDefaultPrefValue` for each pref that is already registered. It is called at the end of `RegisterProfilePrefs` and `RegisterLocalState` through a hook in `chrome/browser/prefs/browser_prefs.cc`.
 2. **Feature overrides** (`src/bhahma/browser/lean/lean_features.cc`). `bhahma::GetFeatureOverrides()` returns a list of `{const base::Feature&, OVERRIDE_ENABLE/DISABLE}`. It is applied through `base::FeatureList::RegisterExtraFeatureOverrides` in the hook in `chrome/browser/metrics/chrome_feature_list_creator.cc`. Command-line `--enable-features/--disable-features` still win, which keeps debugging easy.
 3. **Build flags** in `tools/args/*.gn` for things that are compile-time only, for example `enable_nacl=false`.
-4. **The variations seed fetch is disabled** through the `--disable-field-trial-config` and `--variations-server-url` equivalents, or the pref the pinned version has. The exact mechanism is decided against the pinned tag in LEAN-T5.
+4. **The variations seed fetch** needs no change: unbranded builds never fetch the seed unless `--variations-server-url` is given (see the mapping table). LEAN-T5 confirms this with the idle netlog.
 
 > The exact pref and feature names drift between Chromium versions. Each entry in `lean_features.cc` and `lean_prefs.cc` carries a comment with its LEAN requirement ID. LEAN-T1 audits the names against the pinned tag.
 
-## Initial mapping (verify against the pinned tag)
-| Req | Pref or feature (candidate names) | Default |
-|---|---|---|
-| R1 | `performance_tuning.high_efficiency_mode.state` / memory-saver mode pref = aggressive | on |
-| R2 | Background tab freezing features, `IntensiveWakeUpThrottling` | on |
-| R3 | `net.network_prediction_options` = 2 (no preloading) | off |
-| R4 | `background_mode.enabled` (local state) | false |
-| R5 | `OptimizationGuideModelDownloading`, `OptimizationGuideOnDeviceModel`, on-device model eligibility prefs | disabled |
-| R6 | `translate.enabled`, Lens features, `ShoppingList`, `HistoryJourneys`, `accessibility.captions.live_caption_enabled`, `media_router.enable_media_router` | off |
-| R7 | `user_experience_metrics.reporting_enabled` = false. Metrics consent prompts suppressed. Variations fetch disabled. | off |
-| R8 | No change (assertion test only) | on |
+## Mapping, audited against 160.0.8195.19 (LEAN-T1)
+The catalog in `src/bhahma/browser/lean/lean_catalog.cc` holds these entries. "Scope" is the PrefService the pref lives in.
+
+| Req | Kind | Identifier | Scope | Bhahma default | Upstream default | Defined in |
+|---|---|---|---|---|---|---|
+| R1 | pref | `performance_tuning.high_efficiency_mode.state` | local state | 2 (`MemorySaverModeState::kEnabled`) | 0 (disabled) | `components/performance_manager/public/user_tuning/prefs.h` |
+| R1 | pref | `performance_tuning.high_efficiency_mode.aggressiveness` | local state | 2 (`kAggressive`) | 1 (`kMedium`) | same |
+| R2 | feature | `performance_manager::features::kInfiniteTabsFreezing` | — | enabled | disabled | `components/performance_manager/public/features.h` |
+| R2 | feature (kept) | `blink::features::kIntensiveWakeUpThrottling` | — | unchanged (enabled) | enabled | `third_party/blink/public/common/features.h` |
+| R2 | pref (kept) | `performance_tuning.tab_freezing.enabled` | local state | unchanged (true) | true | `components/performance_manager/public/user_tuning/prefs.h` |
+| R3 | pref | `net.network_prediction_options` | profile | 2 (`NetworkPredictionOptions::kDisabled`) | 1 (standard) | `chrome/common/pref_names.h`, `chrome/browser/preloading/preloading_prefs.h` |
+| R4 | pref | `background_mode.enabled` | local state | false | true | `chrome/common/pref_names.h`, registered in `chrome/browser/background/extensions/background_mode_manager.cc` |
+| R5 | pref | `optimization_guide.gen_ai_local_foundational_model_settings` | local state | 1 (`kDisallowed`) | 0 (allowed) | `components/optimization_guide/core/model_execution/on_device_prefs.{h,cc}` |
+| R5 | feature | `optimization_guide::features::kOptimizationTargetPrediction` | — | disabled | enabled | `components/optimization_guide/core/optimization_guide_features.h` |
+| R6 | pref | `translate.enabled` | profile | false | true | `components/translate/core/browser/translate_pref_names.h`, registered in `chrome/browser/ui/browser_ui_prefs.cc` |
+| R6 | feature | `lens::features::kLensStandalone`, `kLensOverlay` | — | disabled | enabled | `components/lens/lens_features.h` |
+| R6 | pref | `history_clusters.visible` (Journeys) | profile | false | true | `components/history_clusters/core/history_clusters_prefs.cc` |
+| R6 | pref | `media_router.enable_media_router` | profile | false | true | `chrome/common/pref_names.h`, registered in `chrome/browser/profiles/profile_impl.cc` |
+| R6 | — | Shopping list: `commerce::kShoppingList` | — | no change needed | disabled | `components/commerce/core/commerce_feature_list.cc` |
+| R6 | — | Live Caption: `accessibility.captions.live_caption_enabled` | — | no change needed | false | `components/live_caption/live_caption_controller.cc` |
+| R7 | pref | `user_experience_metrics.reporting_enabled` | local state | false | Google Update consent (false when absent) | `components/metrics/metrics_pref_names.h` |
+| R7 | — | Variations seed fetch | — | no change needed | not fetched | `components/variations/service/variations_service.cc` `IsFetchingEnabled()`: unbranded builds fetch only when `--variations-server-url` is given |
+| COMPAT-R5 | pref | `signin.allowed_on_next_startup` (copied to `signin.allowed` at startup) | profile | false | true | `components/signin/public/base/signin_pref_names.cc`, `chrome/browser/signin/account_consistency_mode_manager.cc` |
+| R8 | kept | `hardware_acceleration_mode.enabled`, `performance_tuning.battery_saver_mode.state`, site isolation | — | unchanged | on | asserted by `LeanKeepOn*` |
+
+**Hook points.**
+- Pref defaults (patch 0002):
+  - Local state: the end of `RegisterLocalState()` in `chrome/browser/prefs/browser_prefs.cc`.
+  - Profile: the end of `RegisterProfilePrefs()` in `chrome/browser/profiles/pref_service_builder_utils.cc`. This runs after the keyed-service factories register their prefs (`signin.*` among them), which `RegisterUserProfilePrefs()` alone does not cover.
+- Browser sign-in: the catalog sets `signin.allowed_on_next_startup`. `AccountConsistencyModeManager` copies it into `signin.allowed` at startup, so a default on `signin.allowed` itself has no effect. `LeanPrefsBrowserTest.BrowserSigninDisallowed` checks the effective value.
+- Features: `ChromeFeatureListCreator::GetExtraFeatureOverrides()` in `chrome/browser/metrics/chrome_feature_list_creator.cc` (patch 0003). The command line and chrome://flags are registered first, so they win.
+- Pref names are written as strings in the catalog, which keeps `//bhahma/browser/lean` free of `//chrome/browser` deps (the hooked targets depend on it, so it must not depend back). A renamed pref fails `LeanPrefs*`.
 
 ## bhahma://performance (LEAN-R9)
 - WebUI in `src/bhahma/browser/ui/webui/performance/`, written in TypeScript and Lit, with a Mojo page handler.

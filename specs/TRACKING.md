@@ -9,7 +9,7 @@ Status values: `todo` · `in-progress` · `blocked` · `done` · `verified`.
 | Milestone | Scope | Tasks | Verified |
 |---|---|---|---|
 | M0 | Toolchain and vanilla build | BUILD-T1 to T10 | 9 / 10 |
-| M1 | Branding, lean defaults, performance page, container spike | LEAN-T1 to T9, COMPAT-T1 to T4, CONT-T1 | 0 / 14 |
+| M1 | Branding, lean defaults, performance page, container spike | LEAN-T1 to T9, COMPAT-T1 to T4, CONT-T1 | 4 / 14 |
 | M2 | Navigation UI | NAV-T1 to T11 | 0 / 11 |
 | M3 | AWS palette, omnibox and ARN linkify | CONT-T2 to T5, PAL-T1 to T8 | 3 / 12 |
 | M4 | Containers and guardrails | CONT-T6 to T10, GUARD-T1 to T5 | 0 / 10 |
@@ -30,17 +30,17 @@ Status values: `todo` · `in-progress` · `blocked` · `done` · `verified`.
 | BUILD-T8 | build.ps1 and args | BUILD-R5 | M0 | verified | 2026-12-10: build.ps1 -Config dev -GenOnly: "Done. Made 37912 targets from 5186 files", no warnings (after SDK 10.0.28000 install, enable_nacl removed) | |
 | BUILD-T9 | First vanilla build | BUILD-R6 | M0 | verified | 2026-12-11: out/dev/chrome.exe (160.0.8195.19) opened https://example.com, title "Example Domain - Chromium", 10 processes. Build time 3h25m active at -j6 (siso "Build finished in 03:24:51", 1 attempt, 0 lock retries; the PC slept about 5.5h mid-build) | First run at -j10 (17:47) thrashed 16 GB, so it was stopped and relaunched at -j6 (18:31). Ended 2026-12-11 03:26 |
 | BUILD-T10 | //bhahma skeleton and test targets | BUILD-R3, BUILD-R7 | M0 | verified | 2026-12-10: GN dev build of bhahma_unittests (Chromium clang + plugins) succeeded; run: "SUCCESS: all tests passed", 18 tests in 3 suites | First clang run caught chromium-rawref + unsafe-buffer issues in arn_console_url.cc, fixed |
-| LEAN-T1 | Audit pref and feature names | LEAN-R1, LEAN-R2, LEAN-R3, LEAN-R4, LEAN-R5, LEAN-R6, LEAN-R7 | M1 | todo | | |
-| LEAN-T2 | lean_catalog and pref-override hook | LEAN-R1, LEAN-R3, LEAN-R4, LEAN-R6, LEAN-R7 | M1 | todo | | |
-| LEAN-T3 | Feature-override hook | LEAN-R2, LEAN-R5 | M1 | todo | | |
-| LEAN-T4 | Keep-on assertion test | LEAN-R8 | M1 | todo | | |
+| LEAN-T1 | Audit pref and feature names | LEAN-R1, LEAN-R2, LEAN-R3, LEAN-R4, LEAN-R5, LEAN-R6, LEAN-R7 | M1 | verified | 2026-12-11: 02 design.md mapping table filled against 160.0.8195.19, every row with a source path and no candidates left | Variations needs no change (unbranded builds do not fetch the seed) |
+| LEAN-T2 | lean_catalog and pref-override hook | LEAN-R1, LEAN-R3, LEAN-R4, LEAN-R6, LEAN-R7 | M1 | verified | 2026-12-11: bhahma_browsertests --gtest_filter=Lean* --no-sandbox: 5/5 passed (LeanPrefsBrowserTest.CatalogDefaultsApplied checks all 11 catalog prefs on a fresh profile) | Patch 0002 hooks local state in browser_prefs.cc and profile prefs in pref_service_builder_utils.cc (after keyed services). Tests run with --no-sandbox, see BUILD troubleshooting |
+| LEAN-T3 | Feature-override hook | LEAN-R2, LEAN-R5 | M1 | verified | 2026-12-11: bhahma_browsertests --gtest_filter=Lean* --no-sandbox: 5/5 passed (LeanFeaturesBrowserTest.CatalogOverridesApplied: InfiniteTabsFreezing on; OptimizationTargetPrediction, LensStandalone, LensOverlay off) | Patch 0003 |
+| LEAN-T4 | Keep-on assertion test | LEAN-R8 | M1 | verified | 2026-12-11: bhahma_browsertests --gtest_filter=Lean* --no-sandbox: 5/5 passed (LeanKeepOnBrowserTest: IntensiveWakeUpThrottling, hardware acceleration, tab freezing, battery saver, full site isolation) | |
 | LEAN-T5 | Disable variations and consent prompts | LEAN-R7, LEAN-R11 | M1 | todo | | |
 | LEAN-T6 | bhahma://performance WebUI | LEAN-R9 | M1 | todo | | |
 | LEAN-T7 | Toolbar memory indicator | LEAN-R12 | M1 | todo | | |
 | LEAN-T8 | Benchmark and netlog scripts | LEAN-R10, LEAN-R11 | M1 | todo | | |
 | LEAN-T9 | Memory benchmark vs stock | LEAN-R10 | M1 | todo | | |
 | COMPAT-T1 | Branding | COMPAT-R4 | M1 | todo | | |
-| COMPAT-T2 | Hide sign-in and API-keys infobar | COMPAT-R5 | M1 | todo | | |
+| COMPAT-T2 | Hide sign-in and API-keys infobar | COMPAT-R5 | M1 | in-progress | | Sign-in off through the lean catalog (LeanPrefsBrowserTest.BrowserSigninDisallowed passes). API-keys infobar hook still to do |
 | COMPAT-T3 | Manual extension and theme pass | COMPAT-R1, COMPAT-R2 | M1 | todo | | |
 | COMPAT-T4 | Upstream extension and theme test subsets | COMPAT-R3 | M1 | todo | | |
 | CONT-T1 | Spike: fixed partitions for tabs | CONT-R3, CONT-R8 | M1 | todo | | Highest technical risk |
