@@ -3,6 +3,7 @@
 Requirements: NAV-R1 to NAV-R10.
 
 ## Vertical rail (R1–R3)
+Superseded by the spike result below: upstream vertical tabs are used. The original plan is kept for reference.
 - Recent Chromium tags have an upstream vertical-tabs effort. **First check the pinned tag.** If upstream vertical tabs exist behind a feature flag, enable it and restyle (lowest patch cost). Otherwise build our own:
 - `src/bhahma/browser/ui/views/tabs/vertical_tab_rail_view.{h,cc}`
   - It observes `TabStripModel` as a `TabStripModelObserver` and renders one `VerticalTabView` per tab.
@@ -11,6 +12,11 @@ Requirements: NAV-R1 to NAV-R10.
   - It keeps no model state of its own, so extensions and session restore are unaffected.
 - **Hook** (`0010-ui-vertical-rail-slot.patch`): `BrowserView` lays out the rail as a left child, and hides `TabStripRegionView` when the `bhahma.tabs.vertical` pref is true. `BrowserNonClientFrameView` collapses the tab strip row, which gives R3.
 - The context menu reuses `TabMenuModel`, so its items match upstream.
+
+## Spike result (NAV-T1, 2026-12-11, tag 160.0.8195.19)
+- **Vertical tabs ship upstream** with no feature flag. The profile pref `vertical_tabs.enabled` (default false) switches the window to `chrome/browser/ui/views/tabs/vertical/`, with `vertical_tabs.collapsed_state`, `vertical_tabs.expand_on_hover` (default true) and `vertical_tabs.uncollapsed_width` (default 240 px). The collapsed rail is 56 px (`kVerticalTabStripCollapsedWidth`), not 48. Tab groups, pinned tabs, drag, the tab context menu and the settings toggle are all upstream.
+- **Split view ships upstream** and is always on in normal windows (`IDC_NEW_SPLIT_TAB`, `split_tabs::SplitTabLayout`).
+- **Decision:** no Bhahma rail view and no BrowserView patch. `//bhahma/browser/nav` sets `vertical_tabs.enabled` and `vertical_tabs.collapsed_state` to true by default, through the profile-pref hook (patch 0002), skipped under `--bhahma-upstream-defaults`. NAV-T2 and NAV-T3 become verifying upstream behaviour; NAV-T7 needs no code. The 48 px figure in NAV-R1 changes to upstream's 56 px.
 
 ## Focus mode (R4)
 - The `bhahma::FocusModeController` is per `Browser`. It toggles the visibility of the toolbar and the rail, and adds edge hot-zones as `views::View` overlays 4 px wide.

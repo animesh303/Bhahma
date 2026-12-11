@@ -1,0 +1,27 @@
+// Copyright 2026 The Bhahma Authors.
+//
+// Navigation UI defaults (specs/03-navigation-ui). Chromium 160 ships vertical
+// tabs (NAV-T1 spike), so the rail (NAV-R1) is upstream's vertical tab strip,
+// turned on and collapsed by default rather than a Bhahma view.
+
+#ifndef BHAHMA_BROWSER_NAV_NAV_PREFS_H_
+#define BHAHMA_BROWSER_NAV_NAV_PREFS_H_
+
+class PrefRegistrySimple;
+
+namespace bhahma::nav {
+
+// Upstream profile prefs, spelled as strings so this target needs no //chrome
+// dependency. NavDefaultsBrowserTest fails if a name stops matching.
+inline constexpr char kVerticalTabsEnabledPref[] = "vertical_tabs.enabled";
+inline constexpr char kVerticalTabsCollapsedPref[] =
+    "vertical_tabs.collapsed_state";
+
+// Sets Bhahma's navigation defaults on the profile registry. Call after every
+// service has registered its prefs. Does nothing under
+// --bhahma-upstream-defaults.
+void OverrideDefaultPrefs(PrefRegistrySimple* registry);
+
+}  // namespace bhahma::nav
+
+#endif  // BHAHMA_BROWSER_NAV_NAV_PREFS_H_

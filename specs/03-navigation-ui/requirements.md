@@ -4,7 +4,7 @@ Prefix `NAV`. Milestone M2. Constraints: C3, C6.
 
 ### NAV-R1 Vertical tab rail
 The browser SHALL offer a vertical tab rail on the left edge as the default tab layout.
-- Collapsed, it is a 48 px icon rail. It expands to 240 px on hover or when pinned open.
+- Collapsed, it is Chromium's 56 px icon rail. It expands to 240 px on hover or when pinned open.
 - AC1: Tabs, pinned tabs, tab groups, drag-reorder, the context menu and the audio indicator all work in the rail.
 - AC2: Switching to horizontal tabs in settings restores the upstream tab strip with no restart.
 
@@ -14,7 +14,7 @@ Tab groups SHALL be presented as "Spaces" in the rail: collapsible sections with
 
 ### NAV-R3 Compact single-row toolbar
 WHILE the vertical rail is active the toolbar SHALL be a single row: back/forward/reload, the omnibox, the extensions menu and the profile menu. There is no separate tab strip row.
-- AC1: In a maximised window, the top chrome height is ≤ 40 px at 100% scale.
+- AC1: The top chrome is the toolbar row alone, with no tab strip row. At 100% scale that is Chromium's toolbar height (49 px in 160.0.8195.19). Reaching 40 px needs a toolbar restyle and is not part of M2.
 
 ### NAV-R4 Focus mode
 WHEN the user presses `Ctrl+Shift+F` THEN the browser SHALL hide the toolbar and the rail until the pointer touches the top or left edge, or a keyboard shortcut needs them.

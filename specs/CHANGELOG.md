@@ -3,6 +3,9 @@
 Newest first. Every scope or requirement change gets an entry with the affected IDs.
 
 ## 2026-12-11 (night)
+- NAV-R1/NAV-T2/NAV-T3: spike NAV-T1 found vertical tabs and split view shipped in 160.0.8195.19. The rail is upstream's vertical tab strip, on and collapsed by default (//bhahma/browser/nav through hook patch 0002); no Bhahma rail view or BrowserView patch. Collapsed width is upstream's 56 px, not 48.
+- NAV-R3 AC1: the single row is the toolbar alone, Chromium's 49 px at 100%, not 40 px; a toolbar restyle is out of M2.
+- NAV-R6/NAV-T7: split view is upstream and always on in normal windows; no override needed.
 - LEAN-R10: measured 5 minutes after the discard time, with the 10-minute choice (15-minute runs) instead of the default at 45 minutes. Memory after discarding does not depend on when discarding starts, and the change cuts a comparison from about 3 hours to about 1.
 
 ## 2026-12-11 (evening)

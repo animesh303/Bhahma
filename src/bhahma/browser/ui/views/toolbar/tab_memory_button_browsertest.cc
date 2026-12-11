@@ -84,9 +84,13 @@ IN_PROC_BROWSER_TEST_F(TabMemoryButtonBrowserTest, FollowsActiveTab) {
   ASSERT_TRUE(base::test::RunUntil([&] { return Shown(); }));
 
   ASSERT_TRUE(AddTabAtIndex(1, GURL("about:blank"), ui::PAGE_TRANSITION_TYPED));
-  ActiveHelper()->SetMemoryUsage(base::MiB(200));
+  // The button asks for a sample of the new tab, which can overwrite a value
+  // set here, so follow whatever the new tab's helper holds once it is
+  // non-zero and differs from the first tab's.
   ASSERT_TRUE(base::test::RunUntil([&] {
-    return Shown() && button()->GetText() == ui::FormatBytes(base::MiB(200));
+    base::ByteSize usage = ActiveHelper()->GetMemoryUsage();
+    return Shown() && !usage.is_zero() && usage != base::MiB(100) &&
+           button()->GetText() == ui::FormatBytes(usage);
   }));
 }
 

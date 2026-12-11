@@ -5,13 +5,14 @@ Record the result in design.md.
 - Satisfies: NAV-R1, NAV-R6
 - Proof: A design.md section "Spike result" with the feature names and the decision.
 
-### NAV-T2 Build the vertical rail view and the BrowserView hook
+### NAV-T2 Make upstream vertical tabs the default (was: build the rail view)
+Per the NAV-T1 spike, the rail is upstream's vertical tab strip, so tab add, remove, move, group and pin are upstream's and covered by its tests.
 - Satisfies: NAV-R1, NAV-R3
-- Proof: `VerticalRail*` browser tests: add, remove, move, group and pin tabs; toggle back to horizontal.
+- Proof: `NavDefaultsBrowserTest` (VerticalRailByDefault, SwitchToHorizontal, SingleRowTopChrome).
 
 ### NAV-T3 Present tab groups as Spaces in the rail
 - Satisfies: NAV-R2
-- Proof: The `VerticalRailGroups*` browser test. Manual check with a tab-group extension.
+- Proof: Upstream vertical tabs show tab groups as collapsible named, coloured sections (no Bhahma code). Manual check with a tab-group extension.
 
 ### NAV-T4 Add the Focus mode controller and command
 - Satisfies: NAV-R4
@@ -27,7 +28,7 @@ Record the result in design.md.
 
 ### NAV-T7 Enable split view
 - Satisfies: NAV-R6
-- Proof: A feature-state test, plus a manual check.
+- Proof: `NavDefaultsBrowserTest.SplitViewAvailable`, plus a manual check.
 
 ### NAV-T8 Build the local NTP WebUI
 - Satisfies: NAV-R7

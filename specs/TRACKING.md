@@ -10,7 +10,7 @@ Status values: `todo` · `in-progress` · `blocked` · `done` · `verified`.
 |---|---|---|---|
 | M0 | Toolchain and vanilla build | BUILD-T1 to T10 | 9 / 10 |
 | M1 | Branding, lean defaults, performance page, container spike | LEAN-T1 to T9, COMPAT-T1 to T4, CONT-T1 | 10 / 14 |
-| M2 | Navigation UI | NAV-T1 to T11 | 1 / 11 |
+| M2 | Navigation UI | NAV-T1 to T11 | 4 / 11 |
 | M3 | AWS palette, omnibox and ARN linkify | CONT-T2 to T5, PAL-T1 to T8 | 4 / 12 |
 | M4 | Containers and guardrails | CONT-T6 to T10, GUARD-T1 to T5 | 0 / 10 |
 | M5 | AWS side panel | PANEL-T1 to T7 | 0 / 7 |
@@ -44,13 +44,13 @@ Status values: `todo` · `in-progress` · `blocked` · `done` · `verified`.
 | COMPAT-T3 | Manual extension and theme pass | COMPAT-R1, COMPAT-R2 | M1 | todo | | |
 | COMPAT-T4 | Upstream extension and theme test subsets | COMPAT-R3 | M1 | todo | | |
 | CONT-T1 | Spike: fixed partitions for tabs | CONT-R3, CONT-R8 | M1 | verified | 2026-12-11: ContainerSpike* 6/6 pass with patches 0005+0006 (AC1 cookie isolation, AC3 cross-site, AC2 window.open with and without opener, middle-click, reload/back). Upstream alone fails noopener and middle-click; negative check confirmed. Decision: go, no CONT-R8 fallback (ADR 0002) | Session restore left to CONT-R4 |
-| NAV-T1 | Spike: upstream vertical tabs and split view | NAV-R1, NAV-R6 | M2 | todo | | |
-| NAV-T2 | Vertical rail and BrowserView hook | NAV-R1, NAV-R3 | M2 | todo | | |
-| NAV-T3 | Spaces (tab groups in rail) | NAV-R2 | M2 | todo | | |
+| NAV-T1 | Spike: upstream vertical tabs and split view | NAV-R1, NAV-R6 | M2 | verified | 2026-12-11: 03 design.md "Spike result": vertical tabs (pref vertical_tabs.enabled, no flag) and split view (IDC_NEW_SPLIT_TAB, always on) ship in 160.0.8195.19 | Decision: use upstream, change defaults only |
+| NAV-T2 | Vertical rail and BrowserView hook | NAV-R1, NAV-R3 | M2 | verified | 2026-12-11: bhahma_browsertests NavDefaultsBrowserTest.VerticalRailByDefault, SwitchToHorizontal, SingleRowTopChrome pass (toolbar row only, 49 px) | Upstream vertical tabs on and collapsed by default (//bhahma/browser/nav, patch 0002). No rail view of our own |
+| NAV-T3 | Spaces (tab groups in rail) | NAV-R2 | M2 | done | Upstream vertical tabs render tab groups as named, coloured, collapsible sections | Manual check with a tab-group extension still to do (with COMPAT-T3) |
 | NAV-T4 | Focus mode | NAV-R4 | M2 | todo | | |
 | NAV-T5 | fuzzy_match component | NAV-R5 | M2 | verified | 2026-12-11: bhahma_unittests (dev, GN) FuzzyMatchTest 12/12 pass; 10k entries in 3 ms (target under 50 ms); gn check OK | |
 | NAV-T6 | Command palette WebUI and providers | NAV-R5 | M2 | todo | | |
-| NAV-T7 | Enable split view | NAV-R6 | M2 | todo | | |
+| NAV-T7 | Enable split view | NAV-R6 | M2 | verified | 2026-12-11: NavDefaultsBrowserTest.SplitViewAvailable passes (upstream split view, always on) | Manual check still welcome |
 | NAV-T8 | Local NTP | NAV-R7 | M2 | todo | | |
 | NAV-T9 | MRU Ctrl+Tab | NAV-R8 | M2 | todo | | |
 | NAV-T10 | Link hints (optional) | NAV-R9 | M2 | todo | | |

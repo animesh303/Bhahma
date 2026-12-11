@@ -1,0 +1,41 @@
+# Copyright 2026 The Bhahma Authors.
+#
+# Navigation UI defaults (specs/03-navigation-ui). //chrome/browser/profiles
+# depends on :nav through hook patch 0002, so :nav must not depend on
+# //chrome/browser.
+
+source_set("nav") {
+  sources = [
+    "nav_prefs.cc",
+    "nav_prefs.h",
+  ]
+
+  deps = [
+    "//base",
+    "//bhahma/browser/lean",
+    "//components/prefs",
+  ]
+}
+
+source_set("browser_tests") {
+  testonly = true
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+
+  sources = [ "nav_browsertest.cc" ]
+
+  deps = [
+    ":nav",
+    "//chrome/app:command_ids",
+    "//chrome/browser",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/tabs",
+    "//chrome/browser/ui/views/frame:browser_view_header",
+    "//chrome/browser/ui/views/frame:top_container_view",
+    "//chrome/test:test_support",
+    "//components/prefs",
+    "//content/test:test_support",
+    "//testing/gtest",
+    "//ui/views",
+  ]
+}
