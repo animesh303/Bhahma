@@ -1,0 +1,43 @@
+# Bhahma hook patch
+# Serves: COMPAT-T2, COMPAT-R5
+# Bhahma ships without Google API keys, so the "Google API keys are missing"
+# startup infobar is suppressed through //bhahma/browser/compat.
+# Files:
+#   chrome/browser/ui/startup/BUILD.gn
+#   chrome/browser/ui/startup/infobar_utils.cc
+diff --git a/chrome/browser/ui/startup/BUILD.gn b/chrome/browser/ui/startup/BUILD.gn
+index a3f355e8e394a4082f818fa8716d1c32211b19af..878f75de49dad99a5f36e7099e8200f13f270a3f 100644
+--- a/chrome/browser/ui/startup/BUILD.gn
++++ b/chrome/browser/ui/startup/BUILD.gn
+@@ -133,6 +133,7 @@ source_set("impl") {
+     "url_util.cc",
+   ]
+   deps = [
++    "//bhahma/browser/compat",  # Bhahma hook (COMPAT-T2)
+     ":startup",
+     "//base",
+     "//cc/base",
+diff --git a/chrome/browser/ui/startup/infobar_utils.cc b/chrome/browser/ui/startup/infobar_utils.cc
+index 94d977bdfcc44454f27542ac3cd8d7f72055d7da..8c9b634b4e0b72d2b7cc40d7c87c14147e0151c2 100644
+--- a/chrome/browser/ui/startup/infobar_utils.cc
++++ b/chrome/browser/ui/startup/infobar_utils.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "chrome/browser/ui/startup/infobar_utils.h"
+ 
++#include "bhahma/browser/compat/google_api_keys.h"  // Bhahma hook (COMPAT-T2)
++
+ #include <memory>
+ #include <utility>
+ 
+@@ -253,7 +255,9 @@ void AddInfoBarsIfNecessary(BrowserWindowInterface* browser,
+   infobars::ContentInfoBarManager* infobar_manager =
+       infobars::ContentInfoBarManager::FromWebContents(web_contents);
+ 
+-  if (!google_apis::HasAPIKeyConfigured()) {
++  // Bhahma hook (COMPAT-T2): Bhahma ships without Google API keys.
++  if (bhahma::compat::ShouldShowMissingGoogleApiKeysInfoBar() &&
++      !google_apis::HasAPIKeyConfigured()) {
+     if (infobars::IsInfoBarMigrated(
+             infobars::InfoBarDelegate::GOOGLE_API_KEYS_INFOBAR_DELEGATE)) {
+       if (auto* manager =

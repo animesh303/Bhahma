@@ -17,8 +17,8 @@ Compatibility comes from **not touching** the extension and theme stacks (constr
 - The `bhahma://about` alias is covered in the LEAN design note on `bhahma://`.
 
 ## Hide key-dependent UI (R5)
-- `signin::kAllowBrowserSignin` / the `signin.allowed` pref defaults to false (through the LEAN catalog).
-- Suppress `GoogleApiKeysInfoBarDelegate::Create` with a one-line hook guard (`0021-hide-apikey-infobar.patch`).
+- Browser sign-in: the LEAN catalog sets `signin.allowed_on_next_startup` to false. Chromium copies it into `signin.allowed` at startup.
+- The API-keys infobar: `0004-startup-hide-api-keys-infobar.patch` guards the `!google_apis::HasAPIKeyConfigured()` branch in `chrome/browser/ui/startup/infobar_utils.cc` with `bhahma::compat::ShouldShowMissingGoogleApiKeysInfoBar()` (always false). This covers both the legacy infobar path and the centralized `BrowserInfoBarManager` path. Patches are numbered in series order, not by area.
 
 ## Import from Chrome (R6)
 - Chromium's importer (`chrome/utility/importer/`) has no Chrome-to-Chrome source. Add a `bhahma::ChromeProfileImporter` in `src/bhahma/browser/importer/` that works without the utility-process importer:

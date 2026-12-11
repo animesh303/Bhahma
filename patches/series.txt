@@ -4,3 +4,4 @@
 0001-build-add-bhahma-gn-all.patch
 0002-prefs-bhahma-defaults.patch
 0003-features-bhahma-overrides.patch
+0004-startup-hide-api-keys-infobar.patch

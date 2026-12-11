@@ -16,6 +16,7 @@ test("bhahma_unittests") {
 # browser test launcher. Each feature adds its :browser_tests source set here.
 test("bhahma_browsertests") {
   deps = [
+    "//bhahma/browser/compat:browser_tests",
     "//bhahma/browser/lean:browser_tests",
     "//chrome/test/base:browser_tests_runner",
   ]

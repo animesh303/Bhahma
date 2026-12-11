@@ -1,0 +1,32 @@
+# Copyright 2026 The Bhahma Authors.
+#
+# Chrome-compatibility glue (specs/04-chrome-compat). Upstream targets depend
+# on :compat through hook patches, so it must not depend on //chrome/browser.
+
+source_set("compat") {
+  sources = [
+    "google_api_keys.cc",
+    "google_api_keys.h",
+  ]
+}
+
+source_set("browser_tests") {
+  testonly = true
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+
+  sources = [ "compat_browsertest.cc" ]
+
+  deps = [
+    "//base",
+    "//chrome/browser",
+    "//chrome/browser/infobars",
+    "//chrome/browser/ui/startup",
+    "//chrome/test:test_support",
+    "//chrome/test/base:in_process_browser_test",
+    "//components/infobars/content",
+    "//components/infobars/core",
+    "//content/test:test_support",
+    "//google_apis",
+    "//testing/gtest",
+  ]
+}

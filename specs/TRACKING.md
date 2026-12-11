@@ -9,7 +9,7 @@ Status values: `todo` · `in-progress` · `blocked` · `done` · `verified`.
 | Milestone | Scope | Tasks | Verified |
 |---|---|---|---|
 | M0 | Toolchain and vanilla build | BUILD-T1 to T10 | 9 / 10 |
-| M1 | Branding, lean defaults, performance page, container spike | LEAN-T1 to T9, COMPAT-T1 to T4, CONT-T1 | 4 / 14 |
+| M1 | Branding, lean defaults, performance page, container spike | LEAN-T1 to T9, COMPAT-T1 to T4, CONT-T1 | 5 / 14 |
 | M2 | Navigation UI | NAV-T1 to T11 | 0 / 11 |
 | M3 | AWS palette, omnibox and ARN linkify | CONT-T2 to T5, PAL-T1 to T8 | 3 / 12 |
 | M4 | Containers and guardrails | CONT-T6 to T10, GUARD-T1 to T5 | 0 / 10 |
@@ -40,7 +40,7 @@ Status values: `todo` · `in-progress` · `blocked` · `done` · `verified`.
 | LEAN-T8 | Benchmark and netlog scripts | LEAN-R10, LEAN-R11 | M1 | todo | | |
 | LEAN-T9 | Memory benchmark vs stock | LEAN-R10 | M1 | todo | | |
 | COMPAT-T1 | Branding | COMPAT-R4 | M1 | todo | | |
-| COMPAT-T2 | Hide sign-in and API-keys infobar | COMPAT-R5 | M1 | in-progress | | Sign-in off through the lean catalog (LeanPrefsBrowserTest.BrowserSigninDisallowed passes). API-keys infobar hook still to do |
+| COMPAT-T2 | Hide sign-in and API-keys infobar | COMPAT-R5 | M1 | verified | 2026-12-11: bhahma_browsertests --no-sandbox: CompatNoSigninBrowserTest.NoMissingApiKeysInfoBar and LeanPrefsBrowserTest.BrowserSigninDisallowed pass. Negative check: with the hook returning true, the infobar test fails (finds identifier 45, GOOGLE_API_KEYS_INFOBAR_DELEGATE) | Patch 0004 plus the lean catalog |
 | COMPAT-T3 | Manual extension and theme pass | COMPAT-R1, COMPAT-R2 | M1 | todo | | |
 | COMPAT-T4 | Upstream extension and theme test subsets | COMPAT-R3 | M1 | todo | | |
 | CONT-T1 | Spike: fixed partitions for tabs | CONT-R3, CONT-R8 | M1 | todo | | Highest technical risk |
