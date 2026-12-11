@@ -8,8 +8,11 @@ src/bhahma/components/aws/
   arn.{h,cc}                 struct Arn {partition, service, region, account, resource_type, resource_id, raw}
                              std::optional<Arn> ParseArn(std::string_view)                          PAL-R1
   arn_console_url.{h,cc}     GURL ConsoleUrlForArn(const Arn&) - table of {service, resource_type, template}  PAL-R2
-  service_catalog.{h,cc}     lazy-loaded from resources/aws/services.json                           PAL-R3
-  resources/aws/services.json [{ "id":"lambda","name":"Lambda","aliases":["fn","functions"],"path":"/lambda/home?region={region}#/functions" }, ...]
+  service_catalog.{h,cc}     parsed on first use from resources/services.json                       PAL-R3
+  resources/services.json    [{ "id":"lambda","name":"Lambda","aliases":["fn","functions"],"path":"/lambda/home?region={region}#/functions" }, ...]
+                             optional "global": true for services on console.aws.amazon.com (IAM, Route 53...)
+  embed_json.py              GN action: services.json -> gen services_json.h (kServicesJson). Keeps the
+                             component //base-free (no ResourceBundle) and testable by quickcheck
 src/bhahma/browser/autocomplete/
   aws_provider.{h,cc}        AutocompleteProvider (TYPE_BHAHMA_AWS)                                  PAL-R4, R5
 src/bhahma/browser/palette/

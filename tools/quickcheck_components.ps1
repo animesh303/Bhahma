@@ -28,12 +28,19 @@ New-Item -ItemType Directory -Force $shimDir | Out-Null
 [IO.File]::WriteAllText((Join-Path $shimDir 'gtest.h'), "#include <gtest/gtest.h>`r`n")
 
 $components = Join-Path $Root 'src\bhahma\components'
+
+# Generated headers, as the GN actions produce them (PAL-R3: services.json).
+$gen = Join-Path $Out 'gen'
+$awsGen = Join-Path $gen 'bhahma\components\aws'
+New-Item -ItemType Directory -Force $awsGen | Out-Null
+& python (Join-Path $components 'aws\embed_json.py') (Join-Path $components 'aws\resources\services.json') (Join-Path $awsGen 'services_json.h') kServicesJson
+if ($LASTEXITCODE -ne 0) { throw "embed_json.py failed ($LASTEXITCODE)" }
 $sources = @(Get-ChildItem -Recurse -Path $components -Filter *.cc | ForEach-Object FullName)
 $sources += (Join-Path $Gtest 'src\gtest-all.cc')
 $sources += (Join-Path $Gtest 'src\gtest_main.cc')
 
-# Include roots: src (for "bhahma/..."), the shim (for "testing/gtest/..."), googletest.
-$includes = @((Join-Path $Root 'src'), (Join-Path $Out 'shim'), (Join-Path $Gtest 'include'), $Gtest) | ForEach-Object { "/I`"$_`"" }
+# Include roots: src (for "bhahma/..."), generated headers, the shim (for "testing/gtest/..."), googletest.
+$includes = @((Join-Path $Root 'src'), $gen, (Join-Path $Out 'shim'), (Join-Path $Gtest 'include'), $Gtest) | ForEach-Object { "/I`"$_`"" }
 $srcList = ($sources | ForEach-Object { "`"$_`"" }) -join ' '
 $exe = Join-Path $Out 'bhahma_components_quickcheck.exe'
 $cl = "cl /nologo /std:c++20 /EHsc /W4 /WX /wd4100 /permissive- /utf-8 /MP /O1 $($includes -join ' ') $srcList /Fo`"$Out\\`" /Fe`"$exe`""

@@ -48,7 +48,7 @@ Status values: `todo` · `in-progress` · `blocked` · `done` · `verified`.
 | NAV-T2 | Vertical rail and BrowserView hook | NAV-R1, NAV-R3 | M2 | todo | | |
 | NAV-T3 | Spaces (tab groups in rail) | NAV-R2 | M2 | todo | | |
 | NAV-T4 | Focus mode | NAV-R4 | M2 | todo | | |
-| NAV-T5 | fuzzy_match component | NAV-R5 | M2 | todo | | |
+| NAV-T5 | fuzzy_match component | NAV-R5 | M2 | done | 2026-12-11: quickcheck_components.ps1, FuzzyMatchTest 12/12 pass; 10k entries scored in about 3 ms (target under 50 ms) | Verified once bhahma_unittests (GN) runs it, after the LEAN-T9 benchmark |
 | NAV-T6 | Command palette WebUI and providers | NAV-R5 | M2 | todo | | |
 | NAV-T7 | Enable split view | NAV-R6 | M2 | todo | | |
 | NAV-T8 | Local NTP | NAV-R7 | M2 | todo | | |
@@ -61,7 +61,7 @@ Status values: `todo` · `in-progress` · `blocked` · `done` · `verified`.
 | CONT-T5 | AwsCliRunner | CONT-R5, PANEL-R2 | M3 | todo | | Shared with PANEL |
 | PAL-T1 | ARN parser | PAL-R1 | M3 | verified | 2026-12-10: quickcheck_components.ps1 (MSVC /W4 /WX + gtest): ArnParserTest 4/4 passed | Also passes under GN bhahma_unittests (2026-12-10) |
 | PAL-T2 | ARN → console URL table | PAL-R2 | M3 | verified | 2026-12-10: quickcheck (MSVC /W4 /WX + gtest): ArnConsoleUrlTest 4/4 (40 ARN cases, all 15 required services deep-linked) | URL formats unconfirmed against the live console: spot-check with a real account. Passes under GN bhahma_unittests (2026-12-10) |
-| PAL-T3 | Service catalog | PAL-R3 | M3 | todo | | |
+| PAL-T3 | Service catalog | PAL-R3 | M3 | done | 2026-12-11: quickcheck_components.ps1, ServiceCatalogTest 9/9 pass; 164 services; ec2, lambda, cw, logs, ddb, sm resolve | Verified once bhahma_unittests (GN) runs it. Console paths follow the standard console URL shapes; not yet clicked through in a browser |
 | PAL-T4 | Omnibox ARN provider | PAL-R4 | M3 | todo | | |
 | PAL-T5 | Omnibox aws keyword | PAL-R5 | M3 | todo | | |
 | PAL-T6 | Palette AWS provider | PAL-R6 | M3 | todo | | |

@@ -1,0 +1,20 @@
+# Copyright 2026 The Bhahma Authors.
+#
+# Command palette helpers (NAV-R5). Pure C++20 (no //base), like
+# //bhahma/components/aws, so tools/quickcheck_components.ps1 can test them.
+
+static_library("palette") {
+  sources = [
+    "fuzzy_match.cc",
+    "fuzzy_match.h",
+  ]
+}
+
+source_set("unit_tests") {
+  testonly = true
+  sources = [ "fuzzy_match_unittest.cc" ]
+  deps = [
+    ":palette",
+    "//testing/gtest",
+  ]
+}

@@ -9,6 +9,7 @@ test("bhahma_unittests") {
   deps = [
     "//base/test:run_all_unittests",
     "//bhahma/components/aws:unit_tests",
+    "//bhahma/components/palette:unit_tests",
     "//bhahma/components/url:unit_tests",
   ]
 }

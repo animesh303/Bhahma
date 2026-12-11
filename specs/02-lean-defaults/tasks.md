@@ -36,5 +36,5 @@ Add `0003-features-bhahma-overrides.patch`.
 - Proof: The scripts produce a CSV and an allowlist diff for both Bhahma and stock builds.
 
 ### LEAN-T9 Run the memory benchmark against stock Chromium
-- Satisfies: LEAN-R10
+- Satisfies: LEAN-R1, LEAN-R10
 - Proof: Ratio ≤ 0.70, recorded in Evidence with the date and tag.
