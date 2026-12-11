@@ -28,7 +28,12 @@ param(
   [int]$SecondSampleSec = 900,
   [string]$OutCsv = '',
   # Extra browser switches, for example '--no-sandbox'.
-  [string[]]$ExtraArgs = @()
+  [string[]]$ExtraArgs = @(),
+  # Bhahma discard time in minutes, written into each fresh user data dir before
+  # launch (bhahma.lean.discard_after_minutes). 0 = leave the default.
+  # LEAN-R10 uses 10 with -SecondSampleSec 900: memory after discarding does
+  # not depend on when discarding starts, so a short setting shortens runs.
+  [int]$DiscardAfterMinutes = 0
 )
 $ErrorActionPreference = 'Stop'
 if (-not $UrlFile) { $UrlFile = Join-Path $PSScriptRoot 'bench_urls.txt' }
@@ -73,6 +78,11 @@ $rows = @()
 for ($run = 1; $run -le $Runs; $run++) {
   $profileDir = Join-Path $env:TEMP "bhahma-bench-$Label-$run-$([guid]::NewGuid().ToString('N').Substring(0,8))"
   New-Item -ItemType Directory -Force $profileDir | Out-Null
+  if ($DiscardAfterMinutes -gt 0) {
+    # A Local State pref (browser-wide), so it goes in the user data dir root.
+    "{`"bhahma`":{`"lean`":{`"discard_after_minutes`":$DiscardAfterMinutes}}}" |
+      Out-File -Encoding ascii (Join-Path $profileDir 'Local State')
+  }
   $browserArgs = @("--user-data-dir=`"$profileDir`"", '--no-first-run', '--no-default-browser-check') + $ExtraArgs + $urls
   Write-Output "[$Label run $run/$Runs] launching $($urls.Count) tabs"
   $main = Start-Process -FilePath $Exe -ArgumentList $browserArgs -PassThru

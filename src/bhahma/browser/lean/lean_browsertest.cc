@@ -149,5 +149,26 @@ IN_PROC_BROWSER_TEST_F(LeanDiscardTimeBrowserTest, PolicyUsesPref) {
   EXPECT_EQ(GetAggressiveDiscardTime(), base::Minutes(30));
 }
 
+// LEAN-R1: a time saved in an earlier session is the one used from startup,
+// not only after a change (the PRE_ step saves it; local state persists into
+// the main step's browser).
+IN_PROC_BROWSER_TEST_F(LeanDiscardTimeBrowserTest,
+                       PRE_SavedValueAppliesAtStartup) {
+  g_browser_process->local_state()->SetInteger(kDiscardAfterMinutesPref, 60);
+}
+
+IN_PROC_BROWSER_TEST_F(LeanDiscardTimeBrowserTest,
+                       SavedValueAppliesAtStartup) {
+  EXPECT_EQ(g_browser_process->local_state()->GetInteger(
+                kDiscardAfterMinutesPref),
+            60);
+  auto* policy =
+      performance_manager::policies::MemorySaverModePolicy::GetInstance();
+  ASSERT_TRUE(policy);
+  EXPECT_TRUE(base::test::RunUntil([&] {
+    return policy->GetTimeBeforeDiscardForTesting() == base::Minutes(60);
+  }));
+}
+
 }  // namespace
 }  // namespace bhahma::lean

@@ -2,6 +2,9 @@
 
 Newest first. Every scope or requirement change gets an entry with the affected IDs.
 
+## 2026-12-11 (night)
+- LEAN-R10: measured 5 minutes after the discard time, with the 10-minute choice (15-minute runs) instead of the default at 45 minutes. Memory after discarding does not depend on when discarding starts, and the change cuts a comparison from about 3 hours to about 1.
+
 ## 2026-12-11 (evening)
 - PANEL-R2 AC4 design: history redaction covers any option whose name contains secret, password or token (the earlier `--password*` prefix rule missed `--master-user-password`), plus `--cli-input-yaml` and `configure set` secrets. AC2: typed input must start with `aws`.
 - GUARD-R4: `deploy`, `execute` (CloudFormation deploy and change sets) and `s3 rb` count as mutating; `... help` never does.

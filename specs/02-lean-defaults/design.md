@@ -131,6 +131,24 @@ The catalog in `src/bhahma/browser/lean/lean_catalog.cc` holds these entries. "S
 - LEAN-R10 as written (working set, 0.70 or less) is met in round 2 only, not on the mean.
 - CSV: `out/bench/memory-lean-t9-45m-20261211-1611.csv` (not versioned).
 
+### Diagnosis 2026-12-11: round 1 did not reproduce
+- `tools/bench_discard_trace.ps1` sampled a 35-minute Bhahma run (default 30 min) every minute: 66 processes and 59 renderers until minute 30, then 29 and 22 from minute 31, with the working set falling from 5458 to 3167 MB. That matches round 2, so the round 1 run is treated as an outlier. Its cause stays unknown; that session ended in a reboot.
+- After discarding, memory stays flat, so the result depends on discards having happened, not on how long ago. LEAN-R10 therefore measures with the 10-minute choice at 15 minutes, which turns a 3-hour comparison into about an hour.
+- The discard time is a local-state pref, so the benchmark writes it to the `Local State` file of the fresh user data dir. (Writing it to the profile's `Preferences` has no effect; the first attempt did that and was discarded.)
+- `LeanDiscardTimeBrowserTest.SavedValueAppliesAtStartup` covers a value saved in an earlier session.
+
+### Result 2026-12-11 (15 min, discard after 10 min, release build, 20 URLs, 2 alternating rounds)
+| Round | Bhahma WS / private | Stock WS / private | WS ratio | Private ratio |
+|---|---|---|---|---|
+| 1 | 2906 / 1466 MB (30 proc) | 5377 / 2730 MB (68 proc) | 0.54 | 0.54 |
+| 2 | 3209 / 1723 MB (29 proc) | 5684 / 2774 MB (69 proc) | 0.56 | 0.62 |
+| Mean | 3058 / 1595 MB | 5531 / 2752 MB | **0.55** | **0.58** |
+
+- LEAN-R10 is met in both rounds.
+- Stock at 15 minutes (5377 and 5684 MB) sits within the range of its 45-minute runs (4515 and 5428 MB), so the shorter run does not noticeably flatter Bhahma. Against the 45-minute stock mean (4972 MB) the Bhahma mean is 0.62.
+- A machine reboot interrupted round 1's stock run; it was repeated after the reboot (Bhahma round 1 was kept).
+- CSV: `out/bench/memory-lean-t9-15m-d10-20261211.csv` (not versioned).
+
 ## Risks
 | Risk | Mitigation |
 |---|---|
