@@ -6,3 +6,4 @@
 .idea/
 Thumbs.db
 /sync.pid
+__pycache__/

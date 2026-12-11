@@ -7,3 +7,4 @@
 0004-startup-hide-api-keys-infobar.patch
 0005-content-container-noopener-popups.patch
 0006-navigator-container-new-tabs.patch
+0007-branding-install-constants.patch

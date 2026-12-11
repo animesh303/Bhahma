@@ -82,6 +82,9 @@ if (-not (Select-String -Path $exclude -Pattern '^/bhahma$' -Quiet)) {
 
 if (-not $SkipPatches) {
   Invoke-Checked 'apply patches' { python (Join-Path $Root 'tools\apply_patches.py') }
+  # Branding is a deterministic transform, not a patch (COMPAT-T1).
+  $env:CHROMIUM_BUILD = 'chromium'
+  Invoke-Checked 'apply branding' { python (Join-Path $Root 'tools\apply_branding.py') }
 }
 
 $described = git -C $Src describe --tags

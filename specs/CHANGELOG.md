@@ -6,6 +6,7 @@ Newest first. Every scope or requirement change gets an entry with the affected 
 - CONT-R3/CONT-R8: spike CONT-T1 passed. Containers use fixed storage partitions in regular tabs, with hook patches 0005 (noopener popups) and 0006 (new tabs from links). The CONT-R8 profile fallback is not needed. ADR 0002 updated.
 - LEAN-R11: the default NTP is Google-backed. Its remaining idle requests are left to NAV-T8 (local NTP); LEAN-T5 is blocked on it. Three NTP kill switches were added to the lean catalog.
 - LEAN design: the browser sign-in default is set on `signin.allowed_on_next_startup`, which Chromium copies into `signin.allowed` at startup.
+- COMPAT-R4: branding done with a placeholder logo. Product strings are rebranded at sync time by tools/apply_branding.py (message IDs remapped in every translation file), not by maintaining forked .grd files. Install constants (data dir, ProgIDs, URL scheme, CLSIDs) come from patch 0007.
 - Patch numbering: hook patches are numbered in series order (0001, 0002, ...), not by the area-based numbers in early designs.
 
 ## 2026-12-10 (evening)
