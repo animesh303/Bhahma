@@ -75,7 +75,7 @@ Status values: `todo` · `in-progress` · `blocked` · `done` · `verified`.
 | GUARD-T1 | Env classifier | GUARD-R1 | M4 | todo | | |
 | GUARD-T2 | Env frame tint | GUARD-R2 | M4 | todo | | |
 | GUARD-T3 | Console destructive-dialog guard | GUARD-R3 | M4 | todo | | |
-| GUARD-T4 | CLI mutation confirm | GUARD-R4 | M4 | todo | | |
+| GUARD-T4 | CLI mutation confirm | GUARD-R4 | M4 | in-progress | 2026-12-11: cli_mutation done; quickcheck CliMutationTest 2/2 pass (33-command table) | The panel confirmation flow and the AwsPanelProdConfirm browser test wait for PANEL-T2/T3 |
 | GUARD-T5 | Account mismatch infobar | GUARD-R5 | M4 | todo | | |
 | PANEL-T1 | Side panel entry | PANEL-R1 | M5 | todo | | |
 | PANEL-T2 | Panel WebUI shell and Mojo | PANEL-R1 | M5 | todo | | |

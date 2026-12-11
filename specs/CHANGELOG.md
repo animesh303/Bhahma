@@ -3,6 +3,7 @@
 Newest first. Every scope or requirement change gets an entry with the affected IDs.
 
 ## 2026-12-11 (evening)
+- GUARD-R4: `deploy`, `execute` (CloudFormation deploy and change sets) and `s3 rb` count as mutating; `... help` never does.
 - PAL-R3 design: services.json is embedded in the binary at build time (embed_json.py) and parsed on first use, instead of a grit resource, so //bhahma/components/aws stays free of //base. The catalog lives in components/aws/resources/.
 - LEAN-R1 AC3: the aggressive Memory Saver discard time is a Bhahma setting (10 min, 30 min, 1 h, 2 h; default 30 min) instead of upstream's fixed 2 hours. Hook patch 0011.
 - LEAN-R10: the benchmark measures at 45 minutes instead of 15, so the 30-minute discard time can act.

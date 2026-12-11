@@ -2,9 +2,9 @@
 #
 # Pure C++20 AWS helpers (no //base): ARN parsing (PAL-R1), ARN -> console URL
 # (PAL-R2), the console service catalog (PAL-R3), ~/.aws/config parsing
-# (CONT-R2). Kept dependency-free so
-# tools/quickcheck_components.ps1 can build and test them with MSVC + googletest
-# before (or without) a full Chromium build.
+# (CONT-R2) and mutating CLI command detection (GUARD-R4). Kept dependency-free
+# so tools/quickcheck_components.ps1 can build and test them with MSVC +
+# googletest before (or without) a full Chromium build.
 
 # resources/services.json as a C++ string constant (kServicesJson), parsed on
 # first use by ServiceCatalog::Get().
@@ -28,6 +28,8 @@ static_library("aws") {
     "aws_config_parser.cc",
     "aws_config_parser.h",
     "aws_profile.h",
+    "cli_mutation.cc",
+    "cli_mutation.h",
     "service_catalog.cc",
     "service_catalog.h",
   ]
@@ -40,6 +42,7 @@ source_set("unit_tests") {
     "arn_console_url_unittest.cc",
     "arn_unittest.cc",
     "aws_config_parser_unittest.cc",
+    "cli_mutation_unittest.cc",
     "service_catalog_unittest.cc",
   ]
   deps = [

@@ -26,7 +26,7 @@ WHERE guardrails are enabled (on by default within AWS mode), WHEN a container t
 
 ### GUARD-R4 CLI mutating-command confirmation
 WHEN the CLI runner is asked to run a mutating command against a `prod` profile THEN it SHALL ask for confirmation, naming the account and command, before it starts the process.
-- A command counts as mutating when its operation name starts with `delete`, `terminate`, `put`, `update`, `remove`, `create`, `modify`, `stop`, `reboot`, `detach`, `disassociate`, `revoke` or `purge`. Any `s3 rm`, `s3 mv` or `s3 sync --delete` also counts.
+- A command counts as mutating when its operation name starts with `delete`, `terminate`, `put`, `update`, `remove`, `create`, `modify`, `stop`, `reboot`, `detach`, `disassociate`, `revoke`, `purge`, `deploy` or `execute`. Any `s3 rm`, `s3 mv`, `s3 rb` or `s3 sync --delete` also counts. `... help` never counts.
 - AC1: Unit tests over a table of commands → mutating yes/no.
 - AC2: A browser test shows that confirmation is required for prod and not for dev.
 
