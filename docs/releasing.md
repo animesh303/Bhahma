@@ -52,6 +52,7 @@ Release builds read `https://github.com/animesh303/Bhahma/releases/latest/downlo
 
 - Mark a better release as latest (`gh release edit v<good> --latest`), or delete the bad one (`gh release delete v<bad>`). Installs stop being offered it at their next daily check.
 - Never reuse a version number. Fix forward with the next `BHAHMA_PATCH`.
+- `v*` tags are immutable (repository ruleset "release tags: immutable"): deleting a release keeps its tag, which is what stops the version being reused. `main` cannot be force-pushed or deleted (ruleset "main: no force-push or deletion").
 
 ## Rebase runbook (new Chromium tag)
 

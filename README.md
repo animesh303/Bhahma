@@ -56,4 +56,4 @@ Build instructions: [specs/01-build-system/design.md](specs/01-build-system/desi
 
 ## License
 
-Bhahma's own code is under the [BSD-3-Clause license](LICENSE). It is built on [Chromium](https://www.chromium.org), whose code keeps its own licenses. Security reports: [SECURITY.md](SECURITY.md).
+Bhahma's own code is under the [BSD-3-Clause license](LICENSE). It is built on [Chromium](https://www.chromium.org), whose code keeps its own licenses: the patches in `patches/` modify Chromium files and are offered under Chromium's license, and binary releases list Chromium's third-party credits at `chrome://credits`. Security reports: [SECURITY.md](SECURITY.md).
