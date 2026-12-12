@@ -45,7 +45,7 @@ The browser SHALL provide `bhahma://performance` listing every LEAN-controlled i
 
 ### LEAN-R10 Memory target
 WHILE 20 tabs from the benchmark URL set have been open for 5 minutes longer than the discard time THEN the total browser working set SHALL be ≤ 70% of stock Chromium at the same tag with default settings, measured at the same point.
-- AC1: `tools/bench_memory.ps1 -SecondSampleSec 900 -DiscardAfterMinutes 10` for Bhahma, and `-SecondSampleSec 900 -ExtraArgs --bhahma-upstream-defaults` for stock, report the ratio (shared with PKG-R4). Using the 10-minute choice (LEAN-R1 AC3) keeps a run to 15 minutes: memory after discarding does not depend on when discarding starts (design.md, LEAN-T9 results).
+- AC1: `tools/bench_memory.ps1 -SecondSampleSec 900 -DiscardAfterMinutes 10` for Bhahma, and `-SecondSampleSec 900 -ExtraArgs --bhahma-upstream-defaults` for stock, report the ratio (shared with PKG-R4). Bhahma and stock alternate over 3 rounds and the median ratio counts: one ad-heavy page that is not discarded can move a single round by 0.3 (2026-12-12, docs/benchmarks/160.0.1.0.md). Using the 10-minute choice (LEAN-R1 AC3) keeps a run to 15 minutes: memory after discarding does not depend on when discarding starts (design.md, LEAN-T9 results).
 
 ### LEAN-R11 Idle network silence
 WHILE the browser is idle on the local NTP for 10 minutes THEN it SHALL make no requests to Google services, except Safe Browsing list updates and component updates for security-relevant components.
