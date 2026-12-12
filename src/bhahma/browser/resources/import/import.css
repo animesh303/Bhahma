@@ -1,0 +1,43 @@
+/* Copyright 2026 The Bhahma Authors. */
+
+main {
+  max-width: 720px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+
+.card {
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: 8px;
+  margin: 16px 0;
+  padding: 12px 16px;
+}
+
+fieldset {
+  border: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0;
+  padding: 0;
+}
+
+label {
+  display: block;
+}
+
+.muted {
+  opacity: 0.7;
+}
+
+.errors {
+  color: #d93025;
+}
+
+#extensions li {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 4px 0;
+}

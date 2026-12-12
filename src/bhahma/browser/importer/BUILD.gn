@@ -1,0 +1,63 @@
+# Copyright 2026 The Bhahma Authors.
+#
+# "Import from Google Chrome" (COMPAT-T5): reads a Chrome profile's files and
+# writes bookmarks, history and search engines into the Bhahma profile. The
+# page is //bhahma/browser/ui/webui/import.
+
+source_set("reader") {
+  sources = [
+    "chrome_profile_reader.cc",
+    "chrome_profile_reader.h",
+  ]
+  public_deps = [
+    "//base",
+    "//components/history/core/browser",
+    "//components/search_engines",
+    "//url",
+  ]
+  deps = [ "//sql" ]
+}
+
+source_set("importer") {
+  sources = [
+    "chrome_profile_import.cc",
+    "chrome_profile_import.h",
+  ]
+  public_deps = [
+    ":reader",
+    "//base",
+  ]
+  deps = [
+    "//chrome/browser/bookmarks",
+    "//chrome/browser/history",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/search_engines",
+    "//components/bookmarks/browser",
+    "//components/history/core/browser",
+    "//components/keyed_service/core",
+    "//components/search_engines",
+  ]
+}
+
+source_set("test_support") {
+  testonly = true
+  sources = [
+    "test/chrome_profile_fixture.cc",
+    "test/chrome_profile_fixture.h",
+  ]
+  public_deps = [ "//base" ]
+  deps = [ "//sql" ]
+}
+
+source_set("unit_tests") {
+  testonly = true
+  sources = [ "chrome_profile_reader_unittest.cc" ]
+  deps = [
+    ":reader",
+    ":test_support",
+    "//base",
+    "//base/test:test_support",
+    "//sql",
+    "//testing/gtest",
+  ]
+}

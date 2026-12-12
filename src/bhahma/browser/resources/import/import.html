@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <title>$i18n{title}</title>
+  <link rel="stylesheet" href="chrome://resources/css/text_defaults_md.css">
+  <link rel="stylesheet" href="import.css">
+  <script type="module" src="import.js"></script>
+</head>
+<body data-importing="$i18n{importing}"
+    data-imported="$i18n{imported}"
+    data-bookmarks-count="$i18n{bookmarksCount}"
+    data-history-count="$i18n{historyCount}"
+    data-engines-count="$i18n{enginesCount}"
+    data-install="$i18n{install}">
+  <main>
+    <h1>$i18n{title}</h1>
+    <p>$i18n{intro}</p>
+
+    <section class="card">
+      <p id="no-chrome" class="muted" hidden>$i18n{noChrome}
+        <code id="user-data-dir"></code></p>
+      <div id="form" hidden>
+        <label>$i18n{profileLabel}
+          <select id="source"></select>
+        </label>
+        <fieldset>
+          <label><input type="checkbox" id="opt-bookmarks" checked>
+            $i18n{bookmarks}</label>
+          <label><input type="checkbox" id="opt-history" checked>
+            $i18n{history}</label>
+          <label><input type="checkbox" id="opt-engines" checked>
+            $i18n{searchEngines}</label>
+        </fieldset>
+        <button id="import">$i18n{import}</button>
+        <p id="status" role="status"></p>
+        <p id="where" class="muted" hidden>$i18n{bookmarksWhere}</p>
+        <ul id="errors" class="errors"></ul>
+      </div>
+    </section>
+
+    <section class="card" id="extensions-section" hidden>
+      <h2>$i18n{extensionsHeading}</h2>
+      <p>$i18n{extensionsIntro}</p>
+      <p id="no-extensions" class="muted" hidden>$i18n{noExtensions}</p>
+      <ul id="extensions"></ul>
+    </section>
+
+    <section class="card">
+      <h2>$i18n{passwordsHeading}</h2>
+      <p id="passwords-text">$i18n{passwordsText}</p>
+      <button id="passwords">$i18n{passwordsButton}</button>
+    </section>
+  </main>
+</body>
+</html>

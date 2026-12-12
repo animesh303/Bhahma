@@ -16,6 +16,7 @@ source_set("lean") {
 
   deps = [
     "//base",
+    "//bhahma/browser/update:prefs",
     "//components/lens:features",
     "//components/omnibox/browser:aim_eligibility_service_features",
     "//components/optimization_guide/core:features",

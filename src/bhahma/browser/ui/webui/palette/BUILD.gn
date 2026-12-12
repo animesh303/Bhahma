@@ -36,6 +36,7 @@ source_set("palette") {
     "//bhahma/browser/resources/palette:resources",
     "//bhahma/components/aws",
     "//bhahma/components/palette",
+    "//bhahma/components/url",
     "//chrome/app:command_ids",
     "//chrome/browser/bookmarks",
     "//chrome/browser/history",

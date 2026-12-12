@@ -1,0 +1,69 @@
+# Copyright 2026 The Bhahma Authors.
+#
+# The update notifier (PKG-T5). lean_prefs registers :prefs with local state;
+# hook patch 0012 adds the "Update available" action and menu item.
+
+declare_args() {
+  # The release manifest's URL, built into release builds. Empty: no update
+  # check at all (dev builds).
+  bhahma_update_manifest_url = ""
+}
+
+source_set("prefs") {
+  sources = [
+    "update_prefs.cc",
+    "update_prefs.h",
+  ]
+  defines = [ "BHAHMA_UPDATE_MANIFEST_URL=\"$bhahma_update_manifest_url\"" ]
+  deps = [
+    "//base",
+    "//components/prefs",
+  ]
+}
+
+source_set("update") {
+  sources = [
+    "update_notifier.cc",
+    "update_notifier.h",
+  ]
+  public_deps = [
+    ":prefs",
+    "//base",
+    "//components/prefs",
+    "//url",
+  ]
+  deps = [
+    "//bhahma/components/version",
+    "//chrome/browser:browser_process",
+    "//chrome/browser/ui/actions:actions_headers",
+    "//chrome/browser/ui/browser_window",
+    "//net",
+    "//services/network/public/cpp",
+    "//ui/actions",
+    "//ui/base",
+  ]
+}
+
+source_set("browser_tests") {
+  testonly = true
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+  sources = [ "update_notifier_browsertest.cc" ]
+  deps = [
+    ":update",
+    "//base",
+    "//base/test:test_support",
+    "//bhahma/components/version",
+    "//chrome/app:command_ids",
+    "//chrome/browser",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/browser/ui/toolbar",
+    "//chrome/test:test_support",
+    "//chrome/test/base:chrome_test_utils",
+    "//components/prefs",
+    "//content/test:test_support",
+    "//net:test_support",
+    "//services/network/public/cpp",
+    "//testing/gtest",
+  ]
+}

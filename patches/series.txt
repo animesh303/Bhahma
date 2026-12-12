@@ -24,3 +24,4 @@
 0021-sessions-bhahma-container-restore.patch
 0022-infobars-bhahma-account-mismatch.patch
 0023-side-panel-bhahma-aws-entry.patch
+0024-app-menu-bhahma-update-item.patch

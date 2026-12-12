@@ -1,0 +1,52 @@
+# Copyright 2026 The Bhahma Authors.
+#
+# bhahma://about (PKG-T1). Hook patch 0008 registers the config in
+# chrome/browser/ui/webui/chrome_web_ui_configs.cc.
+
+source_set("about") {
+  sources = [
+    "about_ui.cc",
+    "about_ui.h",
+  ]
+
+  public_deps = [
+    "//bhahma/components/url",
+    "//content/public/browser",
+  ]
+
+  deps = [
+    "//base",
+    "//base:i18n",
+    "//bhahma/browser/resources/about:resources",
+    "//bhahma/browser/update",
+    "//bhahma/components/version",
+    "//chrome/browser:browser_process",
+    "//chrome/browser/profiles:profile",
+    "//components/prefs",
+    "//content/public/common",
+    "//ui/webui",
+  ]
+}
+
+source_set("browser_tests") {
+  testonly = true
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+
+  sources = [ "about_browsertest.cc" ]
+
+  deps = [
+    ":about",
+    "//base",
+    "//bhahma/browser/update",
+    "//bhahma/components/url",
+    "//bhahma/components/version",
+    "//chrome/browser",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/test:test_support",
+    "//components/prefs",
+    "//content/public/browser",
+    "//content/test:test_support",
+    "//testing/gtest",
+    "//url",
+  ]
+}

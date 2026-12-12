@@ -1,0 +1,53 @@
+# Bhahma hook patch
+# Serves: PKG-T5, PKG-R5
+# Adds the "Update available: Bhahma <version>" app menu item (command
+# IDC_BHAHMA_UPDATE_AVAILABLE from 0012) when //bhahma/browser/update's
+# notifier has seen a newer release in the manifest. Nothing is installed.
+# Files:
+#   chrome/browser/ui/toolbar/BUILD.gn
+#   chrome/browser/ui/toolbar/app_menu_model.cc
+diff --git a/chrome/browser/ui/toolbar/BUILD.gn b/chrome/browser/ui/toolbar/BUILD.gn
+index be10612ca8e33880899a1b673ee9cd22a6de5a6f..b937ea164fada6cbe5ced4efe85a03114caf1983 100644
+--- a/chrome/browser/ui/toolbar/BUILD.gn
++++ b/chrome/browser/ui/toolbar/BUILD.gn
+@@ -108,6 +108,7 @@ source_set("impl") {
+   sources = []
+   deps = [
+     ":toolbar",
++    "//bhahma/browser/update",  # Bhahma hook (PKG-T5)
+     "//components/subscription_eligibility:tier_names",
+   ]
+ 
+diff --git a/chrome/browser/ui/toolbar/app_menu_model.cc b/chrome/browser/ui/toolbar/app_menu_model.cc
+index 5948689e73c2d41c2a2ed141cfdba1d6a76198e0..9ab838e1b1ba3be4483f738f480d5c528d99e0b2 100644
+--- a/chrome/browser/ui/toolbar/app_menu_model.cc
++++ b/chrome/browser/ui/toolbar/app_menu_model.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "chrome/browser/ui/toolbar/app_menu_model.h"
+ 
++#include "bhahma/browser/update/update_notifier.h"  // Bhahma hook (PKG-T5)
++
+ #include <algorithm>
+ #include <cmath>
+ #include <memory>
+@@ -2187,6 +2189,19 @@ void AppMenuModel::Build() {
+       has_scheduled_restart_item = AddScheduledRestartMenuItem();
+     }
+   }
++  // Bhahma hook (PKG-T5): a newer Bhahma release (no auto-update).
++  if (std::optional<std::u16string> title =
++          bhahma::update::GetUpdateMenuTitle()) {
++    AddSeparator(ui::SPACING_SEPARATOR);
++    AddItemWithIcon(IDC_BHAHMA_UPDATE_AVAILABLE, *title,
++                    ui::ImageModel::FromVectorIcon(
++                        features::IsRoundedIconsEnabled()
++                            ? kRocketLaunchIcon
++                            : kBrowserToolsUpdateChromeRefreshOldIcon,
++                        ui::kColorMenuIconOnEmphasizedBackground,
++                        kDefaultIconSize));
++    AddSeparator(ui::SPACING_SEPARATOR);
++  }
+ 
+   if (AddSafetyHubMenuItem() || AddGlobalErrorMenuItems() ||
+       AddDefaultBrowserMenuItems() || has_scheduled_restart_item) {

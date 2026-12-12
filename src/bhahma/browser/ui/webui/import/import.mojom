@@ -1,0 +1,36 @@
+// Copyright 2026 The Bhahma Authors.
+
+// bhahma://import, "Import from Google Chrome" (COMPAT-R6).
+module bhahma.import_page.mojom;
+
+struct Source {
+  // Opaque to the page; passed back to Import() and ListExtensions().
+  string id;
+  string name;
+};
+
+struct Extension {
+  string id;
+  string name;
+  // The extension's Chrome Web Store page (https).
+  string store_url;
+};
+
+struct ImportResult {
+  uint32 bookmarks;
+  uint32 history;
+  uint32 search_engines;
+  // One user-facing message per part that failed.
+  array<string> errors;
+};
+
+interface PageHandler {
+  // Chrome profiles found in Chrome's user data folder.
+  GetSources() => (array<Source> sources, string user_data_dir);
+  Import(string source_id, bool bookmarks, bool history, bool search_engines)
+      => (ImportResult result);
+  ListExtensions(string source_id) => (array<Extension> extensions);
+  // Opens the password manager's settings (its "Import passwords" button),
+  // since passwords come over by CSV (COMPAT-R6 AC2).
+  OpenPasswordImport();
+};

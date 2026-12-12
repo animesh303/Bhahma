@@ -11,9 +11,11 @@ test("bhahma_unittests") {
     "//bhahma/browser/autocomplete:unit_tests",
     "//bhahma/browser/aws:unit_tests",
     "//bhahma/browser/guardrails:unit_tests",
+    "//bhahma/browser/importer:unit_tests",
     "//bhahma/components/aws:unit_tests",
     "//bhahma/components/palette:unit_tests",
     "//bhahma/components/url:unit_tests",
+    "//bhahma/components/version:unit_tests",
   ]
 }
 
@@ -30,11 +32,14 @@ test("bhahma_browsertests") {
     "//bhahma/browser/guardrails:browser_tests",
     "//bhahma/browser/lean:browser_tests",
     "//bhahma/browser/nav:browser_tests",
+    "//bhahma/browser/update:browser_tests",
+    "//bhahma/browser/ui/webui/about:browser_tests",
     "//bhahma/browser/ui/webui/ntp:browser_tests",
     "//bhahma/browser/ui/views/focus_mode:browser_tests",
     "//bhahma/browser/ui/views/containers:browser_tests",
     "//bhahma/browser/ui/views/side_panel:browser_tests",
     "//bhahma/browser/ui/webui/aws_settings:browser_tests",
+    "//bhahma/browser/ui/webui/import:browser_tests",
     "//bhahma/browser/ui/views/mru_tabs:browser_tests",
     "//bhahma/browser/ui/views/palette:browser_tests",
     "//bhahma/browser/ui/views/toolbar:browser_tests",

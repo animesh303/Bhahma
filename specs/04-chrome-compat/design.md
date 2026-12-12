@@ -40,3 +40,10 @@ Branding is split by size:
 
 ## Default browser (R7)
 Supported by upstream `shell_integration` once the install_static constants are branded. There is no extra work beyond the installer registration done in PKG.
+
+## As built: import from Chrome (2026-12-12)
+- There is no import-dialog patch. Import has its own page, `bhahma://import` (`chrome://bhahma-import`, registered by 0008), which is also a palette result ("Import from Google Chrome").
+- `//bhahma/browser/importer:reader` finds the profiles in `Local State` and reads `Bookmarks`, the `History` `urls` table and `Web Data` `keywords` on the thread pool. The SQLite files are read from temp copies, so Chrome's files are never opened for writing. Only http(s), ftp and file bookmarks and http(s) history are taken. History older than 90 days is left out, because `AddPagesWithDetails` drops it, and the reported count must match what lands in history.
+- Bookmarks go to Other bookmarks › Imported from Chrome. History is added with the `SOURCE_OS_MIGRATION_IMPORTED` source. Only user-added search engines are taken (`prepopulate_id = 0`), and a keyword that already exists is skipped.
+- Passwords (AC2): the page explains Chrome's CSV export and opens `chrome://password-manager/settings`.
+- Tests use fixture profiles under a temp dir (`SetChromeUserDataDirForTesting`), never the real Chrome data.

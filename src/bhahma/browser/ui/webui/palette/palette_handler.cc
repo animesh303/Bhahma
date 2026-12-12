@@ -33,6 +33,7 @@
 #include "chrome/browser/ui/toolbar/toolbar_action_view_model.h"
 #include "chrome/browser/ui/toolbar/toolbar_actions_model.h"
 #include "chrome/browser/ui/webui/top_chrome/top_chrome_web_ui_controller.h"
+#include "bhahma/components/url/bhahma_scheme.h"
 #include "chrome/browser/ui/side_panel/side_panel_entry.h"
 #include "chrome/browser/ui/side_panel/side_panel_registry.h"
 #include "chrome/browser/ui/side_panel/side_panel_ui.h"
@@ -93,6 +94,8 @@ constexpr std::string_view kAwsRegionPrefix = "aws-region:";
 constexpr std::string_view kAwsConsolePrefix = "aws-console:";
 // PANEL-R1: opens (or closes) the AWS side panel.
 constexpr std::string_view kAwsPanelId = "aws-panel";
+// COMPAT-R6: bhahma://import.
+constexpr std::string_view kImportId = "bhahma-import";
 // An ARN is what the user pasted: it outranks everything.
 constexpr int kArnScore = 100000;
 
@@ -348,6 +351,9 @@ std::vector<mojom::ResultPtr> PaletteHandler::Collect(
     }
   }
 
+  collector.Add(mojom::ResultKind::kSetting, std::string(kImportId),
+                u"Import from Google Chrome", u"Bookmarks, history, search engines",
+                u"import chrome bookmarks history passwords extensions");
   for (const SettingEntry& setting : GetSettings()) {
     collector.Add(mojom::ResultKind::kSetting,
                   base::StrCat({kSettingPrefix, setting.sub_page}),
@@ -507,6 +513,8 @@ void PaletteHandler::Activate(const std::string& id) {
         return;
       }
     }
+  } else if (rest == kImportId) {
+    ShowSingletonTab(browser, GURL(kImportURL));
   } else if (base::StartsWith(rest, kSettingPrefix)) {
     std::string_view sub_page = rest.substr(kSettingPrefix.size());
     for (const SettingEntry& setting : GetSettings()) {

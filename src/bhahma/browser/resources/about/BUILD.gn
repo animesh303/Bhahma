@@ -1,0 +1,20 @@
+# Copyright 2026 The Bhahma Authors.
+#
+# Front end of bhahma://about (PKG-T1): a static page, filled in by the
+# WebUI's strings. The pak is added to resources.pak by hook patch 0008 in
+# chrome/chrome_paks.gni.
+
+import("//ui/webui/resources/tools/build_webui.gni")
+
+build_webui("build") {
+  grd_prefix = "bhahma_about"
+  grit_output_dir = "$root_gen_dir/bhahma"
+
+  static_files = [
+    "about.css",
+    "about.html",
+  ]
+
+  ts_files = [ "about.ts" ]
+
+}

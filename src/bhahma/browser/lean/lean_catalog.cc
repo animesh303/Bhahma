@@ -129,6 +129,22 @@ std::vector<LeanItem> BuildCatalog() {
       .default_value = 0,
   });
 
+  // PKG-R5: the daily "Update available" check. One small GET a day, and
+  // only in builds with a release manifest URL (none in dev builds).
+  items.push_back({
+      .id = "update_check",
+      .requirement = "PKG-R5",
+      .label = "Check for updates",
+      .cost_note = "Fetches a small release file once a day to show "
+                   "\"Update available\" in the menu. Never installs "
+                   "anything.",
+      .kind = Kind::kPref,
+      .scope = Scope::kLocalState,
+      .pref_name = "bhahma.update.check_enabled",
+      .value_type = ValueType::kBool,
+      .default_value = 1,
+  });
+
   // LEAN-R5: no on-device AI or prediction model downloads.
   items.push_back({
       .id = "on_device_ai_model",

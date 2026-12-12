@@ -1,0 +1,47 @@
+/* Copyright 2026 The Bhahma Authors. */
+
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+}
+
+main {
+  margin: 48px auto;
+  max-width: 560px;
+  padding: 0 16px;
+}
+
+h1 {
+  font-size: 28px;
+  font-weight: 600;
+  margin: 0 0 16px;
+}
+
+dl {
+  display: grid;
+  gap: 6px 16px;
+  grid-template-columns: max-content 1fr;
+  margin: 0 0 20px;
+}
+
+dt {
+  color: GrayText;
+}
+
+dd {
+  font-family: ui-monospace, monospace;
+  margin: 0;
+}
+
+.update-only {
+  display: none;
+}
+
+body[data-update='available'] .update-only {
+  display: block;
+}
+
+.note {
+  color: GrayText;
+  font-size: 13px;
+}

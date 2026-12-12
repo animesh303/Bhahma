@@ -2,6 +2,13 @@
 
 Newest first. Every scope or requirement change gets an entry with the affected IDs.
 
+## 2026-12-12 (batch 6)
+- COMPAT-R6 / COMPAT-T5: import has its own page, bhahma://import (also a palette result), instead of a patch to Chromium's import dialog. History older than 90 days is not imported, because Chromium's history drops it, and the count shown must match what lands.
+- PKG-R3 / PKG-T1: the Chromium version resource is not changed (no 0070 patch), so the user agent and extension version checks keep Chromium's version. Bhahma's version appears on bhahma://about.
+- PKG-R5 / PKG-T5: the notifier is one object per process, created with the first window, not a KeyedService. The menu item is patch 0024 (not 0071). The off switch is the lean catalog item `update_check` (default on; dev builds have no manifest URL, so no traffic).
+- PKG-R2 / PKG-T3: bhahma.cmd also redirects TEMP/TMP and grants the sandbox's app-package SIDs read access on App\ on first run; without that the browser crashed when unzipped on D:.
+- Known flake: ComponentExtensionsBrowserTest.LinkifyPerf can time out under full-suite load (passes alone in 3-25 s).
+
 ## 2026-12-12 (batch 5)
 - PANEL-R1 / PANEL-T1: the entry hook is patch 0023 (side_panel_entry_id.h and BrowserWindowFeatures), not `SidePanelUtil::PopulateGlobalEntries`, which Chromium 160 no longer has. Its action item comes from patch 0012. The panel's view is never cached, so closing or replacing it kills its processes.
 - PANEL-R2 / PANEL-T3: `--profile` in the typed command is rejected; the panel's profile selector sets `AWS_PROFILE`. One CLI command runs at a time.

@@ -403,8 +403,10 @@ IN_PROC_BROWSER_TEST_F(PaletteExtensionsBrowserTest, OpensPopup) {
   ASSERT_TRUE(extension);
   ASSERT_TRUE(base::test::RunUntil([&] { return ActionsReady(); }));
   OpenPalette();
-  const mojom::Result* result = Find(
-      Query("wombat"), mojom::ResultKind::kExtension, "Wombat Notes");
+  // Keep the results alive: Find() points into them.
+  const std::vector<mojom::ResultPtr> results = Query("wombat");
+  const mojom::Result* result =
+      Find(results, mojom::ResultKind::kExtension, "Wombat Notes");
   ASSERT_TRUE(result);
   const std::string id = result->id;
   handler()->Activate(id);

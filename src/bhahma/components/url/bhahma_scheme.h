@@ -29,6 +29,13 @@ inline constexpr char kArnURL[] = "chrome://bhahma-arn/";
 // and console guard diagnostics.
 inline constexpr char kSettingsHost[] = "bhahma-settings";
 inline constexpr char kSettingsAwsURL[] = "chrome://bhahma-settings/aws";
+// COMPAT-R6: bhahma://import.
+inline constexpr char kImportHost[] = "bhahma-import";
+inline constexpr char kImportURL[] = "chrome://bhahma-import/";
+
+// PKG-R3: bhahma://about.
+inline constexpr char kAboutHost[] = "bhahma-about";
+inline constexpr char kAboutURL[] = "chrome://bhahma-about/";
 
 // Maps typed text such as "bhahma://performance", "BHAHMA:performance/x?y" or
 // "bhahma://performance#z" to "chrome://bhahma-performance/x?y" (and so on).

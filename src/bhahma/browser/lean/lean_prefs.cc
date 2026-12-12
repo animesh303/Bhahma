@@ -6,6 +6,7 @@
 
 #include "base/logging.h"
 #include "base/values.h"
+#include "bhahma/browser/update/update_prefs.h"
 #include "components/prefs/pref_registry_simple.h"
 #include "components/prefs/pref_service.h"
 #include "components/prefs/pref_store.h"
@@ -68,6 +69,7 @@ void RegisterLocalStatePrefs(PrefRegistrySimple* registry) {
   registry->RegisterDictionaryPref(kFeatureChoicesPref);
   registry->RegisterIntegerPref(kDiscardAfterMinutesPref,
                                 kDefaultDiscardAfterMinutes);
+  update::RegisterLocalStatePrefs(registry);
 }
 
 void RegisterProfilePrefs(PrefRegistrySimple* registry) {

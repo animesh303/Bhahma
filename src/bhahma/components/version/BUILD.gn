@@ -1,0 +1,32 @@
+# Copyright 2026 The Bhahma Authors.
+#
+# Bhahma's version (PKG-T1): //chrome/VERSION's major.minor plus BHAHMA_BUILD
+# and BHAHMA_PATCH from //bhahma/VERSION.
+
+import("//build/util/process_version.gni")
+
+process_version("values") {
+  template_file = "bhahma_version_values.h.in"
+  sources = [
+    "//bhahma/VERSION",
+    "//chrome/VERSION",
+  ]
+  output = "$target_gen_dir/bhahma_version_values.h"
+}
+
+source_set("version") {
+  sources = [
+    "bhahma_version.cc",
+    "bhahma_version.h",
+  ]
+  deps = [ ":values" ]
+}
+
+source_set("unit_tests") {
+  testonly = true
+  sources = [ "bhahma_version_unittest.cc" ]
+  deps = [
+    ":version",
+    "//testing/gtest",
+  ]
+}

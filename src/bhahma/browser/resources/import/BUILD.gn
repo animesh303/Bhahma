@@ -1,0 +1,28 @@
+# Copyright 2026 The Bhahma Authors.
+#
+# Front end of bhahma://import (COMPAT-T5). The pak is added to resources.pak
+# by hook patch 0008 in chrome/chrome_paks.gni.
+
+import("//ui/webui/resources/tools/build_webui.gni")
+
+build_webui("build") {
+  grd_prefix = "bhahma_import"
+  grit_output_dir = "$root_gen_dir/bhahma"
+
+  mojo_files_deps = [ "//bhahma/browser/ui/webui/import:mojom_ts__generator" ]
+  mojo_files =
+      [ "$root_gen_dir/bhahma/browser/ui/webui/import/import.mojom-webui.ts" ]
+
+  static_files = [
+    "import.css",
+    "import.html",
+  ]
+  ts_files = [ "import.ts" ]
+
+  ts_deps = [
+    "//ui/webui/resources/js:build_ts",
+    "//ui/webui/resources/mojo:build_ts",
+  ]
+
+  webui_context_type = "trusted"
+}

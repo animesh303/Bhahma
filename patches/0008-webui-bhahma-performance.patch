@@ -1,10 +1,11 @@
 # Bhahma hook patch
-# Serves: LEAN-T6, NAV-T6, NAV-T8, PAL-T7, LEAN-R9, NAV-R5, NAV-R7, PAL-R7, CONT-T10, CONT-R7, PANEL-T2, PANEL-R1
+# Serves: LEAN-T6, NAV-T6, NAV-T8, PAL-T7, LEAN-R9, NAV-R5, NAV-R7, PAL-R7, CONT-T10, CONT-R7, PANEL-T2, PANEL-R1, COMPAT-T5, COMPAT-R6, PKG-T1, PKG-R3
 # Registers Bhahma's WebUI pages: bhahma://performance (served as
 # chrome://bhahma-performance), the command palette (chrome://bhahma-palette),
 # the local new tab page (chrome://bhahma-ntp) and the ARN redirect
 # (chrome://bhahma-arn), bhahma://settings/aws (chrome://bhahma-settings) and the
-# AWS side panel (chrome://bhahma-aws-panel): their WebUI configs, Mojo PageHandler binders, paks in
+# AWS side panel (chrome://bhahma-aws-panel) and bhahma://import
+# (chrome://bhahma-import): their WebUI configs, Mojo PageHandler binders, paks in
 # resources.pak, and grit resource id ranges.
 # Files:
 #   chrome/browser/BUILD.gn
@@ -14,10 +15,10 @@
 #   chrome/chrome_paks.gni
 #   tools/gritsettings/resource_ids.spec
 diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
-index b2a20a729e8ccc1cb85e9fa0391d15e8dc605d47..ec27b21224a9d0becf70e7397a89954915c3563c 100644
+index b2a20a729e8ccc1cb85e9fa0391d15e8dc605d47..dff18647fb54900c186e9c3cf0b23ac3ef29369f 100644
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -511,6 +511,12 @@ if (!is_android) {
+@@ -511,6 +511,14 @@ if (!is_android) {
      sources = [ "chrome_browser_interface_binders_webui_parts_desktop.cc" ]
      deps = [
        ":chrome_browser_interface_binders_webui_parts",
@@ -27,14 +28,16 @@ index b2a20a729e8ccc1cb85e9fa0391d15e8dc605d47..ec27b21224a9d0becf70e7397a899549
 +      "//bhahma/browser/ui/webui/performance",  # Bhahma hook (LEAN-T6)
 +      "//bhahma/browser/ui/webui/aws_settings",  # Bhahma hook (CONT-T10)
 +      "//bhahma/browser/ui/webui/aws_panel",  # Bhahma hook (PANEL-T2)
++      "//bhahma/browser/ui/webui/import",  # Bhahma hook (COMPAT-T5)
++      "//bhahma/browser/ui/webui/about",  # Bhahma hook (PKG-T1)
        "//base",
        "//chrome/browser/actor/ui:actor_overlay",
        "//chrome/browser/contextual_cueing/internals",
 diff --git a/chrome/browser/chrome_browser_interface_binders_webui_parts_desktop.cc b/chrome/browser/chrome_browser_interface_binders_webui_parts_desktop.cc
-index 439abdc68229f5e7df3af77777409542325361a7..17104f5995a78c80c13c038ef1699c425b65e675 100644
+index 439abdc68229f5e7df3af77777409542325361a7..995379bfea53f063204a5eefe3b56de07fd30854 100644
 --- a/chrome/browser/chrome_browser_interface_binders_webui_parts_desktop.cc
 +++ b/chrome/browser/chrome_browser_interface_binders_webui_parts_desktop.cc
-@@ -4,6 +4,17 @@
+@@ -4,6 +4,19 @@
  
  #include <memory>
  
@@ -48,11 +51,13 @@ index 439abdc68229f5e7df3af77777409542325361a7..17104f5995a78c80c13c038ef1699c42
 +#include "bhahma/browser/ui/webui/aws_settings/aws_settings_ui.h"  // Bhahma hook (CONT-T10)
 +#include "bhahma/browser/ui/webui/aws_panel/aws_panel.mojom.h"  // Bhahma hook (PANEL-T2)
 +#include "bhahma/browser/ui/webui/aws_panel/aws_panel_ui.h"  // Bhahma hook (PANEL-T2)
++#include "bhahma/browser/ui/webui/import/import.mojom.h"  // Bhahma hook (COMPAT-T5)
++#include "bhahma/browser/ui/webui/import/import_ui.h"  // Bhahma hook (COMPAT-T5)
 +
  #include "base/feature_list.h"
  #include "base/functional/bind.h"
  #include "chrome/browser/actor/ui/actor_overlay_ui.h"
-@@ -216,6 +227,21 @@ void BindMetricsReporterService(
+@@ -216,6 +229,24 @@ void BindMetricsReporterService(
  void PopulateChromeWebUIFrameBindersPartsDesktop(
      mojo::BinderMapWithContext<content::RenderFrameHost*>* map,
      content::RenderFrameHost* render_frame_host) {
@@ -65,6 +70,9 @@ index 439abdc68229f5e7df3af77777409542325361a7..17104f5995a78c80c13c038ef1699c42
 +  // Bhahma hook (PANEL-T2): the AWS side panel.
 +  RegisterWebUIControllerInterfaceBinder<bhahma::aws_panel::mojom::PageHandler,
 +                                         bhahma::AwsPanelUI>(map);
++  // Bhahma hook (COMPAT-T5): bhahma://import.
++  RegisterWebUIControllerInterfaceBinder<bhahma::import_page::mojom::PageHandler,
++                                         bhahma::ImportUI>(map);
 +  // Bhahma hook (NAV-T6): the Ctrl+K command palette.
 +  RegisterWebUIControllerInterfaceBinder<bhahma::palette::mojom::PageHandler,
 +                                         bhahma::PaletteUI>(map);
@@ -75,10 +83,10 @@ index 439abdc68229f5e7df3af77777409542325361a7..17104f5995a78c80c13c038ef1699c42
        search_engine_choice::mojom::PageHandlerFactory, SearchEngineChoiceUI>(
        map);
 diff --git a/chrome/browser/ui/webui/BUILD.gn b/chrome/browser/ui/webui/BUILD.gn
-index 18acd1f5e577f151c167e20f968e49c72de33cbd..590b278d5aad240fba8f9e2d9d0844ed6f2f755a 100644
+index 18acd1f5e577f151c167e20f968e49c72de33cbd..192ed1e3f6d87de3c040c9ee9ed0c6b1413a9f59 100644
 --- a/chrome/browser/ui/webui/BUILD.gn
 +++ b/chrome/browser/ui/webui/BUILD.gn
-@@ -46,6 +46,12 @@ source_set("configs") {
+@@ -46,6 +46,14 @@ source_set("configs") {
    deps = [
      ":gcm_internals_ui",
      ":net_export_ui",
@@ -88,14 +96,16 @@ index 18acd1f5e577f151c167e20f968e49c72de33cbd..590b278d5aad240fba8f9e2d9d0844ed
 +    "//bhahma/browser/ui/webui/performance",  # Bhahma hook (LEAN-T6)
 +    "//bhahma/browser/ui/webui/aws_settings",  # Bhahma hook (CONT-T10)
 +    "//bhahma/browser/ui/webui/aws_panel",  # Bhahma hook (PANEL-T2)
++    "//bhahma/browser/ui/webui/import",  # Bhahma hook (COMPAT-T5)
++    "//bhahma/browser/ui/webui/about",  # Bhahma hook (PKG-T1)
      ":ntp_tiles_internals_ui",
      ":signin_internals_ui",
      ":webui",
 diff --git a/chrome/browser/ui/webui/chrome_web_ui_configs.cc b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
-index 85d248f624c1b85a8b153a50911fa3b46752b014..4e174058549d017671f53eba02c2bf8a3883a4f0 100644
+index 85d248f624c1b85a8b153a50911fa3b46752b014..d474164a1c414fd534491dce8edf72389ff84084 100644
 --- a/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 +++ b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
-@@ -4,6 +4,13 @@
+@@ -4,6 +4,15 @@
  
  #include "chrome/browser/ui/webui/chrome_web_ui_configs.h"
  
@@ -105,11 +115,13 @@ index 85d248f624c1b85a8b153a50911fa3b46752b014..4e174058549d017671f53eba02c2bf8a
 +#include "bhahma/browser/ui/webui/performance/performance_ui.h"  // Bhahma hook (LEAN-T6)
 +#include "bhahma/browser/ui/webui/aws_settings/aws_settings_ui.h"  // Bhahma hook (CONT-T10)
 +#include "bhahma/browser/ui/webui/aws_panel/aws_panel_ui.h"  // Bhahma hook (PANEL-T2)
++#include "bhahma/browser/ui/webui/about/about_ui.h"  // Bhahma hook (PKG-T1)
++#include "bhahma/browser/ui/webui/import/import_ui.h"  // Bhahma hook (COMPAT-T5)
 +
  #include "build/android_buildflags.h"
  #include "build/branding_buildflags.h"
  #include "build/build_config.h"
-@@ -265,6 +272,18 @@ void RegisterChromeWebUIConfigs() {
+@@ -265,6 +274,22 @@ void RegisterChromeWebUIConfigs() {
  #endif  // BUILDFLAG(IS_CHROMEOS)
  
    auto& map = content::WebUIConfigMap::GetInstance();
@@ -119,6 +131,10 @@ index 85d248f624c1b85a8b153a50911fa3b46752b014..4e174058549d017671f53eba02c2bf8a
 +  map.AddWebUIConfig(std::make_unique<bhahma::AwsSettingsUIConfig>());
 +  // Bhahma hook (PANEL-T2): the AWS side panel.
 +  map.AddWebUIConfig(std::make_unique<bhahma::AwsPanelUIConfig>());
++  // Bhahma hook (COMPAT-T5): bhahma://import.
++  map.AddWebUIConfig(std::make_unique<bhahma::ImportUIConfig>());
++  // Bhahma hook (PKG-T1): bhahma://about.
++  map.AddWebUIConfig(std::make_unique<bhahma::AboutUIConfig>());
 +  // Bhahma hook (NAV-T6): the Ctrl+K command palette.
 +  map.AddWebUIConfig(std::make_unique<bhahma::PaletteUIConfig>());
 +  // Bhahma hook (NAV-T8): the local new tab page.
@@ -129,10 +145,10 @@ index 85d248f624c1b85a8b153a50911fa3b46752b014..4e174058549d017671f53eba02c2bf8a
    map.AddWebUIConfig(std::make_unique<AutofillInternalsUIConfig>());
    map.AddWebUIConfig(std::make_unique<BluetoothInternalsUIConfig>());
 diff --git a/chrome/chrome_paks.gni b/chrome/chrome_paks.gni
-index d3e76c19e5ab08552f1ce216ca24b59bf43c230b..d0588041ab67a0d929b23eebd8ff6696770f4f2d 100644
+index d3e76c19e5ab08552f1ce216ca24b59bf43c230b..c22370ca793e897ed6f31750dd2a18222b3d941c 100644
 --- a/chrome/chrome_paks.gni
 +++ b/chrome/chrome_paks.gni
-@@ -144,6 +144,11 @@ template("chrome_extra_paks") {
+@@ -144,6 +144,13 @@ template("chrome_extra_paks") {
      output = "${invoker.output_dir}/resources.pak"
      sources = [
        "$root_gen_dir/base/tracing/protos/tracing_proto_resources.pak",
@@ -141,10 +157,12 @@ index d3e76c19e5ab08552f1ce216ca24b59bf43c230b..d0588041ab67a0d929b23eebd8ff6696
 +      "$root_gen_dir/bhahma/bhahma_performance_resources.pak",  # Bhahma hook (LEAN-T6)
 +      "$root_gen_dir/bhahma/bhahma_aws_settings_resources.pak",  # Bhahma hook (CONT-T10)
 +      "$root_gen_dir/bhahma/bhahma_aws_panel_resources.pak",  # Bhahma hook (PANEL-T2)
++      "$root_gen_dir/bhahma/bhahma_import_resources.pak",  # Bhahma hook (COMPAT-T5)
++      "$root_gen_dir/bhahma/bhahma_about_resources.pak",  # Bhahma hook (PKG-T1)
        "$root_gen_dir/chrome/browser/glic/resources/glic_browser_resources.pak",
        "$root_gen_dir/chrome/browser_resources.pak",
        "$root_gen_dir/chrome/chrome_unscaled_resources.pak",
-@@ -193,6 +198,11 @@ template("chrome_extra_paks") {
+@@ -193,6 +200,13 @@ template("chrome_extra_paks") {
  
      deps = [
        "//base/tracing/protos:chrome_track_event_resources",
@@ -153,14 +171,16 @@ index d3e76c19e5ab08552f1ce216ca24b59bf43c230b..d0588041ab67a0d929b23eebd8ff6696
 +      "//bhahma/browser/resources/performance:resources",  # Bhahma hook (LEAN-T6)
 +      "//bhahma/browser/resources/aws_settings:resources",  # Bhahma hook (CONT-T10)
 +      "//bhahma/browser/resources/aws_panel:resources",  # Bhahma hook (PANEL-T2)
++      "//bhahma/browser/resources/import:resources",  # Bhahma hook (COMPAT-T5)
++      "//bhahma/browser/resources/about:resources",  # Bhahma hook (PKG-T1)
        "//chrome/app/theme:chrome_unscaled_resources",
        "//chrome/browser:resources",
        "//chrome/browser/glic/resources:browser_resources",
 diff --git a/tools/gritsettings/resource_ids.spec b/tools/gritsettings/resource_ids.spec
-index babc605a472a3c141af803d0d23dd67e1a35a7e2..8c3ad9366f7974e526062e748daca5429fcf6360 100644
+index babc605a472a3c141af803d0d23dd67e1a35a7e2..9c535a2c7d9029dec65f87b5ac796cf0b8ef8701 100644
 --- a/tools/gritsettings/resource_ids.spec
 +++ b/tools/gritsettings/resource_ids.spec
-@@ -1818,6 +1818,28 @@
+@@ -1818,6 +1818,36 @@
      "includes": [10140],
    },
  
@@ -184,6 +204,14 @@ index babc605a472a3c141af803d0d23dd67e1a35a7e2..8c3ad9366f7974e526062e748daca542
 +  "<(SHARED_INTERMEDIATE_DIR)/bhahma/browser/resources/aws_panel/resources.grd": {
 +    "META": {"sizes": {"includes": [20]}},
 +    "includes": [10320],
++  },
++  "<(SHARED_INTERMEDIATE_DIR)/bhahma/browser/resources/import/resources.grd": {
++    "META": {"sizes": {"includes": [20]}},
++    "includes": [10340],
++  },
++  "<(SHARED_INTERMEDIATE_DIR)/bhahma/browser/resources/about/resources.grd": {
++    "META": {"sizes": {"includes": [10]}},
++    "includes": [10360],
 +  },
 +
    "<(SHARED_INTERMEDIATE_DIR)/THIS_IS_A_PLACEHOLDER.grd": {
