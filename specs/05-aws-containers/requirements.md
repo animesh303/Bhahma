@@ -51,6 +51,7 @@ Every container tab SHALL show:
 
 - AC1: The region comes from the console URL (subdomain `<region>.console.aws.amazon.com` or the `region=` query) and updates when you navigate.
 - AC2: The chip is readable by screen readers through its accessible name.
+- AC3: A container tab's title in the tab rail and strip starts with its profile ("<profile> · <page title>"), so consoles with the same page title can be told apart.
 
 ### CONT-R7 Container management
 WHERE AWS mode is on, `bhahma://settings/aws` SHALL list the containers. For each one the user can clear its data, change its colour or delete it. "Delete" removes the container's storage partition from disk.
@@ -59,3 +60,10 @@ WHERE AWS mode is on, `bhahma://settings/aws` SHALL list the containers. For eac
 ### CONT-R8 Isolation fallback
 IF the isolation spike (CONT-T1) shows that per-tab storage partitions cannot meet CONT-R3 AC2/AC3 THEN containers SHALL be implemented as lightweight per-profile browser windows, one Chrome profile per AWS profile, created on demand. CONT-R5 to CONT-R7 behave the same.
 - AC1: The decision is recorded in design.md and CHANGELOG.
+
+### CONT-R9 Access portal sign-in
+WHERE AWS mode is on, WHEN a console opened from the AWS access portal (IAM Identity Center) in a normal tab is about to sign in THEN the browser SHALL open that sign-in in a container for the portal's account and role instead, with no AWS CLI profile needed.
+- AC1: The portal console link (`*.awsapps.com` or `*.app.aws`, with `account_id` and `role_name`) names the role. The federation sign-in link (`signin.aws.amazon.com/federation?Action=login&SigninToken=…`) is stopped before its request is sent, and the same link opens in the role's container. The one-time token is used once, in the container, and the portal tab closes.
+- AC2: Each account and role gets its own container, so several stay signed in together. A CLI profile with the same account and role shares its container. Otherwise the container is named `<account>/<role>` and its band, chip and guardrails use that account and role.
+- AC3: Bhahma never stores the token or the portal's own sign-in.
+- AC4: With AWS mode off, or in a container tab, the portal works as in any browser.

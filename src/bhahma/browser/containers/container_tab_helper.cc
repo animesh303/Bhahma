@@ -6,6 +6,7 @@
 
 #include "bhahma/browser/aws/aws_profile_service_factory.h"
 #include "bhahma/browser/containers/container_service.h"
+#include "bhahma/browser/containers/portal_signin.h"
 #include "bhahma/browser/autocomplete/aws_suggestions.h"
 #include "bhahma/browser/guardrails/account_mismatch.h"
 #include "bhahma/browser/guardrails/console_guard.h"
@@ -63,6 +64,15 @@ void ContainerTabHelper::Update() {
             profiles->FindProfile(container->profile)) {
       aws_profile_ = *found;
       env_ = guardrails::ClassifyProfile(*found, *profile->GetPrefs());
+    }
+  }
+  if (container && !aws_profile_) {
+    // A container opened from the AWS access portal has no CLI profile; its
+    // name holds the account and role (CONT-R9).
+    if (std::optional<aws::AwsProfile> portal =
+            PortalProfileFromName(container->profile)) {
+      aws_profile_ = std::move(*portal);
+      env_ = guardrails::ClassifyProfile(*aws_profile_, *profile->GetPrefs());
     }
   }
 

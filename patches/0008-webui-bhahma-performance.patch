@@ -1,5 +1,5 @@
 # Bhahma hook patch
-# Serves: LEAN-T6, NAV-T6, NAV-T8, PAL-T7, LEAN-R9, NAV-R5, NAV-R7, PAL-R7, CONT-T10, CONT-R7, PANEL-T2, PANEL-R1, COMPAT-T5, COMPAT-R6, PKG-T1, PKG-R3
+# Serves: LEAN-T6, NAV-T6, NAV-T8, PAL-T7, LEAN-R9, NAV-R5, NAV-R7, PAL-R7, CONT-T10, CONT-R7, PANEL-T2, PANEL-R1, COMPAT-T5, COMPAT-R6, PKG-T1, PKG-R3, CONT-T11, CONT-R9
 # Registers Bhahma's WebUI pages: bhahma://performance (served as
 # chrome://bhahma-performance), the command palette (chrome://bhahma-palette),
 # the local new tab page (chrome://bhahma-ntp) and the ARN redirect
@@ -15,7 +15,7 @@
 #   chrome/chrome_paks.gni
 #   tools/gritsettings/resource_ids.spec
 diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
-index b2a20a729e8ccc1cb85e9fa0391d15e8dc605d47..dff18647fb54900c186e9c3cf0b23ac3ef29369f 100644
+index b2a20a729e8ccc1cb85e9fa0391d15e8dc605d47..695a1ee1f9056c2a758c7c7a3b3bc0f5e8e12686 100644
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
 @@ -511,6 +511,14 @@ if (!is_android) {
@@ -33,6 +33,14 @@ index b2a20a729e8ccc1cb85e9fa0391d15e8dc605d47..dff18647fb54900c186e9c3cf0b23ac3
        "//base",
        "//chrome/browser/actor/ui:actor_overlay",
        "//chrome/browser/contextual_cueing/internals",
+@@ -1048,6 +1056,7 @@ source_set("core") {
+   }
+ 
+   deps = [
++    "//bhahma/browser/containers",  # Bhahma hook (CONT-T11)
+     ":active_use_util",
+     ":after_startup_task_utils",
+     ":bad_message",
 diff --git a/chrome/browser/chrome_browser_interface_binders_webui_parts_desktop.cc b/chrome/browser/chrome_browser_interface_binders_webui_parts_desktop.cc
 index 439abdc68229f5e7df3af77777409542325361a7..995379bfea53f063204a5eefe3b56de07fd30854 100644
 --- a/chrome/browser/chrome_browser_interface_binders_webui_parts_desktop.cc

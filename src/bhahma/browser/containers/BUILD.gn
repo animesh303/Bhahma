@@ -16,6 +16,8 @@ source_set("containers") {
     "container_session.h",
     "container_tab_helper.cc",
     "container_tab_helper.h",
+    "portal_signin.cc",
+    "portal_signin.h",
   ]
   public_deps = [
     "//base",
@@ -41,6 +43,7 @@ source_set("containers") {
     "//chrome/browser/ui/tabs:tab_strip",
     "//components/prefs",
     "//components/sessions",
+    "//components/tabs:public",
     "//net",
     "//services/network/public/cpp",
     "//third_party/blink/public/common",
@@ -55,6 +58,7 @@ source_set("browser_tests") {
     "console_signin_browsertest.cc",
     "containers_browsertest.cc",
     "containers_restore_browsertest.cc",
+    "portal_signin_browsertest.cc",
   ]
   data_deps = [ "//bhahma/browser/aws:fake_aws" ]
   deps = [
@@ -63,7 +67,9 @@ source_set("browser_tests") {
     "//chrome/app:command_ids",
     "//bhahma/browser/aws:aws_mode",
     "//bhahma/browser/guardrails",
+    "//bhahma/browser/ui/views/containers",
     "//chrome/browser",
+    "//components/tabs:public",
     "//bhahma/browser/aws:cli_runner",
     "//chrome/browser/profiles:profile",
     "//chrome/browser/resource_coordinator",

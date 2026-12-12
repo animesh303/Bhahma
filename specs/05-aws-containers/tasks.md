@@ -40,3 +40,7 @@ Build a throwaway browser test that opens a tab in a fixed partition, navigates 
 ### CONT-T10 Build container management in bhahma://settings/aws
 - Satisfies: CONT-R7
 - Proof: A browser test where deleting a container removes its partition dir.
+
+### CONT-T11 Open access portal sign-ins in containers; label container tabs
+- Satisfies: CONT-R9, CONT-R6
+- Proof: PortalSignInBrowserTest (portal, federation endpoint and console on a local HTTPS server: two roles in two containers, token used once, portal tab closed, AWS mode off leaves it alone) and PortalSignInTest.ParsesPortalLinks; the title label is checked in the same browser test.

@@ -4,6 +4,7 @@
 
 #include <algorithm>
 
+#include "base/strings/utf_string_conversions.h"
 #include "bhahma/browser/containers/container_identity.h"
 #include "cc/paint/paint_flags.h"
 #include "components/tabs/public/tab_interface.h"
@@ -33,6 +34,20 @@ std::optional<SkColor> ContainerBandColor(const tabs::TabInterface* tab,
     return std::nullopt;
   }
   return identity->BandFor(active);
+}
+
+std::u16string ContainerTabTitle(const tabs::TabInterface* tab,
+                                 std::u16string title) {
+  if (!tab) {
+    return title;
+  }
+  std::optional<containers::ContainerIdentity> identity =
+      containers::IdentityForContents(
+          const_cast<tabs::TabInterface*>(tab)->GetContents());
+  if (!identity || identity->profile.empty()) {
+    return title;
+  }
+  return base::UTF8ToUTF16(identity->profile) + u" \u00b7 " + title;
 }
 
 void PaintContainerBand(gfx::Canvas* canvas,

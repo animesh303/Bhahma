@@ -2,7 +2,8 @@
 # Serves: CONT-T9, CONT-R6, GUARD-R2
 # Paints the container colour band on the horizontal Tab and the vertical
 # TabView after their background (red or amber on the active tab for prod or
-# staging). Normal tabs paint nothing.
+# staging). Normal tabs paint nothing. Both also lead a container tab's title
+# with its profile (CONT-R6 AC3, bhahma::ContainerTabTitle).
 # Files:
 #   chrome/browser/ui/views/tabs/BUILD.gn
 #   chrome/browser/ui/views/tabs/common/BUILD.gn
@@ -33,7 +34,7 @@ index 6a7c53b7850fd50bc8b69d560c3dc8b7c85a5f90..609af3d953c5ad73c90ce0c5c67574ec
      "//chrome/app/theme:theme_resources",
      "//chrome/browser:primitives",
 diff --git a/chrome/browser/ui/views/tabs/common/tab_view.cc b/chrome/browser/ui/views/tabs/common/tab_view.cc
-index 4ca301b87ed4379bc33ae5e06814dee826df6b95..38cb3e5d7e19ef86fd0ae80540f765e804f10a30 100644
+index 4ca301b87ed4379bc33ae5e06814dee826df6b95..6b66fbf08b74d29c5418e94188b1d4879e58c01a 100644
 --- a/chrome/browser/ui/views/tabs/common/tab_view.cc
 +++ b/chrome/browser/ui/views/tabs/common/tab_view.cc
 @@ -4,6 +4,8 @@
@@ -56,8 +57,17 @@ index 4ca301b87ed4379bc33ae5e06814dee826df6b95..38cb3e5d7e19ef86fd0ae80540f765e8
  
    views::View::OnPaint(canvas);
  }
+@@ -1265,6 +1271,8 @@ void TabView::UpdateTitle(std::u16string title,
+   } else {
+     title = WindowMetadataController::FormatTitleForDisplay(title);
+   }
++  // Bhahma hook (CONT-R6 AC3): container tabs lead with their profile.
++  title = bhahma::ContainerTabTitle(GetTabInterface(), std::move(title));
+   title_->SetText(title);
+ }
+ 
 diff --git a/chrome/browser/ui/views/tabs/tab.cc b/chrome/browser/ui/views/tabs/tab.cc
-index 85352d10bf7034a2dcce5fa5b1a596ae9a800a0c..2222240d8a41366d3690125a041f8c90ff293908 100644
+index 85352d10bf7034a2dcce5fa5b1a596ae9a800a0c..4ab8c41c81f61246cc1f3ebfd0cef67ddfedd09d 100644
 --- a/chrome/browser/ui/views/tabs/tab.cc
 +++ b/chrome/browser/ui/views/tabs/tab.cc
 @@ -4,6 +4,8 @@
@@ -79,3 +89,12 @@ index 85352d10bf7034a2dcce5fa5b1a596ae9a800a0c..2222240d8a41366d3690125a041f8c90
  }
  
  void Tab::AddedToWidget() {
+@@ -1589,6 +1594,8 @@ void Tab::OnTabDataChanged(TabChangeType tab_change_type,
+   } else {
+     title = WindowMetadataController::FormatTitleForDisplay(title);
+   }
++  // Bhahma hook (CONT-R6 AC3): container tabs lead with their profile.
++  title = bhahma::ContainerTabTitle(tab_handle_.Get(), std::move(title));
+   did_title_change = title != old_title;
+   if (did_title_change) {
+     title_->SetText(title);

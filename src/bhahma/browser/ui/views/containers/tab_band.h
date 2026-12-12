@@ -8,6 +8,7 @@
 #define BHAHMA_BROWSER_UI_VIEWS_CONTAINERS_TAB_BAND_H_
 
 #include <optional>
+#include <string>
 
 #include "third_party/skia/include/core/SkColor.h"
 
@@ -28,6 +29,12 @@ std::optional<SkColor> ContainerBandColor(const tabs::TabInterface* tab,
 
 // Paints the band inside `bounds` (the tab's local bounds): a bar on the
 // leading edge for vertical tabs, along the bottom for horizontal ones.
+// The title a tab shows (CONT-R6 AC3): "<profile> · <title>" for a container
+// tab, so several consoles with the same page title can be told apart in the
+// rail and strip; `title` unchanged for other tabs.
+std::u16string ContainerTabTitle(const tabs::TabInterface* tab,
+                                 std::u16string title);
+
 void PaintContainerBand(gfx::Canvas* canvas,
                         const gfx::Rect& bounds,
                         const tabs::TabInterface* tab,

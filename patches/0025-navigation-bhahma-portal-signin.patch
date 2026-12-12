@@ -1,0 +1,31 @@
+# Bhahma hook patch
+# Serves: CONT-T11, CONT-R9
+# Adds //bhahma's access-portal sign-in throttle to main-frame navigations
+# (bhahma::containers::MaybeAddPortalSignInThrottle). It acts only in normal
+# tabs while AWS mode is on, on AWS federation sign-in links that an access
+# portal console page started. The dep is in chrome/browser/BUILD.gn (0008).
+# Files:
+#   chrome/browser/chrome_content_browser_client_navigation_throttles.cc
+diff --git a/chrome/browser/chrome_content_browser_client_navigation_throttles.cc b/chrome/browser/chrome_content_browser_client_navigation_throttles.cc
+index 0a69955f0619d1f7c451d03d4534cab7f30c904b..a7282f0652aea08811e7ec5fbc845b4695149518 100644
+--- a/chrome/browser/chrome_content_browser_client_navigation_throttles.cc
++++ b/chrome/browser/chrome_content_browser_client_navigation_throttles.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "chrome/browser/chrome_content_browser_client_navigation_throttles.h"
+ 
++#include "bhahma/browser/containers/portal_signin.h"  // Bhahma hook (CONT-T11)
++
+ #include "base/command_line.h"
+ #include "base/feature_list.h"
+ #include "build/build_config.h"
+@@ -308,6 +310,9 @@ void CreateAndAddChromeThrottlesForNavigation(
+     // NavigationThrottleRegistry::AddThrottle().
+     page_load_metrics::MetricsNavigationThrottle::CreateAndAdd(registry);
+ 
++    // Bhahma hook (CONT-T11): AWS access portal sign-ins open in a container.
++    bhahma::containers::MaybeAddPortalSignInThrottle(registry);
++
+     // Appends the X-Geo header to the navigation request if needed.
+     if (auto throttle =
+             GeolocationNavigationThrottle::MaybeCreateThrottleFor(registry)) {
