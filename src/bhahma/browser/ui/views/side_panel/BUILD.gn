@@ -1,0 +1,68 @@
+# Copyright 2026 The Bhahma Authors.
+#
+# The AWS side panel entry (PANEL-T1). Hook patch 0023 creates the per-window
+# coordinator in chrome/browser/ui/browser_window/internal/
+# browser_window_features.cc; hook patch 0012 adds its action item in
+# chrome/browser/ui/browser_actions.cc.
+
+import("//build/config/ui.gni")
+
+assert(toolkit_views)
+
+source_set("side_panel") {
+  sources = [
+    "aws_side_panel.cc",
+    "aws_side_panel.h",
+  ]
+
+  public_deps = [ "//base" ]
+
+  deps = [
+    "//bhahma/browser/aws:aws_mode",
+    "//bhahma/browser/ui/webui/aws_panel",
+    "//chrome/app:generated_resources",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/actions:actions_headers",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/side_panel",
+    "//chrome/browser/ui/views/side_panel",
+    "//chrome/browser/ui/webui/top_chrome",
+    "//components/prefs",
+    "//components/vector_icons",
+    "//ui/actions",
+    "//ui/base",
+    "//ui/color",
+    "//ui/views",
+    "//url",
+  ]
+}
+
+source_set("browser_tests") {
+  testonly = true
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+
+  sources = [ "aws_side_panel_browsertest.cc" ]
+  data_deps = [ "//bhahma/browser/aws:fake_aws" ]
+
+  deps = [
+    ":side_panel",
+    "//base",
+    "//base/test:test_support",
+    "//bhahma/browser/aws:aws_mode",
+    "//bhahma/browser/aws:cli_runner",
+    "//bhahma/browser/aws:profile_service",
+    "//bhahma/browser/containers",
+    "//bhahma/browser/ui/webui/aws_panel",
+    "//chrome/browser",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/side_panel",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/test:test_support",
+    "//components/prefs",
+    "//content/public/browser",
+    "//content/test:test_support",
+    "//testing/gtest",
+    "//url",
+  ]
+}

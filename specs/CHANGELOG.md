@@ -2,6 +2,12 @@
 
 Newest first. Every scope or requirement change gets an entry with the affected IDs.
 
+## 2026-12-12 (batch 5)
+- PANEL-R1 / PANEL-T1: the entry hook is patch 0023 (side_panel_entry_id.h and BrowserWindowFeatures), not `SidePanelUtil::PopulateGlobalEntries`, which Chromium 160 no longer has. Its action item comes from patch 0012. The panel's view is never cached, so closing or replacing it kills its processes.
+- PANEL-R2 / PANEL-T3: `--profile` in the typed command is rejected; the panel's profile selector sets `AWS_PROFILE`. One CLI command runs at a time.
+- PANEL-R4 / PANEL-T6: Cost Explorer is always queried in us-east-1.
+- The panel's entry points are the palette ("AWS panel") and the side panel menu; no keyboard shortcut was added.
+
 ## 2026-12-12 (batch 4)
 - Known flakes, to fix: MruTabsBrowserTest (HoldCtrlGoesFurtherBack, QuickSwitchGoesToPrevious, SettingOffUsesStripOrder) and FocusModeBrowserTest.CtrlLReveals each needed a retry in out/regression/20261212-061343.
 - CONT-R5 / CONT-T8: console sign-in exchanges the token for console cookies with browser-process loaders in the container partition. It does not navigate a tab to the federation login URL, so the token never enters a tab, history or the session, and the planned HistoryTabHelper hook is dropped. The entry point is a palette result, "Open console: <profile>".

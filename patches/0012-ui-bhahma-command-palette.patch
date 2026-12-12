@@ -1,5 +1,5 @@
 # Bhahma hook patch
-# Serves: NAV-T6, NAV-R5, NAV-T4, NAV-R4, NAV-T9, NAV-R8, CONT-T7, CONT-R4
+# Serves: NAV-T6, NAV-R5, NAV-T4, NAV-R4, NAV-T9, NAV-R8, CONT-T7, CONT-R4, PANEL-T1, PANEL-R1
 # Adds the Ctrl+K command-palette command (IDC_BHAHMA_COMMAND_PALETTE, Bhahma's
 # 39090-39099 range). Its action calls //bhahma/browser/ui/views/palette, which
 # falls back to Chromium's focus-search while the user is typing in the location
@@ -12,6 +12,9 @@
 # //bhahma/browser/ui/views/mru_tabs, which cycles further back while Ctrl is held.
 # chrome/browser/ui/BUILD.gn also gives the tab restore targets their
 # //bhahma/browser/containers dep (CONT-T7, see 0021).
+# It also adds kActionSidePanelShowBhahmaAws and its action item (from
+# //bhahma/browser/ui/views/side_panel), which the AWS side panel entry
+# (see 0023) uses for its header title, and the .BhahmaAwsPanel WebUI name.
 # Files:
 #   chrome/app/chrome_command_ids.h
 #   chrome/browser/ui/BUILD.gn
@@ -36,20 +39,21 @@ index c0914fd561e7de9bef0771d87d9562128eead200..8101fb0fcc6382a77c86d9647c6182cd
  
  // Show various bits of UI
 diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
-index 3dacee3a721f7ea5be4066512a77c91a52cdec2b..c47ec26264fd399419ce5123e0d3d9ef6074b7c2 100644
+index 3dacee3a721f7ea5be4066512a77c91a52cdec2b..ac3c4067ce4b46ef1364b7008bd481794003ac1d 100644
 --- a/chrome/browser/ui/BUILD.gn
 +++ b/chrome/browser/ui/BUILD.gn
-@@ -281,6 +281,9 @@ if (!is_android) {
+@@ -281,6 +281,10 @@ if (!is_android) {
      sources = [ "browser_actions.cc" ]
      public_deps = [ "//base" ]
      deps = [
 +      "//bhahma/browser/ui/views/focus_mode",  # Bhahma hook (NAV-T4)
 +      "//bhahma/browser/ui/views/mru_tabs",  # Bhahma hook (NAV-T9)
 +      "//bhahma/browser/ui/views/palette",  # Bhahma hook (NAV-T6)
++      "//bhahma/browser/ui/views/side_panel",  # Bhahma hook (PANEL-T1)
        ":accelerator_table",
        ":browser_actions",
        ":browser_command_controller",
-@@ -479,6 +482,7 @@ if (!is_android) {
+@@ -479,6 +483,7 @@ if (!is_android) {
        ":browser_window_header",
        ":tab_ui_helper",
        "//base",
@@ -57,7 +61,7 @@ index 3dacee3a721f7ea5be4066512a77c91a52cdec2b..c47ec26264fd399419ce5123e0d3d9ef
        "//chrome/browser/apps/app_service",
        "//chrome/browser/contextual_tasks:tab_restore",
        "//chrome/browser/glic",
-@@ -543,6 +547,7 @@ if (!is_android) {
+@@ -543,6 +548,7 @@ if (!is_android) {
        ":browser_window_header",
        ":ui_features",
        "//base",
@@ -83,7 +87,7 @@ index dc3c34de6e00c923c6f111917407b3c5cfe493c5..b3df713083be9e9bfab7414d6fd18539
      {ui::VKEY_RIGHT, ui::EF_ALT_DOWN, IDC_FORWARD},
      {ui::VKEY_RIGHT, ui::EF_ALTGR_DOWN, IDC_FORWARD},
 diff --git a/chrome/browser/ui/actions/chrome_action_id.h b/chrome/browser/ui/actions/chrome_action_id.h
-index 9598e87ed0caa94e1673059f5c99ffc66c56de0b..6e7f4a431f8df688b78e3eecbcb0114e3e25abb4 100644
+index 9598e87ed0caa94e1673059f5c99ffc66c56de0b..4ba1b1a514e43917fabd4785343b384095587efd 100644
 --- a/chrome/browser/ui/actions/chrome_action_id.h
 +++ b/chrome/browser/ui/actions/chrome_action_id.h
 @@ -136,6 +136,9 @@
@@ -96,22 +100,41 @@ index 9598e87ed0caa94e1673059f5c99ffc66c56de0b..6e7f4a431f8df688b78e3eecbcb0114e
    E(kActionFocusMenuBar, IDC_FOCUS_MENU_BAR) \
    E(kActionFocusNextPane, IDC_FOCUS_NEXT_PANE) \
    E(kActionFocusPreviousPane, IDC_FOCUS_PREVIOUS_PANE) \
+@@ -356,6 +359,8 @@
+   E(kActionSidePanelShowShoppingInsights) \
+   E(kActionSidePanelShowSideSearch) \
+   E(kActionSidePanelShowMerchantTrust) \
++  /* Bhahma hook (PANEL-T1) */ \
++  E(kActionSidePanelShowBhahmaAws) \
+   E(kActionSidePanelShowTabsFromOtherDevices, \
+     IDC_SHOW_TABS_FROM_OTHER_DEVICES_SIDE_PANEL)
+ 
 diff --git a/chrome/browser/ui/browser_actions.cc b/chrome/browser/ui/browser_actions.cc
-index 120fdf2b9c85c0dceb938f00f4ef53b73d668fe4..a84f59a931607afa0be63f320c1d3e76d8216512 100644
+index 120fdf2b9c85c0dceb938f00f4ef53b73d668fe4..4191e217952d5015766ed351686cceac88353b2e 100644
 --- a/chrome/browser/ui/browser_actions.cc
 +++ b/chrome/browser/ui/browser_actions.cc
-@@ -4,6 +4,10 @@
+@@ -4,6 +4,11 @@
  
  #include "chrome/browser/ui/browser_actions.h"
  
 +#include "bhahma/browser/ui/views/focus_mode/focus_mode_controller.h"  // Bhahma hook (NAV-T4)
 +#include "bhahma/browser/ui/views/mru_tabs/mru_tab_switcher.h"  // Bhahma hook (NAV-T9)
 +#include "bhahma/browser/ui/views/palette/palette_controller.h"  // Bhahma hook (NAV-T6)
++#include "bhahma/browser/ui/views/side_panel/aws_side_panel.h"  // Bhahma hook (PANEL-T1)
 +
  #include <memory>
  #include <optional>
  #include <string>
-@@ -3265,7 +3269,15 @@ void BrowserActions::InitializeToolbarAndMiscActions() {
+@@ -506,6 +511,8 @@ void BrowserActions::InitializeSidePanelActions() {
+               CreateToggleSidePanelActionCallback(
+                   SidePanelEntryKey(SidePanelEntryId::kBookmarks), bwi)))
+           .Build());
++  // Bhahma hook (PANEL-T1): the AWS side panel's action (header and title).
++  root_action_item_->AddChild(bhahma::aws_panel::CreateAwsSidePanelAction(bwi));
+   root_action_item_->AddChild(
+       SidePanelAction(SidePanelEntryId::kReadingList, IDS_READ_LATER_TITLE,
+                       IDS_READ_LATER_TITLE,
+@@ -3265,7 +3272,15 @@ void BrowserActions::InitializeToolbarAndMiscActions() {
                  if (chrome::IsCtrlTabMruEnabled(bwi)) {
                    base::RecordAction(
                        base::UserMetricsAction("Accel_CycleToNextTab"));
@@ -128,7 +151,7 @@ index 120fdf2b9c85c0dceb938f00f4ef53b73d668fe4..a84f59a931607afa0be63f320c1d3e76
                  } else {
                    base::RecordAction(
                        base::UserMetricsAction("Accel_SelectNextTab"));
-@@ -3284,7 +3296,15 @@ void BrowserActions::InitializeToolbarAndMiscActions() {
+@@ -3284,7 +3299,15 @@ void BrowserActions::InitializeToolbarAndMiscActions() {
                  if (chrome::IsCtrlTabMruEnabled(bwi)) {
                    base::RecordAction(
                        base::UserMetricsAction("Accel_CycleToPrevTab"));
@@ -145,7 +168,7 @@ index 120fdf2b9c85c0dceb938f00f4ef53b73d668fe4..a84f59a931607afa0be63f320c1d3e76
                  } else {
                    base::RecordAction(
                        base::UserMetricsAction("Accel_SelectPreviousTab"));
-@@ -3772,6 +3792,33 @@ void BrowserActions::InitializeToolbarAndMiscActions() {
+@@ -3772,6 +3795,33 @@ void BrowserActions::InitializeToolbarAndMiscActions() {
            .SetActionId(kActionFocusSearch)
            .Build());
  
@@ -219,25 +242,27 @@ index d9c2776a57968cffbb0c73a3412f603fe8dab504..b308872972c25a47bf104d6fe184c62b
                                           main_not_fullscreen);
    command_updater_->UpdateCommandEnabled(IDC_FOCUS_NEXT_PANE,
 diff --git a/tools/metrics/histograms/metadata/page/histograms.xml b/tools/metrics/histograms/metadata/page/histograms.xml
-index d2e8e8e43906afdf0fc5acd03dbf23048b532336..ca31d4c0eb55d312d2d4ee7d36636a5c733ac2ed 100644
+index d2e8e8e43906afdf0fc5acd03dbf23048b532336..e1f6f024dd202961c4b634812ccb290f45f48e6b 100644
 --- a/tools/metrics/histograms/metadata/page/histograms.xml
 +++ b/tools/metrics/histograms/metadata/page/histograms.xml
-@@ -1094,6 +1094,7 @@ chromium-metrics-reviews@google.com.
+@@ -1094,6 +1094,8 @@ chromium-metrics-reviews@google.com.
  
  <variants name="WebUIName">
    <variant name=""/>
++  <variant name=".BhahmaAwsPanel"/>
 +  <variant name=".BhahmaPalette"/>
    <variant name=".BookmarksSidePanel"/>
    <variant name=".CommentsSidePanel"/>
    <variant name=".Compose"/>
 diff --git a/tools/metrics/histograms/metadata/ui/histograms.xml b/tools/metrics/histograms/metadata/ui/histograms.xml
-index 5b3967c85d77b242bd61d06a2224f5be17546798..76811c2c9513b39f0b350c990a7e3ca8b70b1c91 100644
+index 5b3967c85d77b242bd61d06a2224f5be17546798..9e0c0e9e0b571b23b60dc683f427d72ab4ee9b79 100644
 --- a/tools/metrics/histograms/metadata/ui/histograms.xml
 +++ b/tools/metrics/histograms/metadata/ui/histograms.xml
-@@ -174,6 +174,7 @@ chromium-metrics-reviews@google.com.
+@@ -174,6 +174,8 @@ chromium-metrics-reviews@google.com.
  
  <variants name="TopChromeWebUIName">
    <variant name=""/>
++  <variant name=".BhahmaAwsPanel"/>
 +  <variant name=".BhahmaPalette"/>
    <variant name=".BookmarksSidePanel"/>
    <variant name=".CommentsSidePanel"/>

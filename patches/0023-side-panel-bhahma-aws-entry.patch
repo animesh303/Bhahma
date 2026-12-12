@@ -1,0 +1,79 @@
+# Bhahma hook patch
+# Serves: PANEL-T1, PANEL-R1
+# Adds the kBhahmaAws side panel entry id (its action id comes from 0012) and
+# creates and destroys the per-window //bhahma/browser/ui/views/side_panel
+# coordinator in BrowserWindowFeatures, which registers the entry only while
+# AWS mode is on. The entry's name is added to the SidePanelEntry histogram
+# variants.
+# Files:
+#   chrome/browser/ui/browser_window/internal/BUILD.gn
+#   chrome/browser/ui/browser_window/internal/browser_window_features.cc
+#   chrome/browser/ui/side_panel/side_panel_entry_id.h
+#   tools/metrics/histograms/metadata/browser/histograms.xml
+diff --git a/chrome/browser/ui/browser_window/internal/BUILD.gn b/chrome/browser/ui/browser_window/internal/BUILD.gn
+index 1168a108e283a53a2894c4203a71629fd01b75ee..2801bce11e61bd603de4ee432bccecf09c7aca76 100644
+--- a/chrome/browser/ui/browser_window/internal/BUILD.gn
++++ b/chrome/browser/ui/browser_window/internal/BUILD.gn
+@@ -153,6 +153,7 @@ source_set("internal") {
+       "//chrome/browser/ui/views/send_tab_to_self",
+       "//chrome/browser/ui/views/sharing",
+       "//chrome/browser/ui/views/side_panel",
++      "//bhahma/browser/ui/views/side_panel",  # Bhahma hook (PANEL-T1)
+       "//chrome/browser/ui/views/tabs:tab_strip",
+       "//chrome/browser/ui/views/tabs/groups",
+       "//chrome/browser/ui/views/tabs/organizer",
+diff --git a/chrome/browser/ui/browser_window/internal/browser_window_features.cc b/chrome/browser/ui/browser_window/internal/browser_window_features.cc
+index b6230cf12dd581e2a540fa191ce4297f97009595..864a3ea33f5e10517639a8721ec778c92a6eca62 100644
+--- a/chrome/browser/ui/browser_window/internal/browser_window_features.cc
++++ b/chrome/browser/ui/browser_window/internal/browser_window_features.cc
+@@ -7,6 +7,7 @@
+ #include <memory>
+ 
+ #include "base/containers/to_vector.h"
++#include "bhahma/browser/ui/views/side_panel/aws_side_panel.h"  // Bhahma hook (PANEL-T1)
+ #include "base/feature_list.h"
+ #include "base/memory/ptr_util.h"
+ #include "base/metrics/histogram_functions.h"
+@@ -969,6 +970,8 @@ void BrowserWindowFeatures::InitPostWindowConstruction(
+   reading_list_side_panel_coordinator_ =
+       GetUserDataFactory().CreateInstance<ReadingListSidePanelCoordinator>(
+           *browser, browser, profile);
++  // Bhahma hook (PANEL-T1): the AWS side panel entry, while AWS mode is on.
++  bhahma::aws_panel::CreateAwsSidePanelCoordinator(browser);
+ 
+   if (browser_view) {
+     skills_ui_window_controller_ =
+@@ -1275,6 +1278,8 @@ void BrowserWindowFeatures::TearDownPreBrowserWindowDestruction() {
+   synced_window_delegate_.reset();
+   skills_ui_window_controller_.reset();
+   tabs_from_other_devices_side_panel_coordinator_.reset();
++  // Bhahma hook (PANEL-T1).
++  bhahma::aws_panel::DestroyAwsSidePanelCoordinator(browser_);
+   reading_list_side_panel_coordinator_.reset();
+   history_side_panel_coordinator_.reset();
+   history_clusters_side_panel_coordinator_.reset();
+diff --git a/chrome/browser/ui/side_panel/side_panel_entry_id.h b/chrome/browser/ui/side_panel/side_panel_entry_id.h
+index 3e9dc27c0b3e393ecef67e31ce2f5a73e1cccab7..1b991a5941f69bc025c2c6f867d523e008134ab4 100644
+--- a/chrome/browser/ui/side_panel/side_panel_entry_id.h
++++ b/chrome/browser/ui/side_panel/side_panel_entry_id.h
+@@ -43,6 +43,8 @@
+   V(kGlic, kActionSidePanelShowGlic, "Glic")                                  \
+   V(kTabsFromOtherDevices, kActionSidePanelShowTabsFromOtherDevices,          \
+     "TabsFromOtherDevices")                                                   \
++  /* Bhahma hook (PANEL-T1): the AWS side panel. */                          \
++  V(kBhahmaAws, kActionSidePanelShowBhahmaAws, "BhahmaAws")                  \
+   V(kSidePanelDev, std::nullopt, "SidePanelDev")                              \
+   V(kTestTabScopedEntry, std::nullopt, "TestTabScopedEntry")                  \
+   /* Extensions (nothing more should be added below here) */                  \
+diff --git a/tools/metrics/histograms/metadata/browser/histograms.xml b/tools/metrics/histograms/metadata/browser/histograms.xml
+index 931b83b46b6b0e19186f66c7696b9f1ddb3ed902..b1c20b811ea61d7943f8c46a1c1f37d87bf55c59 100644
+--- a/tools/metrics/histograms/metadata/browser/histograms.xml
++++ b/tools/metrics/histograms/metadata/browser/histograms.xml
+@@ -55,6 +55,7 @@ chromium-metrics-reviews@google.com.
+ <variants name="SidePanelEntry">
+   <variant name="AboutThisSite" summary="about this site"/>
+   <variant name="Assistant" summary="assistant"/>
++  <variant name="BhahmaAws" summary="Bhahma AWS side panel"/>
+   <variant name="Bookmarks" summary="bookmarks"/>
+   <variant name="Comments" summary="comments"/>
+   <variant name="Companion" summary="companion"/>

@@ -314,6 +314,15 @@ void AwsCliRunner::Job::MaybeFinish() {
 }
 
 // static
+namespace {
+bool g_path_only_for_testing = false;
+}  // namespace
+
+// static
+void AwsCliRunner::SetPathOnlyForTesting(bool path_only) {
+  g_path_only_for_testing = path_only;
+}
+
 std::optional<base::FilePath> AwsCliRunner::FindAwsExecutable() {
   base::ScopedBlockingCall blocking(FROM_HERE, base::BlockingType::MAY_BLOCK);
   std::unique_ptr<base::Environment> env = base::Environment::Create();
@@ -328,6 +337,9 @@ std::optional<base::FilePath> AwsCliRunner::FindAwsExecutable() {
     }
   }
 #if BUILDFLAG(IS_WIN)
+  if (g_path_only_for_testing) {
+    return std::nullopt;
+  }
   base::FilePath installer_default(
       FILE_PATH_LITERAL("C:\\Program Files\\Amazon\\AWSCLIV2\\aws.exe"));
   if (base::PathExists(installer_default)) {

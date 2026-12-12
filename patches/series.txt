@@ -23,3 +23,4 @@
 0020-frame-bhahma-env-tint.patch
 0021-sessions-bhahma-container-restore.patch
 0022-infobars-bhahma-account-mismatch.patch
+0023-side-panel-bhahma-aws-entry.patch

@@ -96,6 +96,10 @@ class AwsCliRunner {
   // Nullopt if neither exists. Blocking: call off the UI thread.
   static std::optional<base::FilePath> FindAwsExecutable();
 
+  // Makes FindAwsExecutable() look only on PATH, so a test with an empty
+  // PATH sees no CLI even where the real one is installed (PANEL-R5 AC1).
+  static void SetPathOnlyForTesting(bool path_only);
+
   // `aws_exe` must be named aws.exe (checked by Run()).
   explicit AwsCliRunner(base::FilePath aws_exe);
   AwsCliRunner(const AwsCliRunner&) = delete;

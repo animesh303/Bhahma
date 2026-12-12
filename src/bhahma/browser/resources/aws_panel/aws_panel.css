@@ -1,0 +1,133 @@
+/* Copyright 2026 The Bhahma Authors. */
+
+body {
+  background: var(--color-side-panel-content-background, Canvas);
+  color: var(--color-side-panel-entry-title, CanvasText);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100vh;
+  margin: 0;
+  padding: 8px 12px;
+  box-sizing: border-box;
+  font-size: 13px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+}
+
+input,
+select,
+button {
+  font: inherit;
+}
+
+#targets,
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+#tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+}
+
+#tabs button {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: inherit;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+#tabs button[aria-selected='true'] {
+  border-bottom-color: var(--color-sys-primary, #1a73e8);
+  font-weight: 600;
+}
+
+section[role='tabpanel'] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+}
+
+section[hidden] {
+  display: none;
+}
+
+.output {
+  flex: 1;
+  min-height: 120px;
+  margin: 0;
+  overflow: auto;
+  padding: 6px;
+  border-radius: 4px;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  font-family: Consolas, monospace;
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Earlier output was dropped from the view (not from the run). */
+.output[data-clipped]::before {
+  content: attr(data-clipped-note);
+  display: block;
+  font-style: italic;
+  opacity: 0.8;
+}
+
+.stderr {
+  color: #d93025;
+}
+
+.status {
+  font-style: italic;
+  opacity: 0.8;
+}
+
+.card {
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: 6px;
+  padding: 8px 12px;
+}
+
+.warn {
+  border-color: #d93025;
+}
+
+.error {
+  color: #d93025;
+}
+
+.muted {
+  opacity: 0.7;
+  font-size: 12px;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0;
+}
+
+dd {
+  margin: 0;
+  font-weight: 600;
+}

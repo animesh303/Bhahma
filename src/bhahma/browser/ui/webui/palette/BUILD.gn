@@ -43,6 +43,7 @@ source_set("palette") {
     "//chrome/browser/ui:browser_commands",
     "//chrome/browser/ui:chrome_pages",
     "//chrome/browser/ui:singleton_tabs",
+    "//chrome/browser/ui/side_panel",
     "//chrome/browser/ui/browser_window",
     "//chrome/browser/ui/extensions",
     "//chrome/browser/ui/tabs:tab_strip",

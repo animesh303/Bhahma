@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <title>$i18n{title}</title>
+  <link rel="stylesheet" href="chrome://resources/css/text_defaults_md.css">
+  <link rel="stylesheet" href="chrome://theme/colors.css?sets=ui,chrome">
+  <link rel="stylesheet" href="aws_panel.css">
+  <script type="module" src="aws_panel.js"></script>
+</head>
+<body data-default-profile="$i18n{defaultProfile}"
+    data-profile-region="$i18n{profileRegion}"
+    data-exit-code="$i18n{exitCode}"
+    data-cancelled="$i18n{cancelled}"
+    data-timed-out="$i18n{timedOut}"
+    data-truncated="$i18n{truncated}"
+    data-too-old="$i18n{tooOldText}"
+    data-no-cli="$i18n{noCliText}"
+    data-fetched-at="$i18n{fetchedAt}"
+    data-cached="$i18n{cached}"
+    data-month-to-date="$i18n{monthToDate}"
+    data-forecast="$i18n{forecast}"
+    data-pause-label="$i18n{pause}"
+    data-resume-label="$i18n{resume}">
+  <div id="targets">
+    <label>$i18n{profileLabel}
+      <select id="profile"></select>
+    </label>
+    <label>$i18n{regionLabel}
+      <input id="region" list="regions" spellcheck="false"
+          placeholder="$i18n{profileRegion}">
+    </label>
+  </div>
+
+  <div role="tablist" id="tabs">
+    <button role="tab" id="tab-logs" aria-controls="panel-logs"
+        aria-selected="false">$i18n{tabLogs}</button>
+    <button role="tab" id="tab-cli" aria-controls="panel-cli"
+        aria-selected="true">$i18n{tabCli}</button>
+    <button role="tab" id="tab-cost" aria-controls="panel-cost"
+        aria-selected="false">$i18n{tabCost}</button>
+  </div>
+
+  <p id="checking" class="muted">$i18n{checking}</p>
+
+  <section id="no-cli" class="card" hidden>
+    <h2>$i18n{noCliHeading}</h2>
+    <p id="no-cli-text"></p>
+    <p><a href="$i18n{installUrl}" target="_blank">$i18n{installLink}</a></p>
+    <button id="recheck">$i18n{recheck}</button>
+  </section>
+
+  <section role="tabpanel" id="panel-logs" aria-labelledby="tab-logs" hidden>
+    <div class="row">
+      <label class="grow">$i18n{logGroupLabel}
+        <input id="log-group" list="log-groups" spellcheck="false"
+            autocomplete="off">
+      </label>
+      <datalist id="log-groups"></datalist>
+    </div>
+    <div class="row">
+      <label class="grow">$i18n{filterLabel}
+        <input id="log-filter" spellcheck="false">
+      </label>
+      <label>$i18n{sinceLabel}
+        <select id="log-since">
+          <option value="5m">5m</option>
+          <option value="10m" selected>10m</option>
+          <option value="1h">1h</option>
+          <option value="6h">6h</option>
+          <option value="1d">1d</option>
+        </select>
+      </label>
+    </div>
+    <div class="row">
+      <button id="log-start">$i18n{start}</button>
+      <button id="log-stop" disabled>$i18n{stop}</button>
+      <button id="log-pause" disabled>$i18n{pause}</button>
+      <button id="log-clear">$i18n{clear}</button>
+    </div>
+    <p id="log-error" class="error" hidden></p>
+    <pre id="log-output" class="output" aria-live="off"></pre>
+  </section>
+
+  <section role="tabpanel" id="panel-cli" aria-labelledby="tab-cli" hidden>
+    <form id="cli-form" class="row">
+      <input id="cli-input" class="grow" spellcheck="false" autocomplete="off"
+          list="cli-history" placeholder="$i18n{cliPlaceholder}"
+          aria-label="$i18n{tabCli}">
+      <datalist id="cli-history"></datalist>
+      <button id="cli-run" type="submit">$i18n{run}</button>
+      <button id="cli-cancel" type="button" disabled>$i18n{cancel}</button>
+      <button id="cli-clear" type="button">$i18n{clear}</button>
+    </form>
+    <div id="confirm" class="card warn" role="alertdialog"
+        aria-labelledby="confirm-heading" hidden>
+      <h2 id="confirm-heading">$i18n{confirmHeading}</h2>
+      <p>$i18n{confirmText}</p>
+      <p><code id="confirm-command"></code></p>
+      <p id="confirm-target"></p>
+      <div class="row">
+        <input id="confirm-input" spellcheck="false" autocomplete="off">
+        <button id="confirm-run" disabled>$i18n{confirmRun}</button>
+        <button id="confirm-cancel">$i18n{cancel}</button>
+      </div>
+    </div>
+    <p id="cli-error" class="error" hidden></p>
+    <pre id="cli-output" class="output" aria-live="polite"
+        data-clipped-note="$i18n{clipped}"></pre>
+  </section>
+
+  <section role="tabpanel" id="panel-cost" aria-labelledby="tab-cost" hidden>
+    <p id="cost-error" class="error" hidden></p>
+    <dl id="cost-figures" hidden>
+      <dt>$i18n{monthToDate}</dt><dd id="cost-mtd"></dd>
+      <dt>$i18n{forecast}</dt><dd id="cost-forecast"></dd>
+    </dl>
+    <h3>$i18n{topServices}</h3>
+    <ol id="cost-services"></ol>
+    <p id="cost-fetched" class="muted"></p>
+    <button id="cost-refresh">$i18n{refresh}</button>
+    <p class="muted">$i18n{refreshNote}</p>
+  </section>
+</body>
+</html>

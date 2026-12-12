@@ -1,0 +1,50 @@
+# Copyright 2026 The Bhahma Authors.
+#
+# chrome://bhahma-aws-panel, the AWS side panel WebUI (PANEL-T2 to PANEL-T7,
+# GUARD-T4). Hook patch 0008 registers the config in
+# chrome/browser/ui/webui/chrome_web_ui_configs.cc and the Mojo binder in
+# chrome/browser/chrome_browser_interface_binders_webui_parts_desktop.cc.
+
+import("//mojo/public/tools/bindings/mojom.gni")
+
+mojom("mojom") {
+  sources = [ "aws_panel.mojom" ]
+  webui_module_path = "/"
+}
+
+source_set("aws_panel") {
+  sources = [
+    "aws_panel_handler.cc",
+    "aws_panel_handler.h",
+    "aws_panel_run.cc",
+    "aws_panel_run.h",
+    "aws_panel_ui.cc",
+    "aws_panel_ui.h",
+  ]
+
+  public_deps = [
+    ":mojom",
+    "//bhahma/browser/aws:cli_runner",
+    "//bhahma/browser/aws:profile_service",
+    "//chrome/browser/ui/webui/top_chrome",
+  ]
+
+  deps = [
+    "//base",
+    "//bhahma/browser/aws:aws_mode",
+    "//bhahma/browser/containers",
+    "//bhahma/browser/guardrails:env",
+    "//bhahma/browser/resources/aws_panel:resources",
+    "//bhahma/components/aws",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/webui:theme_source",
+    "//chrome/browser/ui/webui:webui_util",
+    "//components/prefs",
+    "//components/tabs:public",
+    "//content/public/browser",
+    "//content/public/common",
+    "//mojo/public/cpp/bindings",
+    "//ui/webui",
+  ]
+}

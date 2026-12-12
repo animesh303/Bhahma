@@ -1,0 +1,162 @@
+// Copyright 2026 The Bhahma Authors.
+
+// The AWS side panel (specs/07-aws-side-panel): CLI, Logs and Cost tabs.
+module bhahma.aws_panel.mojom;
+
+// PANEL-R5: whether AWS CLI v2 is usable.
+enum CliState {
+  kChecking,
+  kAvailable,
+  // aws.exe is not on PATH (or in the installer's default folder).
+  kNotFound,
+  // The CLI found is older than 2.0, or its version could not be read.
+  kTooOld,
+};
+
+struct CliStatus {
+  CliState state;
+  // "2.17.3"; empty unless known.
+  string version;
+};
+
+// A profile from ~/.aws/config (or AWS_CONFIG_FILE). No credentials.
+struct Profile {
+  string name;
+  string region;
+  string account_id;
+  // GUARD-R1: "prod", "staging", "dev" or "unknown".
+  string env;
+};
+
+// The active tab's container (PANEL-R1): the selectors default to it.
+struct ActiveContainer {
+  // Empty for a tab that is not in a container.
+  string container_id;
+  // Empty when the tab has no container profile.
+  string profile;
+  string region;
+};
+
+struct PanelState {
+  CliStatus cli;
+  array<Profile> profiles;
+  ActiveContainer active;
+  // Commands of the active container, most recent first (PANEL-R2 AC4).
+  array<string> history;
+};
+
+struct RunResult {
+  bool launched;
+  int32 exit_code;
+  bool cancelled;
+  bool timed_out;
+  // PANEL-R2 AC5: output past the cap was dropped.
+  bool truncated;
+};
+
+// Output of one run. Chunks are batched (every 100 ms, or at 16 KB).
+interface RunObserver {
+  OnOutput(bool is_stderr, string chunk);
+  // The last call for a run.
+  OnExit(RunResult result);
+};
+
+enum RunStatus {
+  kStarted,
+  // Not an aws command, unterminated quote, --profile in the input, ...
+  kRejected,
+  // GUARD-R4: a mutating command for a prod profile. Re-send with
+  // confirmed = true after the user agrees.
+  kNeedsConfirmation,
+  // PANEL-R5: no usable CLI.
+  kNoCli,
+  kBusy,
+};
+
+struct RunResponse {
+  RunStatus status;
+  // Valid for kStarted; pass to Cancel().
+  uint32 run_id;
+  // Why it was rejected; empty otherwise.
+  string message;
+  // For kNeedsConfirmation: the redacted command, and the target.
+  string command;
+  string profile;
+  string account_id;
+  // For kStarted: the active container's history, with this command added.
+  array<string> history;
+};
+
+struct LogGroupsResponse {
+  array<string> groups;
+  // Empty on success; a short message otherwise.
+  string error;
+};
+
+struct ServiceCost {
+  string service;
+  double amount;
+};
+
+enum CostStatus {
+  kOk,
+  // PANEL-R4 AC2: "This role lacks ce:GetCostAndUsage".
+  kAccessDenied,
+  kError,
+  kNoCli,
+};
+
+struct CostReport {
+  CostStatus status;
+  string message;
+  string currency;
+  double month_to_date;
+  // Month-to-date plus the forecast for the rest of the month.
+  bool has_forecast;
+  double forecast_month_end;
+  // At most 5, largest first.
+  array<ServiceCost> top_services;
+  // JavaScript time (ms since the epoch) of the Cost Explorer queries.
+  double fetched_at;
+  bool from_cache;
+};
+
+// Browser -> page.
+interface Page {
+  // The active tab, or its container, changed. A running log tail was
+  // stopped if the profile changed (PANEL-R3 AC3).
+  OnActiveContainerChanged(ActiveContainer active, array<string> history);
+  // The profile list changed (~/.aws/config was edited).
+  OnProfilesChanged(array<Profile> profiles);
+};
+
+// Page -> browser. One per panel; destroying it (closing the panel) kills
+// every process it started (PANEL-R1 AC2).
+interface PageHandler {
+  SetPage(pending_remote<Page> page);
+  // Starts the CLI check on first call; answers when it is done.
+  GetState() => (PanelState state);
+  // Looks for the CLI again (after the user installed it).
+  RecheckCli() => (CliStatus status);
+  // The page has rendered and can be shown.
+  ShowUI();
+
+  // PANEL-R2: `input` is the typed line ("aws s3 ls"). An empty profile
+  // means the CLI's default; an empty region means the profile's.
+  RunCli(string input, string profile, string region, bool confirmed,
+         pending_remote<RunObserver> observer) => (RunResponse response);
+  // PANEL-R2 AC3 / PANEL-R3: kills a CLI run or a log tail.
+  Cancel(uint32 run_id);
+
+  // PANEL-R3: `aws logs describe-log-groups`, at most 50 names.
+  ListLogGroups(string profile, string region, string prefix)
+      => (LogGroupsResponse response);
+  // `aws logs tail <group> --follow --format short`. One tail at a time: a
+  // new one stops the old one. `since` is like "10m" or "1h"; may be empty.
+  StartTail(string profile, string region, string group, string filter,
+            string since, pending_remote<RunObserver> observer)
+      => (RunResponse response);
+
+  // PANEL-R4: cached 6 h per account unless `force_refresh`.
+  GetCost(string profile, bool force_refresh) => (CostReport report);
+};

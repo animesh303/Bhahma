@@ -33,6 +33,9 @@
 #include "chrome/browser/ui/toolbar/toolbar_action_view_model.h"
 #include "chrome/browser/ui/toolbar/toolbar_actions_model.h"
 #include "chrome/browser/ui/webui/top_chrome/top_chrome_web_ui_controller.h"
+#include "chrome/browser/ui/side_panel/side_panel_entry.h"
+#include "chrome/browser/ui/side_panel/side_panel_registry.h"
+#include "chrome/browser/ui/side_panel/side_panel_ui.h"
 #include "chrome/browser/ui/webui/webui_embedding_context.h"
 #include "components/bookmarks/browser/bookmark_model.h"
 #include "components/bookmarks/browser/bookmark_node.h"
@@ -88,6 +91,8 @@ constexpr std::string_view kAwsServicePrefix = "aws-svc:";
 constexpr std::string_view kAwsRegionPrefix = "aws-region:";
 // CONT-R5: "Open console: <AWS profile>" (signs in, in its container).
 constexpr std::string_view kAwsConsolePrefix = "aws-console:";
+// PANEL-R1: opens (or closes) the AWS side panel.
+constexpr std::string_view kAwsPanelId = "aws-panel";
 // An ARN is what the user pasted: it outranks everything.
 constexpr int kArnScore = 100000;
 
@@ -389,6 +394,14 @@ void CollectAws(const std::u16string& query,
         arn->title, base::UTF8ToUTF16(arn->url.host()), kArnScore);
     return;
   }
+  // The AWS side panel, under its name and its tabs' names.
+  if (SidePanelRegistry* registry = SidePanelRegistry::From(browser);
+      registry && registry->GetEntryForKey(
+                      SidePanelEntryKey(SidePanelEntryId::kBhahmaAws))) {
+    collector.Add(mojom::ResultKind::kAws, std::string(kAwsPanelId),
+                  u"AWS panel", u"Logs, CLI and Cost",
+                  u"aws panel side panel logs tail cli cost");
+  }
   content::WebContents* active = browser->GetTabStripModel()
                                      ->GetActiveWebContents();
   const GURL current = active ? active->GetVisibleURL() : GURL();
@@ -521,7 +534,7 @@ void PaletteHandler::Activate(const std::string& id) {
   } else if (base::StartsWith(rest, kAwsArnPrefix) ||
              base::StartsWith(rest, kAwsServicePrefix) ||
              base::StartsWith(rest, kAwsRegionPrefix) ||
-             base::StartsWith(rest, kAwsConsolePrefix)) {
+             base::StartsWith(rest, kAwsConsolePrefix) || rest == kAwsPanelId) {
     ActivateAws(rest, browser);
   } else if (base::StartsWith(rest, kUrlPrefix)) {
     GURL url(rest.substr(kUrlPrefix.size()));
@@ -542,6 +555,15 @@ void ActivateAws(std::string_view id, BrowserWindowInterface* browser) {
   content::WebContents* active =
       browser->GetTabStripModel()->GetActiveWebContents();
   const GURL current = active ? active->GetVisibleURL() : GURL();
+  if (id == kAwsPanelId) {
+    const SidePanelEntryKey key(SidePanelEntryId::kBhahmaAws);
+    SidePanelRegistry* registry = SidePanelRegistry::From(browser);
+    if (SidePanelUI* ui = SidePanelUI::From(browser);
+        ui && registry && registry->GetEntryForKey(key)) {
+      ui->Show(key, SidePanelOpenTrigger::kAppMenu);
+    }
+    return;
+  }
   if (base::StartsWith(id, kAwsArnPrefix)) {
     if (std::optional<aws::ArnSuggestion> arn = aws::SuggestForArn(
             base::UTF8ToUTF16(id.substr(kAwsArnPrefix.size())))) {
