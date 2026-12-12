@@ -3,6 +3,7 @@
 Newest first. Every scope or requirement change gets an entry with the affected IDs.
 
 ## 2026-12-12 (M7: releases on GitHub)
+- PKG-T7 verified, M7 complete: Bhahma 160.0.1.0 published on GitHub (tag v160.0.1.0, four assets), after a first attempt was stopped by the regression gate. All 79 tasks verified.
 - PKG-R7 to PKG-R11 and tasks PKG-T7 to PKG-T11 added, milestone M7. Decided with the user: public repository, unsigned builds with SHA-256 checksums, releases built and published locally with tools/release.ps1 (ADR 0004), stable channel only, commit history rewritten to the GitHub noreply address, BSD-3-Clause.
 - PKG-R9: a spike showed that a second release on the same Chromium tag does not upgrade an install (the installer "repairs" 160.0.8195.19 and keeps the old files). The build now writes the Bhahma release into chrome/VERSION's PATCH. This replaces the earlier note that chrome/VERSION stays upstream's.
 - PKG-T9 verified: 160.0.1.0 and 160.0.1.1 installers (installer versions 160.0.8195.1910 and 1911) now upgrade each other and the earlier 160.0.8195.19 install, with new files each time and User Data kept.
