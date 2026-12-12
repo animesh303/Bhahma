@@ -125,19 +125,42 @@ section + section {
   margin: 0;
 }
 
-/* Over a theme's background image, keep the headings and tiles readable. */
+/* Over a theme's background image, text sits on a panel. Panels and their
+   text come from one surface/on-surface pair, never from the theme's page
+   colours: a theme sets those for its image (often light text for a dark
+   image), and they need not contrast with each other. */
 html:has(body[data-theme-image]) {
   background-attachment: fixed;
 }
 
+body[data-theme-image] {
+  --panel: color-mix(in srgb, var(--color-sys-surface, #fff) 90%, transparent);
+  --on-panel: var(--color-sys-on-surface, #1b1f24);
+  --on-panel-muted: var(--color-sys-on-surface-subtle, #5b6470);
+}
+
 body[data-theme-image] .closed {
-  background: color-mix(in srgb, var(--page) 85%, transparent);
+  background: var(--panel);
+  color: var(--on-panel);
   border-radius: 10px;
   padding: 4px;
 }
 
+body[data-theme-image] .closed .count {
+  color: var(--on-panel-muted);
+}
+
 body[data-theme-image] h2 {
-  background: color-mix(in srgb, var(--page) 85%, transparent);
+  background: var(--panel);
+  color: var(--on-panel-muted);
+  border-radius: 6px;
+  display: inline-block;
+  padding: 2px 8px;
+}
+
+body[data-theme-image] .hint {
+  background: var(--panel);
+  color: var(--on-panel);
   border-radius: 6px;
   display: inline-block;
   padding: 2px 8px;

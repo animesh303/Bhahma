@@ -1,0 +1,15 @@
+{
+  "name": "Bhahma test: light text over an image",
+  "description": "Like a wallpaper theme made for a dark image: white page text on a light page colour. Text Bhahma draws over the image must still be readable (NAV-R10).",
+  "manifest_version": 3,
+  "version": "1.0",
+  "theme": {
+    "colors": {
+      "ntp_background": [245, 245, 245],
+      "ntp_text": [255, 255, 255]
+    },
+    "images": {
+      "theme_ntp_background": "images/theme_ntp_background.png"
+    }
+  }
+}

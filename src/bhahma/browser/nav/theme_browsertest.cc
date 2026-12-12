@@ -6,6 +6,9 @@
 
 #include <string>
 
+#include "base/base_paths.h"
+#include "base/files/file_path.h"
+#include "base/path_service.h"
 #include "bhahma/components/url/bhahma_scheme.h"
 #include "chrome/browser/extensions/extension_browsertest.h"
 #include "chrome/browser/themes/test/theme_service_changed_waiter.h"
@@ -71,9 +74,14 @@ IN_PROC_BROWSER_TEST_F(ThemedPagesBrowserTest, ThemeRecoloursPages) {
 
 // A Web Store theme with images (Chromium's camo test theme): its new tab
 // page image shows on Bhahma's local new tab page.
-class ThemeImageBrowserTest : public extensions::ExtensionBrowserTest {};
+class ThemeImageBrowserTest : public extensions::ExtensionBrowserTest {
+ protected:
+  // Installs `theme` (it has an NTP image) and checks the NTP shows the image
+  // with every piece of text on it readable.
+  void CheckNtpWithTheme(const base::FilePath& theme);
+};
 
-IN_PROC_BROWSER_TEST_F(ThemeImageBrowserTest, NtpShowsThemeImage) {
+void ThemeImageBrowserTest::CheckNtpWithTheme(const base::FilePath& theme) {
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), GURL(kNtpURL)));
   content::WebContents* contents =
       browser()->tab_strip_model()->GetActiveWebContents();
@@ -81,10 +89,20 @@ IN_PROC_BROWSER_TEST_F(ThemeImageBrowserTest, NtpShowsThemeImage) {
                             "document.documentElement.style.backgroundImage"),
             "");
 
+  // A recently closed tab, so that list shows too.
+  ASSERT_TRUE(embedded_test_server()->Start());
+  ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
+      browser(), embedded_test_server()->GetURL("/title2.html"),
+      WindowOpenDisposition::kNewForegroundTab,
+      ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
+  browser()->tab_strip_model()->CloseWebContentsAt(
+      browser()->tab_strip_model()->active_index(),
+      TabCloseTypes::CLOSE_CREATE_HISTORICAL_TAB);
+
   ThemeService* themes =
       ThemeServiceFactory::GetForProfile(browser()->GetProfile());
   test::ThemeServiceChangedWaiter waiter(themes);
-  ASSERT_TRUE(InstallExtension(test_data_dir_.AppendASCII("theme"), 1));
+  ASSERT_TRUE(InstallExtension(theme, 1));
   waiter.WaitForThemeChanged();
 
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), GURL(kNtpURL)));
@@ -106,31 +124,70 @@ IN_PROC_BROWSER_TEST_F(ThemeImageBrowserTest, NtpShowsThemeImage) {
   EXPECT_EQ(content::EvalJs(contents,
                             "getComputedStyle(document.body).backgroundImage"),
             "none");
-  // Tile text stays readable on the tile, whatever the theme's text colour
-  // (WCAG contrast of at least 4.5:1).
+  // Text over the image stays readable whatever the theme's text colours:
+  // headings, tiles and recently closed entries, each against the first
+  // opaque background behind it (WCAG contrast of at least 4.5:1).
   ASSERT_TRUE(content::ExecJs(
       contents, R"js(new Promise(resolve => {
-        const ready = () => document.body.dataset.loaded === 'true'
+        const ready = () => document.body.dataset.loaded === 'true' &&
+            document.querySelector('#closed button')
             ? resolve() : setTimeout(ready, 50);
         ready();
       }))js"));
   EXPECT_EQ(content::EvalJs(contents, R"js((() => {
-      const tile = document.querySelector('.tiles a');
-      if (!tile) return 'no tile';
-      const rgb = c => c.match(/[\d.]+/g).slice(0, 3).map(Number);
+      // rgb()/rgba() use 0-255; color(srgb ...) (from color-mix) uses 0-1.
+      const rgba = c => {
+        const v = (c.match(/[\d.]+/g) || []).map(Number);
+        return c.startsWith('color(')
+            ? v.map((x, i) => i < 3 ? x * 255 : x) : v;
+      };
       const lum = c => {
-        const [r, g, b] = rgb(c).map(v => {
+        const [r, g, b] = rgba(c).slice(0, 3).map(v => {
           v /= 255;
           return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
         });
         return 0.2126 * r + 0.7152 * g + 0.0722 * b;
       };
-      const style = getComputedStyle(tile);
-      const a = lum(style.color), b = lum(style.backgroundColor);
-      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= 4.5
-          ? 'readable' : `${style.color} on ${style.backgroundColor}`;
+      const backgroundOf = element => {
+        for (let e = element; e; e = e.parentElement) {
+          const c = getComputedStyle(e).backgroundColor;
+          const parts = rgba(c);
+          if (parts.length === 3 || (parts.length === 4 && parts[3] >= 0.85)) {
+            return c;
+          }
+        }
+        return getComputedStyle(document.documentElement).backgroundColor;
+      };
+      const checked = [];
+      for (const element of document.querySelectorAll(
+               'h2, .tiles a, .closed button')) {
+        if (!element.offsetParent) continue;  // hidden
+        const color = getComputedStyle(element).color;
+        const background = backgroundOf(element);
+        const a = lum(color), b = lum(background);
+        const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+        if (ratio < 4.5) {
+          return `${element.textContent.trim()}: ${color} on ${background}`;
+        }
+        checked.push(element.tagName);
+      }
+      return checked.includes('BUTTON') && checked.includes('A') &&
+          checked.includes('H2') ? 'readable' : `only ${checked}`;
     })())js"),
             "readable");
+}
+
+// Chromium's test theme: dark text on a light image.
+IN_PROC_BROWSER_TEST_F(ThemeImageBrowserTest, NtpShowsThemeImage) {
+  CheckNtpWithTheme(test_data_dir_.AppendASCII("theme"));
+}
+
+// White page text on a light page colour, as in wallpaper themes made for a
+// dark image: Bhahma's panels must not take the page colour with that text.
+IN_PROC_BROWSER_TEST_F(ThemeImageBrowserTest, LightTextThemeStaysReadable) {
+  base::FilePath root;
+  ASSERT_TRUE(base::PathService::Get(base::DIR_SRC_TEST_DATA_ROOT, &root));
+  CheckNtpWithTheme(root.AppendASCII("bhahma/test/data/themes/light_text"));
 }
 
 }  // namespace
