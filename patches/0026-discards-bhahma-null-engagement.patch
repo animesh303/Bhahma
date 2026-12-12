@@ -1,0 +1,26 @@
+# Bhahma hook patch
+# Serves: LEAN-T10, LEAN-R1
+# chrome://discards lists top-chrome WebUI pages as well as tabs. Upstream at
+# 160.0.8195.19 hosts chrome://webui-toolbar.top-chrome in an off-the-record
+# top-chrome profile that has no SiteEngagementService, and the page
+# dereferenced it without a check: opening chrome://discards crashed the
+# browser (also with --bhahma-upstream-defaults). The score is 0 instead.
+# Test: DiscardsBrowserTest.DiscardsPageLoads.
+# Files:
+#   chrome/browser/ui/webui/discards/discards_ui.cc
+diff --git a/chrome/browser/ui/webui/discards/discards_ui.cc b/chrome/browser/ui/webui/discards/discards_ui.cc
+index 676ee5deebbfc6602765a12b030065b62a0ea141..fa248c131f68220a8d55c76ed1d981eea6e501e5 100644
+--- a/chrome/browser/ui/webui/discards/discards_ui.cc
++++ b/chrome/browser/ui/webui/discards/discards_ui.cc
+@@ -304,6 +304,11 @@ double GetSiteEngagementScore(content::WebContents* contents) {
+ 
+   auto* engagement_svc = site_engagement::SiteEngagementService::Get(
+       Profile::FromBrowserContext(contents->GetBrowserContext()));
++  // Bhahma hook (LEAN-T10): top-chrome WebUI (chrome://webui-toolbar) lives in
++  // an off-the-record profile without site engagement; it used to crash here.
++  if (!engagement_svc) {
++    return 0;
++  }
+   return engagement_svc->GetDetails(nav_entry->GetURL()).total_score;
+ }
+ 

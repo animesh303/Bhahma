@@ -20,7 +20,10 @@ param(
   [int]$DurationSec = 2100,
   [int]$IntervalSec = 60,
   [string]$OutDir = '',
-  [string[]]$ExtraArgs = @()
+  [string[]]$ExtraArgs = @(),
+  # Written into the fresh user data dir's Local State, as bench_memory.ps1 does.
+  # 0 = leave the default.
+  [int]$DiscardAfterMinutes = 0
 )
 $ErrorActionPreference = 'Stop'
 if (-not $UrlFile) { $UrlFile = Join-Path $PSScriptRoot 'bench_urls.txt' }
@@ -40,6 +43,10 @@ function Get-BrowserProcesses([string]$exePath, [string]$profileDir) {
 
 $profileDir = Join-Path $env:TEMP "bhahma-trace-$Label-$([guid]::NewGuid().ToString('N').Substring(0,8))"
 New-Item -ItemType Directory -Force $profileDir | Out-Null
+if ($DiscardAfterMinutes -gt 0) {
+  "{`"bhahma`":{`"lean`":{`"discard_after_minutes`":$DiscardAfterMinutes}}}" |
+    Out-File -Encoding ascii (Join-Path $profileDir 'Local State')
+}
 $vmodule = 'page_discarding_helper=2,memory_saver*=2,tab_lifecycle_unit*=2,user_performance_tuning*=2,discard*=2'
 $browserArgs = @("--user-data-dir=`"$profileDir`"", '--no-first-run', '--no-default-browser-check',
   '--enable-logging', "--log-file=`"$log`"", '--v=0', "--vmodule=$vmodule") + $ExtraArgs + $urls

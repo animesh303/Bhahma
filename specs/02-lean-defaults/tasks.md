@@ -38,3 +38,7 @@ Add `0003-features-bhahma-overrides.patch`.
 ### LEAN-T9 Run the memory benchmark against stock Chromium
 - Satisfies: LEAN-R1, LEAN-R10
 - Proof: Ratio ≤ 0.70, recorded in Evidence with the date and tag.
+
+### LEAN-T10 Keep chrome://discards working (Memory Saver diagnosis page)
+- Satisfies: LEAN-R1
+- Proof: DiscardsBrowserTest (TabsHaveSiteEngagement, DiscardsPageLoads). Upstream 160.0.8195.19 crashed the browser on chrome://discards because the WebUI toolbar's off-the-record top-chrome profile has no SiteEngagementService; patch 0026 adds the null check.

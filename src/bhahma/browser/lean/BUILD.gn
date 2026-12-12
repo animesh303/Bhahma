@@ -30,7 +30,10 @@ source_set("browser_tests") {
   testonly = true
   defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
 
-  sources = [ "lean_browsertest.cc" ]
+  sources = [
+    "discards_browsertest.cc",
+    "lean_browsertest.cc",
+  ]
 
   deps = [
     ":lean",
@@ -42,9 +45,12 @@ source_set("browser_tests") {
     "//chrome/test/base:chrome_test_utils",
     "//chrome/test/base:platform_browser_test",
     "//components/prefs",
+    "//components/site_engagement/content",
+    "//components/webui/chrome_urls",
     "//content/public/browser",
     "//content/test:test_support",
     "//testing/gtest",
     "//third_party/blink/public/common",
+    "//url",
   ]
 }
