@@ -118,6 +118,11 @@ if ($Portable) {
   # Replace the browser files only: a UserData folder from testing the staged
   # copy is kept, and never goes into the zip.
   $stageApp = Join-Path $stage 'App'
+  $inUse = @(Get-CimInstance Win32_Process -Filter "Name = 'chrome.exe'" |
+      Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($stageApp, [StringComparison]::OrdinalIgnoreCase) })
+  if ($inUse.Count -gt 0) {
+    throw "The staged copy is running ($($inUse.Count) processes from $stageApp). Close it and run again."
+  }
   if (Test-Path $stageApp) { Remove-Item -Recurse -Force $stageApp }
   $count = Copy-BrowserFiles (Join-Path $stage 'App')
   Set-Content -Path (Join-Path $stage 'bhahma.cmd') -Value $launcher -Encoding ascii
