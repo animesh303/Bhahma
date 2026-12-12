@@ -44,10 +44,19 @@ std::u16string ContainerTabTitle(const tabs::TabInterface* tab,
   std::optional<containers::ContainerIdentity> identity =
       containers::IdentityForContents(
           const_cast<tabs::TabInterface*>(tab)->GetContents());
-  if (!identity || identity->profile.empty()) {
+  if (!identity || identity->TabName().empty()) {
     return title;
   }
-  return base::UTF8ToUTF16(identity->profile) + u" \u00b7 " + title;
+  std::u16string label = base::UTF8ToUTF16(identity->TabName());
+  if (!identity->region.empty()) {
+    const std::u16string region = base::UTF8ToUTF16(identity->region);
+    label += u" \u00b7 " + region;
+    const std::u16string suffix = u" | " + region;
+    if (title.size() > suffix.size() && title.ends_with(suffix)) {
+      title.resize(title.size() - suffix.size());
+    }
+  }
+  return title.empty() ? label : label + u" \u00b7 " + title;
 }
 
 void PaintContainerBand(gfx::Canvas* canvas,

@@ -144,6 +144,7 @@ std::optional<ContainerIdentity> IdentityForContents(
   if (identity.region.empty()) {
     identity.region = profile.region;
   }
+  identity.label = helper->container_label();
   identity.env = helper->env();
   identity.band = BandColor(
       helper->container_color().empty() ? profile.color_hint

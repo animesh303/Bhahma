@@ -41,6 +41,7 @@ AwsSettingsUI::AwsSettingsUI(content::WebUI* web_ui)
   source->AddString("clearData", "Sign out (clear data)");
   source->AddString("deleteContainer", "Delete container");
   source->AddString("colorLabel", "Colour");
+  source->AddString("nameLabel", "Tab name");
   source->AddString("autoColor", "Automatic");
   source->AddString("noContainer", "No container yet");
   source->AddString("staticKeys", "Static keys: console sign-in not supported");

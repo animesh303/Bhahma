@@ -46,6 +46,17 @@ function renderProfile(profile: Profile, colors: string[]): HTMLLIElement {
   query<HTMLElement>(row, '.none').hidden = hasContainer;
   query<HTMLElement>(row, '.static').hidden = profile.canSignIn;
 
+  // CONT-R6 AC3: the name tabs show; blank uses the account name the console
+  // showed, else the profile.
+  const nameInput = query<HTMLInputElement>(row, '.container-name');
+  nameInput.value = profile.containerName;
+  nameInput.placeholder = profile.accountName || profile.name;
+  nameInput.disabled = !hasContainer;
+  nameInput.setAttribute('aria-label', `Tab name for ${profile.name}`);
+  nameInput.addEventListener('change', () => {
+    apply(handler.setName(profile.containerId, nameInput.value));
+  });
+
   const select = query<HTMLSelectElement>(row, '.color');
   for (const name of ['', ...colors]) {
     const option = document.createElement('option');

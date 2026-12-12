@@ -151,11 +151,16 @@ h2 {
   max-width: 55%;
 }
 
+.name-label,
 .color-label {
   align-items: center;
   display: flex;
   font-size: 0.85rem;
   gap: 4px;
+}
+
+.container-name {
+  width: 12em;
 }
 
 button,

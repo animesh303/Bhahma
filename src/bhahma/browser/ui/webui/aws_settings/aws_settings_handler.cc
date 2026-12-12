@@ -5,6 +5,7 @@
 #include <optional>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "base/functional/bind.h"
 #include "base/strings/stringprintf.h"
@@ -13,6 +14,7 @@
 #include "bhahma/browser/containers/console_signin.h"
 #include "bhahma/browser/containers/container_identity.h"
 #include "bhahma/browser/containers/container_service.h"
+#include "bhahma/browser/containers/portal_signin.h"
 #include "bhahma/browser/guardrails/console_guard.h"
 #include "bhahma/browser/guardrails/env_rules.h"
 #include "bhahma/components/aws/aws_profile.h"
@@ -67,7 +69,19 @@ aws_settings::mojom::StatePtr AwsSettingsHandler::BuildState() {
     return state;
   }
   state->config_path = profiles->config_path().AsUTF8Unsafe();
-  for (const aws::AwsProfile& profile : profiles->GetProfiles()) {
+  // CLI profiles, then containers opened from the AWS access portal, which
+  // have no CLI profile (CONT-R9).
+  std::vector<aws::AwsProfile> listed = profiles->GetProfiles();
+  for (const containers::Container& container : service->GetContainers()) {
+    if (!profiles->FindProfile(container.profile)) {
+      if (std::optional<aws::AwsProfile> portal =
+              containers::PortalProfileFromName(container.profile)) {
+        listed.push_back(std::move(*portal));
+      }
+    }
+  }
+  for (const aws::AwsProfile& profile : listed) {
+    const bool from_portal = !profiles->FindProfile(profile.name);
     auto item = aws_settings::mojom::Profile::New();
     item->name = profile.name;
     item->account_id = profile.account_id;
@@ -75,12 +89,15 @@ aws_settings::mojom::StatePtr AwsSettingsHandler::BuildState() {
     item->region = profile.region;
     item->env = std::string(
         aws::EnvName(guardrails::ClassifyProfile(profile, prefs)));
-    item->can_sign_in = profile.type != aws::AwsProfileType::kStaticKeys;
+    item->can_sign_in =
+        !from_portal && profile.type != aws::AwsProfileType::kStaticKeys;
     std::optional<containers::Container> container =
         service->FindForProfile(profile.name);
     if (container) {
       item->container_id = container->id;
       item->color = container->color;
+      item->container_name = container->name;
+      item->account_name = container->account_name;
     }
     item->band = Hex(containers::BandColor(
         container && !container->color.empty() ? container->color
@@ -89,7 +106,8 @@ aws_settings::mojom::StatePtr AwsSettingsHandler::BuildState() {
     state->profiles.push_back(std::move(item));
   }
   for (const containers::Container& container : service->GetContainers()) {
-    if (!profiles->FindProfile(container.profile)) {
+    if (!profiles->FindProfile(container.profile) &&
+        !containers::PortalProfileFromName(container.profile)) {
       state->orphans.push_back(
           aws_settings::mojom::Orphan::New(container.id, container.profile));
     }
@@ -140,6 +158,16 @@ void AwsSettingsHandler::SetColor(const std::string& container_id,
   if (containers::ContainerService* service =
           containers::ContainerServiceFactory::GetForProfile(profile_)) {
     service->SetColor(container_id, color);
+  }
+  Reply(std::move(callback));
+}
+
+void AwsSettingsHandler::SetName(const std::string& container_id,
+                                 const std::string& name,
+                                 SetNameCallback callback) {
+  if (containers::ContainerService* service =
+          containers::ContainerServiceFactory::GetForProfile(profile_)) {
+    service->SetName(container_id, name);
   }
   Reply(std::move(callback));
 }

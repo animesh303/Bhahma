@@ -51,10 +51,10 @@ Every container tab SHALL show:
 
 - AC1: The region comes from the console URL (subdomain `<region>.console.aws.amazon.com` or the `region=` query) and updates when you navigate.
 - AC2: The chip is readable by screen readers through its accessible name.
-- AC3: A container tab's title in the tab rail and strip starts with its profile ("<profile> · <page title>"), so consoles with the same page title can be told apart.
+- AC3: A container tab's title in the tab rail and strip starts with its account name and region ("<account name> · <region> · <page title>"), so consoles with the same page title can be told apart. The account name is the container's name from bhahma://settings/aws if set, else the account name or alias the console header showed in that container, else the profile. A trailing " | <region>" in the page title is dropped.
 
 ### CONT-R7 Container management
-WHERE AWS mode is on, `bhahma://settings/aws` SHALL list the containers. For each one the user can clear its data, change its colour or delete it. "Delete" removes the container's storage partition from disk.
+WHERE AWS mode is on, `bhahma://settings/aws` SHALL list the containers, including those opened from the access portal (CONT-R9). For each one the user can name it (the name its tabs show), clear its data, change its colour or delete it. "Delete" removes the container's storage partition from disk.
 - AC1: Deleting a container removes its partition directory.
 
 ### CONT-R8 Isolation fallback

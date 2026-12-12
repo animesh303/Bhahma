@@ -29,9 +29,12 @@ std::optional<SkColor> ContainerBandColor(const tabs::TabInterface* tab,
 
 // Paints the band inside `bounds` (the tab's local bounds): a bar on the
 // leading edge for vertical tabs, along the bottom for horizontal ones.
-// The title a tab shows (CONT-R6 AC3): "<profile> · <title>" for a container
-// tab, so several consoles with the same page title can be told apart in the
-// rail and strip; `title` unchanged for other tabs.
+// The title a tab shows (CONT-R6 AC3): "<account name> · <region> · <title>"
+// for a container tab, so several consoles with the same page title can be
+// told apart in the rail and strip. The account name is the container's name
+// from settings, else the one the console showed, else the profile. A
+// trailing " | <region>" in the page title is dropped, as the label has it.
+// Other tabs keep `title`.
 std::u16string ContainerTabTitle(const tabs::TabInterface* tab,
                                  std::u16string title);
 

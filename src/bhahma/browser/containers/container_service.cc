@@ -11,6 +11,7 @@
 #include "base/functional/callback.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/string_util.h"
+#include "base/strings/utf_string_conversions.h"
 #include "base/task/thread_pool.h"
 #include "base/time/time.h"
 #include "base/values.h"
@@ -44,8 +45,12 @@ std::optional<Container> FromValue(const base::Value& value) {
   if (!id || !profile || id->empty() || profile->empty()) {
     return std::nullopt;
   }
-  const std::string* color = dict->FindString("color");
-  return Container{*id, *profile, color ? *color : std::string()};
+  auto get = [dict](const char* key) {
+    const std::string* found = dict->FindString(key);
+    return found ? *found : std::string();
+  };
+  return Container{*id, *profile, get("color"), get("name"),
+                   get("account_name")};
 }
 
 }  // namespace
@@ -120,7 +125,7 @@ Container ContainerService::EnsureForProfile(const std::string& profile) {
     }
   }
   prefs->SetInteger(aws::kContainersNextIdPref, next + 1);
-  Container container{"c" + base::NumberToString(next), profile, ""};
+  Container container{"c" + base::NumberToString(next), profile};
   ScopedListPrefUpdate update(prefs, aws::kContainersPref);
   update->Append(base::DictValue()
                      .Set("id", container.id)
@@ -151,6 +156,47 @@ bool ContainerService::SetColor(const std::string& id,
     }
   }
   return false;
+}
+
+bool ContainerService::SetField(const std::string& id,
+                                const char* key,
+                                std::string value) {
+  ScopedListPrefUpdate update(profile_->GetPrefs(), aws::kContainersPref);
+  for (base::Value& item : update.Get()) {
+    base::DictValue* dict = item.GetIfDict();
+    const std::string* item_id = dict ? dict->FindString("id") : nullptr;
+    if (item_id && *item_id == id) {
+      const std::string* old = dict->FindString(key);
+      if (!old || *old != value) {
+        dict->Set(key, std::move(value));
+        UpdateTabs(id);
+      }
+      return true;
+    }
+  }
+  return false;
+}
+
+namespace {
+// Trimmed, single-line, at most 64 characters.
+std::string CleanName(std::string_view name) {
+  std::u16string text = base::UTF8ToUTF16(name);
+  base::ReplaceChars(text, u"\r\n\t", u" ", &text);
+  text = std::u16string(base::TrimWhitespace(text, base::TRIM_ALL));
+  if (text.size() > 64) {
+    text.resize(64);
+  }
+  return base::UTF16ToUTF8(text);
+}
+}  // namespace
+
+bool ContainerService::SetName(const std::string& id, const std::string& name) {
+  return SetField(id, "name", CleanName(name));
+}
+
+bool ContainerService::SetAccountName(const std::string& id,
+                                      const std::string& account_name) {
+  return SetField(id, "account_name", CleanName(account_name));
 }
 
 void ContainerService::ClearData(const std::string& id,

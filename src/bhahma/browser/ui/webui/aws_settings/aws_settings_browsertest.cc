@@ -209,6 +209,45 @@ IN_PROC_BROWSER_TEST_F(AwsSettingsBrowserTest, SetColour) {
   EXPECT_EQ(Find(automatic.Take(), "acme-dev")->color, "");
 }
 
+// CONT-R6 AC3 / CONT-R7: a container can be named; its tabs use the name,
+// and a blank name goes back to the account name or profile.
+IN_PROC_BROWSER_TEST_F(AwsSettingsBrowserTest, SetName) {
+  content::WebContents* tab = OpenContainerTab("acme-dev");
+  const std::string id = *containers::ContainerIdForContents(tab);
+  Bind();
+  base::test::TestFuture<StatePtr> set;
+  remote_->SetName(id, "  Disaster\nrecovery  ", set.GetCallback());
+  EXPECT_EQ(Find(set.Take(), "acme-dev")->container_name, "Disaster recovery");
+  EXPECT_EQ(containers::ContainerTabHelper::FromWebContents(tab)
+                ->container_label(),
+            "Disaster recovery");
+
+  base::test::TestFuture<StatePtr> cleared;
+  remote_->SetName(id, "", cleared.GetCallback());
+  EXPECT_EQ(Find(cleared.Take(), "acme-dev")->container_name, "");
+  EXPECT_EQ(containers::ContainerTabHelper::FromWebContents(tab)
+                ->container_label(),
+            "");
+}
+
+// CONT-R9: a container opened from the access portal is listed like a
+// profile (no CLI sign-in), not as an orphan.
+IN_PROC_BROWSER_TEST_F(AwsSettingsBrowserTest, ListsPortalContainers) {
+  containers::ContainerServiceFactory::GetForProfile(browser()->GetProfile())
+      ->EnsureForProfile("111122223333/Admin");
+  Bind();
+  base::test::TestFuture<StatePtr> state;
+  remote_->GetState(state.GetCallback());
+  StatePtr result = state.Take();
+  const auto* portal = Find(result, "111122223333/Admin");
+  ASSERT_TRUE(portal);
+  EXPECT_EQ(portal->account_id, "111122223333");
+  EXPECT_EQ(portal->role, "Admin");
+  EXPECT_FALSE(portal->can_sign_in);
+  EXPECT_FALSE(portal->container_id.empty());
+  EXPECT_TRUE(result->orphans.empty());
+}
+
 // Clear data signs the container out and keeps it.
 IN_PROC_BROWSER_TEST_F(AwsSettingsBrowserTest, ClearDataSignsOut) {
   content::WebContents* tab = OpenContainerTab("acme-dev");

@@ -46,6 +46,9 @@ struct ContainerIdentity {
   std::string account_id;
   std::string role;
   std::string region;  // From the visible console URL, else the profile's.
+  // The container's name from settings, else the account name the console
+  // showed; may be empty.
+  std::string label;
   aws::AwsEnv env = aws::AwsEnv::kUnknown;
   SkColor band = SK_ColorTRANSPARENT;
 
@@ -55,6 +58,10 @@ struct ContainerIdentity {
   // "AWS container acme-prod, production, account 111122223333, role Admin,
   // region eu-west-1" (CONT-R6 AC2).
   std::u16string AccessibleName() const;
+  // What tabs lead their title with (CONT-R6 AC3): the label, else the
+  // profile name.
+  const std::string& TabName() const { return label.empty() ? profile : label; }
+
   // The band to paint: the env tint for an active prod or staging tab, else
   // the container colour.
   SkColor BandFor(bool active) const;

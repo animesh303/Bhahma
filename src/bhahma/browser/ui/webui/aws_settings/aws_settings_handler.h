@@ -39,6 +39,9 @@ class AwsSettingsHandler : public aws_settings::mojom::PageHandler,
   void SetColor(const std::string& container_id,
                 const std::string& color,
                 SetColorCallback callback) override;
+  void SetName(const std::string& container_id,
+               const std::string& name,
+               SetNameCallback callback) override;
   void ClearData(const std::string& container_id,
                  ClearDataCallback callback) override;
   void DeleteContainer(const std::string& container_id,

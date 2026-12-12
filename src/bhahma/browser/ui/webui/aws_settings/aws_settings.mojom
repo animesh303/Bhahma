@@ -20,6 +20,10 @@ struct Profile {
   string color;
   // The colour the band shows, "#rrggbb" (automatic resolved).
   string band;
+  // The name the user gave the container, and the account name the console
+  // showed in it (CONT-R6 AC3); each may be empty.
+  string container_name;
+  string account_name;
 };
 
 // A container whose profile is no longer in the config file.
@@ -50,6 +54,9 @@ struct State {
 interface PageHandler {
   GetState() => (State state);
   SetColor(string container_id, string color) => (State state);
+  // Names the container in its tabs' titles; empty uses the account name the
+  // console showed, else the profile (CONT-R6 AC3, CONT-R7).
+  SetName(string container_id, string name) => (State state);
   // Signs the container out (clears its cookies and storage).
   ClearData(string container_id) => (State state);
   // Closes its tabs, clears it, and removes its directory at the next start.

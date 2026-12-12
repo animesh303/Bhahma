@@ -51,9 +51,13 @@ void ContainerTabHelper::Update() {
   const std::optional<aws::AwsProfile> old_profile = std::move(aws_profile_);
   const aws::AwsEnv old_env = env_;
   const std::string old_color = container_color_;
+  const std::string old_label = container_label_;
   aws_profile_.reset();
   env_ = aws::AwsEnv::kUnknown;
   container_color_ = container ? container->color : std::string();
+  container_label_ = !container                     ? std::string()
+                     : !container->name.empty()     ? container->name
+                                                    : container->account_name;
   if (profiles && !observation_.IsObserving()) {
     // Observing loads the config if needed, and keeps the environment in
     // step when the file changes.
@@ -86,6 +90,7 @@ void ContainerTabHelper::Update() {
   }
 
   const bool changed = old_env != env_ || old_color != container_color_ ||
+                       old_label != container_label_ ||
                        old_profile.has_value() != aws_profile_.has_value() ||
                        (old_profile && *old_profile != *aws_profile_);
   if (changed && GetWebContents().GetDelegate()) {
@@ -123,8 +128,10 @@ void ContainerTabHelper::PrimaryPageChanged(content::Page& page) {
 void ContainerTabHelper::DidFinishLoad(
     content::RenderFrameHost* render_frame_host,
     const GURL& validated_url) {
+  // Runs without an account ID too: the header's account name still labels
+  // the tabs (CONT-R6 AC3).
   if (!render_frame_host->IsInPrimaryMainFrame() || !aws_profile_ ||
-      aws_profile_->account_id.empty() || !aws::IsConsoleUrl(validated_url)) {
+      !aws::IsConsoleUrl(validated_url)) {
     return;
   }
   account_checks_ = 0;
@@ -152,18 +159,33 @@ void ContainerTabHelper::CheckAccount() {
 
 void ContainerTabHelper::OnAccountRead(base::Value result) {
   reading_account_ = false;
-  const std::string* seen = result.GetIfString();
-  if (!seen || seen->empty()) {
+  const base::DictValue* dict = result.GetIfDict();
+  const std::string* seen_ptr = dict ? dict->FindString("account") : nullptr;
+  const std::string* name_ptr = dict ? dict->FindString("name") : nullptr;
+  const std::string seen = seen_ptr ? *seen_ptr : std::string();
+  const std::string name = name_ptr ? *name_ptr : std::string();
+  if (seen.empty() && name.empty()) {
     ScheduleAccountCheck();
     return;
   }
   account_check_timer_.Stop();
-  if (!aws_profile_ || aws_profile_->account_id.empty()) {
+  const std::string expected =
+      aws_profile_ ? aws_profile_->account_id : std::string();
+  // CONT-R6 AC3: remember the account name the header shows, unless the tab
+  // is signed in to some other account.
+  if (!name.empty() && (seen.empty() || expected.empty() || seen == expected)) {
+    Profile* profile =
+        Profile::FromBrowserContext(GetWebContents().GetBrowserContext());
+    if (ContainerService* containers =
+            ContainerServiceFactory::GetForProfile(profile)) {
+      containers->SetAccountName(container_id_, name);
+    }
+  }
+  if (seen.empty() || expected.empty()) {
     return;
   }
-  if (*seen != aws_profile_->account_id) {
-    guardrails::ShowAccountMismatchInfoBar(&GetWebContents(), *seen,
-                                           aws_profile_->account_id,
+  if (seen != expected) {
+    guardrails::ShowAccountMismatchInfoBar(&GetWebContents(), seen, expected,
                                            aws_profile_->name);
   } else {
     guardrails::HideAccountMismatchInfoBar(&GetWebContents());

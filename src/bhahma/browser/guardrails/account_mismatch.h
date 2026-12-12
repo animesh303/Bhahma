@@ -22,9 +22,10 @@ class BrowserInfoBarManager;
 
 namespace bhahma::guardrails {
 
-// Isolated-world script that returns the 12-digit account ID the console's
-// navigation header shows, or "" if it cannot find one (fail open: a console
-// markup change only means no warning).
+// Isolated-world script that returns {account, name}: the 12-digit account
+// ID the console's navigation header shows and the account name or alias it
+// shows instead of the ID, each "" if not found (fail open: a console markup
+// change only means no warning and no name).
 extern const char16_t kReadConsoleAccountScript[];
 
 // "111122223333" -> "1111-2222-3333"; other strings unchanged.

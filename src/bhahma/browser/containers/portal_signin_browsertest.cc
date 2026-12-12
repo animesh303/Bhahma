@@ -169,8 +169,21 @@ class PortalSignInBrowserTest : public InProcessBrowserTest {
       return response;
     }
     if (url.path() == "/console/home") {
+      // The header shows the account's name, as the console does when the
+      // account has one: "name-<account>", from the sign-in cookie.
+      std::string name = "unknown";
+      if (auto cookie = request.headers.find("Cookie");
+          cookie != request.headers.end()) {
+        const size_t at = cookie->second.find("tok-");
+        if (at != std::string::npos) {
+          name = "name-" + cookie->second.substr(at + 4, 12);
+        }
+      }
       response->set_content_type("text/html");
-      response->set_content("<title>Console Home</title>");
+      response->set_content(base::StrCat(
+          {"<title>Console Home | us-east-1</title><header><button "
+           "data-testid=\"awsc-nav-account-menu-button\">Admin/alice @ ",
+           name, "</button></header>"}));
       return response;
     }
     return nullptr;
@@ -253,10 +266,25 @@ IN_PROC_BROWSER_TEST_F(PortalSignInBrowserTest, PortalConsolesOpenInContainers) 
   EXPECT_EQ(identity->region, "us-east-1");
   EXPECT_NE(identity->band, SK_ColorTRANSPARENT);
 
-  // CONT-R6 AC3: the tab title leads with the profile.
-  EXPECT_EQ(ContainerTabTitle(tabs::TabInterface::GetFromContents(admin),
-                              u"Console Home"),
-            u"111122223333/Admin \u00b7 Console Home");
+  // CONT-R6 AC3: the tab title leads with the account name the console
+  // shows, and the region; the page title's own region is dropped.
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return service()->FindForProfile("111122223333/Admin")->account_name ==
+               "name-111122223333" &&
+           service()->FindForProfile("444455556666/ReadOnly")->account_name ==
+               "name-444455556666";
+  }));
+  tabs::TabInterface* admin_tab = tabs::TabInterface::GetFromContents(admin);
+  EXPECT_EQ(ContainerTabTitle(admin_tab, u"Console Home | us-east-1"),
+            u"name-111122223333 \u00b7 us-east-1 \u00b7 Console Home");
+  // A name from settings wins; blank goes back to the account name.
+  const std::string admin_id = *ContainerIdForContents(admin);
+  ASSERT_TRUE(service()->SetName(admin_id, "DR admin"));
+  EXPECT_EQ(ContainerTabTitle(admin_tab, u"Console Home"),
+            u"DR admin \u00b7 us-east-1 \u00b7 Console Home");
+  ASSERT_TRUE(service()->SetName(admin_id, ""));
+  EXPECT_EQ(ContainerTabTitle(admin_tab, u"EC2"),
+            u"name-111122223333 \u00b7 us-east-1 \u00b7 EC2");
 
   // A normal tab on the console is not signed in.
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(

@@ -21,9 +21,12 @@ constexpr auto kIdentifier =
 }  // namespace
 
 // The console shows the account in its navigation header: the account menu
-// button ("Role/user @ 1111-2222-3333") and, once opened, the account menu's
+// button ("Role/user @ 1111-2222-3333", or "Role/user @ <account name>" when
+// the account has a name or alias) and, once opened, the account menu's
 // copy-ID control. Only these elements are read, so a 12-digit number
-// elsewhere on the page cannot raise a false warning.
+// elsewhere on the page cannot raise a false warning. Returns {account, name}:
+// the 12-digit ID, and the name after the button's last " @ " when it is not
+// an ID (CONT-R6 AC3); either may be empty.
 const char16_t kReadConsoleAccountScript[] = uR"JS((() => {
   const selectors = [
     '[data-testid="awsc-nav-account-menu-button"]',
@@ -31,14 +34,27 @@ const char16_t kReadConsoleAccountScript[] = uR"JS((() => {
     '#nav-usernameMenu',
   ];
   const pattern = /(?:^|\D)(\d{4})-?(\d{4})-?(\d{4})(?:\D|$)/;
+  let account = '';
   for (const selector of selectors) {
     const element = document.querySelector(selector);
     const match = element && pattern.exec(element.textContent || '');
     if (match) {
-      return match[1] + match[2] + match[3];
+      account = match[1] + match[2] + match[3];
+      break;
     }
   }
-  return '';
+  let name = '';
+  const button =
+      document.querySelector('[data-testid="awsc-nav-account-menu-button"]');
+  const text = button ? (button.textContent || '').replace(/\s+/g, ' ') : '';
+  const at = text.lastIndexOf(' @ ');
+  if (at >= 0) {
+    name = text.slice(at + 3).trim();
+    if (/^\d{4}-?\d{4}-?\d{4}$/.test(name) || name.length > 64) {
+      name = '';
+    }
+  }
+  return {account, name};
 })())JS";
 
 std::string FormatAccountId(std::string_view account_id) {

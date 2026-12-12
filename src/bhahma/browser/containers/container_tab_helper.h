@@ -46,6 +46,9 @@ class ContainerTabHelper
   // The container's colour name (CONT-R6); empty to use the profile's
   // bhahma_color, else the account hash.
   const std::string& container_color() const { return container_color_; }
+  // The tab's label (CONT-R6 AC3): the container's name from settings, else
+  // the account name the console showed, else empty.
+  const std::string& container_label() const { return container_label_; }
 
   // Tests: account checks run at a tenth of their delays, and how many have
   // run on the current page.
@@ -80,6 +83,7 @@ class ContainerTabHelper
 
   const std::string container_id_;
   std::string container_color_;
+  std::string container_label_;
   std::optional<aws::AwsProfile> aws_profile_;
   aws::AwsEnv env_ = aws::AwsEnv::kUnknown;
   base::ScopedObservation<aws::AwsProfileService,

@@ -44,6 +44,12 @@ struct Container {
   std::string id;       // "c<N>", never reused.
   std::string profile;  // AWS CLI profile name.
   std::string color;    // Colour name (CONT-R6), may be empty.
+  // The name the user gave it in bhahma://settings/aws (CONT-R7), may be
+  // empty.
+  std::string name;
+  // The account name or alias the console header showed in this container's
+  // tabs (CONT-R6 AC3), may be empty.
+  std::string account_name;
   bool operator==(const Container&) const = default;
 };
 
@@ -71,6 +77,14 @@ class ContainerService : public KeyedService {
   // container or colour. Open tabs redraw.
   bool SetColor(const std::string& id, const std::string& color);
 
+  // Sets the name the user gave a container; empty clears it. At most 64
+  // characters are kept. Returns false for an unknown container. Open tabs
+  // redraw.
+  bool SetName(const std::string& id, const std::string& name);
+  // Records the account name the console showed in the container's tabs.
+  // Returns false for an unknown container.
+  bool SetAccountName(const std::string& id, const std::string& account_name);
+
   // Clears everything the container stores (cookies, storage, cache), so its
   // tabs are signed out. The container stays. `done` runs when finished.
   void ClearData(const std::string& id, base::OnceClosure done);
@@ -94,6 +108,9 @@ class ContainerService : public KeyedService {
  private:
   // Re-reads every open tab of container `id` (all of them when empty).
   void UpdateTabs(const std::string& id);
+  // Sets string `key` of container `id` to `value`, redrawing its tabs when
+  // it changed. False for an unknown container.
+  bool SetField(const std::string& id, const char* key, std::string value);
   // Removes the directories of containers deleted in an earlier run.
   void RemovePendingDirectories();
 
