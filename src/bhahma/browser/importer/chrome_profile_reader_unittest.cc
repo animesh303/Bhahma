@@ -57,6 +57,49 @@ TEST_F(ChromeImporterTest, ReadsBookmarks) {
   EXPECT_FALSE(ReadChromeBookmarks(dir_.GetPath().AppendASCII("Profile 1")));
 }
 
+// Signed in with bookmark sync, Chrome keeps the bookmarks in
+// AccountBookmarks and may have no Bookmarks file at all.
+TEST_F(ChromeImporterTest, ReadsAccountBookmarks) {
+  const base::FilePath bookmarks = profile().AppendASCII("Bookmarks");
+  ASSERT_TRUE(base::Move(bookmarks, profile().AppendASCII("AccountBookmarks")));
+  std::optional<ImportedBookmarks> read = ReadChromeBookmarks(profile());
+  ASSERT_TRUE(read);
+  EXPECT_EQ(read->url_count, 3u);
+  ASSERT_EQ(read->bookmark_bar.children.size(), 1u);
+  EXPECT_EQ(read->bookmark_bar.children[0].title, u"Dev");
+}
+
+// Local and account bookmarks are merged: same-titled folders become one,
+// and a URL already in the folder is not added twice.
+TEST_F(ChromeImporterTest, MergesLocalAndAccountBookmarks) {
+  ASSERT_TRUE(base::WriteFile(profile().AppendASCII("AccountBookmarks"),
+                              R"json({"version": 1, "roots": {
+  "bookmark_bar": {"type": "folder", "name": "Bookmarks bar", "children": [
+    {"type": "folder", "name": "Dev", "children": [
+      {"type": "url", "name": "A again", "url": "https://a.example/"},
+      {"type": "url", "name": "D", "url": "https://d.example/"}]},
+    {"type": "folder", "name": "Work", "children": [
+      {"type": "url", "name": "E", "url": "https://e.example/"}]}]},
+  "other": {"type": "folder", "name": "Other bookmarks", "children": [
+    {"type": "url", "name": "C", "url": "https://c.example/"}]},
+  "synced": {"type": "folder", "name": "Mobile bookmarks", "children": []}}})json"));
+  std::optional<ImportedBookmarks> read = ReadChromeBookmarks(profile());
+  ASSERT_TRUE(read);
+  // Local: A, B, C. Account adds D and E; A and C are already there.
+  EXPECT_EQ(read->url_count, 5u);
+  EXPECT_EQ(CountBookmarkUrls(read->bookmark_bar) +
+                CountBookmarkUrls(read->other) +
+                CountBookmarkUrls(read->mobile),
+            5u);
+  ASSERT_EQ(read->bookmark_bar.children.size(), 2u);  // Dev (merged), Work
+  const ImportedBookmark& dev = read->bookmark_bar.children[0];
+  EXPECT_EQ(dev.title, u"Dev");
+  ASSERT_EQ(dev.children.size(), 3u);  // A, B, D
+  EXPECT_EQ(dev.children[2].url, GURL("https://d.example/"));
+  EXPECT_EQ(read->bookmark_bar.children[1].title, u"Work");
+  EXPECT_EQ(read->other.children.size(), 1u);
+}
+
 TEST_F(ChromeImporterTest, ReadsHistory) {
   HistoryResult history = ReadChromeHistory(profile());
   EXPECT_EQ(history.error, ReadError::kNone);

@@ -77,6 +77,21 @@ function renderClosed(entries: ClosedEntry[]) {
   getRequiredElement('closed-section').hidden = entries.length === 0;
 }
 
+// A theme's background image (NAV-R10). The URL comes from the browser
+// (chrome://theme), never from the page.
+function applyThemeImage() {
+  const url = strings['themeImage'];
+  if (!url || !url.startsWith('chrome://theme/')) {
+    return;
+  }
+  document.body.style.backgroundImage = `url("${url}")`;
+  document.body.style.backgroundRepeat =
+      strings['themeImageRepeat'] || 'no-repeat';
+  document.body.style.backgroundPosition =
+      strings['themeImagePosition'] || 'center center';
+  document.body.dataset['themeImage'] = 'true';
+}
+
 async function load() {
   const [{shortcuts}, {entries}] = await Promise.all(
       [handler.getShortcuts(), handler.getRecentlyClosed()]);
@@ -85,4 +100,5 @@ async function load() {
   document.body.dataset['loaded'] = 'true';
 }
 
+applyThemeImage();
 load();

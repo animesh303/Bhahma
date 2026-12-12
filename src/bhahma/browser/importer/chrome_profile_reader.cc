@@ -175,11 +175,14 @@ std::vector<ChromeProfileSource> FindChromeProfiles(
   return profiles;
 }
 
-std::optional<ImportedBookmarks> ReadChromeBookmarks(
-    const base::FilePath& profile_dir) {
-  base::ScopedBlockingCall blocking(FROM_HERE, base::BlockingType::MAY_BLOCK);
-  std::optional<base::DictValue> file =
-      ReadJsonDict(profile_dir.AppendASCII("Bookmarks"));
+namespace {
+
+// Chrome's bookmark files: local bookmarks, and (signed in with bookmark
+// sync, Chrome 128+) the account's bookmarks, which Chrome shows alongside.
+constexpr const char* kBookmarkFiles[] = {"Bookmarks", "AccountBookmarks"};
+
+std::optional<ImportedBookmarks> ReadBookmarkFile(const base::FilePath& path) {
+  std::optional<base::DictValue> file = ReadJsonDict(path);
   const base::DictValue* roots = file ? file->FindDict("roots") : nullptr;
   if (!roots) {
     return std::nullopt;
@@ -194,6 +197,64 @@ std::optional<ImportedBookmarks> ReadChromeBookmarks(
     if (const base::DictValue* node = roots->FindDict(key)) {
       ConvertBookmark(*node, 0, *root, out.url_count);
     }
+  }
+  return out;
+}
+
+// Adds `from`'s children to `into`: a folder with the same title is merged,
+// a URL already in the same folder is skipped. Returns the URLs added.
+size_t MergeBookmarks(ImportedBookmark& into, ImportedBookmark&& from) {
+  size_t added = 0;
+  for (ImportedBookmark& child : from.children) {
+    auto same = std::ranges::find_if(into.children, [&](const auto& mine) {
+      return child.is_folder
+                 ? mine.is_folder && mine.title == child.title
+                 : !mine.is_folder && mine.url == child.url;
+    });
+    if (child.is_folder && same != into.children.end()) {
+      added += MergeBookmarks(*same, std::move(child));
+    } else if (child.is_folder) {
+      added += CountBookmarkUrls(child);
+      into.children.push_back(std::move(child));
+    } else if (same == into.children.end()) {
+      ++added;
+      into.children.push_back(std::move(child));
+    }
+  }
+  return added;
+}
+
+}  // namespace
+
+size_t CountBookmarkUrls(const ImportedBookmark& node) {
+  if (!node.is_folder) {
+    return 1;
+  }
+  size_t count = 0;
+  for (const ImportedBookmark& child : node.children) {
+    count += CountBookmarkUrls(child);
+  }
+  return count;
+}
+
+std::optional<ImportedBookmarks> ReadChromeBookmarks(
+    const base::FilePath& profile_dir) {
+  base::ScopedBlockingCall blocking(FROM_HERE, base::BlockingType::MAY_BLOCK);
+  std::optional<ImportedBookmarks> out;
+  for (const char* name : kBookmarkFiles) {
+    std::optional<ImportedBookmarks> file =
+        ReadBookmarkFile(profile_dir.AppendASCII(name));
+    if (!file) {
+      continue;
+    }
+    if (!out) {
+      out = std::move(file);
+      continue;
+    }
+    out->url_count +=
+        MergeBookmarks(out->bookmark_bar, std::move(file->bookmark_bar)) +
+        MergeBookmarks(out->other, std::move(file->other)) +
+        MergeBookmarks(out->mobile, std::move(file->mobile));
   }
   return out;
 }

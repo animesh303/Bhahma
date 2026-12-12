@@ -176,6 +176,9 @@ void Write(base::WeakPtr<Profile> profile,
     if (data.bookmarks) {
       summary.bookmarks =
           WriteBookmarks(profile.get(), *data.bookmarks, summary.errors);
+    } else {
+      summary.errors.push_back(
+          "No bookmarks were found in this Chrome profile.");
     }
   }
   if (data.options.history) {

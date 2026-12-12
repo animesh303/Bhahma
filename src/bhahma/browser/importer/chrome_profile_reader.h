@@ -58,9 +58,13 @@ struct ImportedBookmarks {
   size_t url_count = 0;
 };
 
-// Nullopt if there is no Bookmarks file or it does not parse.
+// Reads `Bookmarks` and `AccountBookmarks` (the bookmarks of a signed-in,
+// syncing profile) and merges them: same-titled folders are merged and a URL
+// already in a folder is skipped. Nullopt if neither file exists or parses.
 std::optional<ImportedBookmarks> ReadChromeBookmarks(
     const base::FilePath& profile_dir);
+// The URLs in `node` and below (1 for a URL).
+size_t CountBookmarkUrls(const ImportedBookmark& node);
 
 enum class ReadError { kNone, kMissing, kUnreadable };
 

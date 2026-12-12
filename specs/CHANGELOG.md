@@ -2,6 +2,11 @@
 
 Newest first. Every scope or requirement change gets an entry with the affected IDs.
 
+## 2026-12-12 (batch 8, from the user's manual checks)
+- COMPAT-R6 / COMPAT-T5: a signed-in, syncing Chrome profile keeps its bookmarks in `AccountBookmarks` and may have no `Bookmarks` file; the import found 0 bookmarks. Both files are now read and merged (same-titled folders merged, a URL already in a folder skipped), and a profile with neither file reports "No bookmarks were found" instead of a silent 0. Tests: ChromeImporterTest.ReadsAccountBookmarks, MergesLocalAndAccountBookmarks.
+- NAV-R10 / NAV-T11: the local new tab page ignored a theme's background image. It now shows it with the theme's tiling and alignment, as upstream's new tab page does. Test: ThemeImageBrowserTest.NtpShowsThemeImage (Chromium's camo test theme). A theme's frame image shows only in the vertical tab rail, because Bhahma's single-row layout has no horizontal tab strip; this is by design and noted in the design doc.
+- PKG-T3: `package.ps1 -Portable` keeps a staged copy's UserData folder and never zips it.
+
 ## 2026-12-12 (batch 7)
 - Test flakes fixed (no spec change):
   - ComponentExtensionsBrowserTest.LinkifyPerf: the cause was not Bhahma. On this build machine the antivirus web filter (Norton) cuts browser HTTP responses on loopback at 195,840 bytes and resets the connection about 19 s later (NetLog: ERR_CONNECTION_RESET; the server sent the whole body; curl got it every time). The 240 KB fixture now builds its rows with a small inline script. The test also no longer reloads once linkify has started, and it takes the best of three 5,000-node runs (about 1.0 ms per 1,000 nodes, AC1 < 2 ms).

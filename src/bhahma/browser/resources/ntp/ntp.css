@@ -120,3 +120,15 @@ section + section {
   color: var(--muted);
   margin: 0;
 }
+
+/* Over a theme's background image, keep the headings and tiles readable. */
+body[data-theme-image] {
+  background-attachment: fixed;
+}
+
+body[data-theme-image] h2 {
+  background: color-mix(in srgb, var(--page) 85%, transparent);
+  border-radius: 6px;
+  display: inline-block;
+  padding: 2px 8px;
+}

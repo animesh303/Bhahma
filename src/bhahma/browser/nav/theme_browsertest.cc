@@ -7,6 +7,7 @@
 #include <string>
 
 #include "bhahma/components/url/bhahma_scheme.h"
+#include "chrome/browser/extensions/extension_browsertest.h"
 #include "chrome/browser/themes/test/theme_service_changed_waiter.h"
 #include "chrome/browser/themes/theme_service.h"
 #include "chrome/browser/themes/theme_service_factory.h"
@@ -62,6 +63,40 @@ IN_PROC_BROWSER_TEST_F(ThemedPagesBrowserTest, ThemeRecoloursPages) {
     EXPECT_NE(Background(kPages[i]), before[i])
         << kPages[i] << " kept its colours under a theme";
   }
+}
+
+// A Web Store theme with images (Chromium's camo test theme): its new tab
+// page image shows on Bhahma's local new tab page.
+class ThemeImageBrowserTest : public extensions::ExtensionBrowserTest {};
+
+IN_PROC_BROWSER_TEST_F(ThemeImageBrowserTest, NtpShowsThemeImage) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), GURL(kNtpURL)));
+  content::WebContents* contents =
+      browser()->tab_strip_model()->GetActiveWebContents();
+  EXPECT_EQ(content::EvalJs(contents, "document.body.style.backgroundImage"),
+            "");
+
+  ThemeService* themes =
+      ThemeServiceFactory::GetForProfile(browser()->GetProfile());
+  test::ThemeServiceChangedWaiter waiter(themes);
+  ASSERT_TRUE(InstallExtension(test_data_dir_.AppendASCII("theme"), 1));
+  waiter.WaitForThemeChanged();
+
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), GURL(kNtpURL)));
+  contents = browser()->tab_strip_model()->GetActiveWebContents();
+  EXPECT_EQ(content::EvalJs(contents, "document.body.dataset.themeImage"),
+            "true");
+  // The image itself loads (CSP and chrome://theme allow it).
+  EXPECT_EQ(content::EvalJs(contents, R"js(
+      new Promise(resolve => {
+        const url = getComputedStyle(document.body).backgroundImage
+            .slice(5, -2);
+        const image = new Image();
+        image.onload = () => resolve(image.naturalWidth > 0);
+        image.onerror = () => resolve(false);
+        image.src = url;
+      }))js"),
+            true);
 }
 
 }  // namespace

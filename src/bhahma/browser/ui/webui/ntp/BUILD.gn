@@ -30,6 +30,8 @@ source_set("ntp") {
     "//chrome/browser/profiles:profile",
     "//chrome/browser/sessions",
     "//chrome/browser/ui:browser_live_tab_context",
+    "//chrome/app/theme:theme_resources",
+    "//chrome/browser/themes",
     "//chrome/browser/ui/webui:theme_source",
     "//chrome/browser/ui/webui:favicon_source",
     "//components/favicon_base",

@@ -115,12 +115,16 @@ $zip = Join-Path $packageDir "Bhahma-$version-portable.zip"
 
 if ($Portable) {
   $stage = Join-Path $packageDir "Bhahma-$version-portable"
-  if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
+  # Replace the browser files only: a UserData folder from testing the staged
+  # copy is kept, and never goes into the zip.
+  $stageApp = Join-Path $stage 'App'
+  if (Test-Path $stageApp) { Remove-Item -Recurse -Force $stageApp }
   $count = Copy-BrowserFiles (Join-Path $stage 'App')
   Set-Content -Path (Join-Path $stage 'bhahma.cmd') -Value $launcher -Encoding ascii
   Set-Content -Path (Join-Path $stage 'README.txt') -Value ($readme -f $version) -Encoding ascii
   if (Test-Path $zip) { Remove-Item -Force $zip }
-  Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -CompressionLevel Optimal
+  $parts = @('App', 'bhahma.cmd', 'README.txt') | ForEach-Object { Join-Path $stage $_ }
+  Compress-Archive -Path $parts -DestinationPath $zip -CompressionLevel Optimal
   $size = [math]::Round((Get-Item $zip).Length / 1MB)
   Write-Host "Portable: $zip ($count files, $size MB)"
 }
