@@ -13,7 +13,7 @@ The user SHALL be able to install CWS themes, and they SHALL apply to upstream a
 
 ### COMPAT-R3 Manifest support parity
 Bhahma SHALL support the same manifest versions and extension APIs as upstream Chromium at the pinned tag. It neither adds nor removes any.
-- AC1: Upstream `extensions_browsertests` subsets for the core APIs pass unchanged (a selected list, see design).
+- AC1: Upstream `browser_tests` subsets for the core extension APIs and themes pass unchanged (a selected list, see design). Exception: tests that expect upstream's new tab page URL (`chrome://new-tab-page/`) get Bhahma's local new tab page (`chrome://bhahma-ntp/`, NAV-R7); only that URL may differ.
 
 ### COMPAT-R4 Branding
 The browser SHALL be branded "Bhahma": product name, icons, installer strings, the user-data directory `%LOCALAPPDATA%\Bhahma\User Data` and its own `bhahma://` about page. No Google or Chrome trademarks appear.

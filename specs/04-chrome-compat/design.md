@@ -7,9 +7,9 @@ Compatibility comes from **not touching** the extension and theme stacks (constr
 
 ## Extensions and themes (R1–R3)
 - No code. Unbranded Chromium can already install from the CWS: the "Add to Chrome" button works because CWS checks the Chromium UA.
-- The verification test suite runs selected upstream suites on our build:
-  - `extensions_browsertests --gtest_filter=*Runtime*:*Storage*:*Tabs*:*Scripting*:*DeclarativeNetRequest*`
-  - `browser_tests --gtest_filter=*ThemeService*`
+- The verification test suite runs selected upstream suites on our build. Upstream has dropped `extensions_browsertests` (with app_shell); the extension API tests live in `browser_tests`, so one binary covers both (changed 2026-12-12):
+  - `browser_tests --gtest_filter=RuntimeApiTest.*:RuntimeGetContextsApiTest.*:ExtensionSettingsApiTest.*:ExtensionTabsTest.*:ExtensionApiTabTest.*:ScriptingAPITest.*:DeclarativeNetRequestApiTest.*:*DeclarativeNetRequestBrowserTest.*:ThemeServiceBrowserTest.*`
+  - Runtime, storage, tabs, scripting and declarativeNetRequest are the core MV3 APIs that Web Store extensions use; ThemeService covers CWS themes.
 
 ## Branding (R4)
 Branding is split by size:
