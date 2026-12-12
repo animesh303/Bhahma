@@ -1,5 +1,5 @@
 # Bhahma hook patch
-# Serves: NAV-T6, NAV-R5, NAV-T4, NAV-R4, NAV-T9, NAV-R8
+# Serves: NAV-T6, NAV-R5, NAV-T4, NAV-R4, NAV-T9, NAV-R8, CONT-T7, CONT-R4
 # Adds the Ctrl+K command-palette command (IDC_BHAHMA_COMMAND_PALETTE, Bhahma's
 # 39090-39099 range). Its action calls //bhahma/browser/ui/views/palette, which
 # falls back to Chromium's focus-search while the user is typing in the location
@@ -10,6 +10,8 @@
 # and keeps the toolbar's commands enabled while Focus mode hides it (see 0014).
 # With Chromium's Ctrl+Tab MRU setting on, the Ctrl+Tab actions call
 # //bhahma/browser/ui/views/mru_tabs, which cycles further back while Ctrl is held.
+# chrome/browser/ui/BUILD.gn also gives the tab restore targets their
+# //bhahma/browser/containers dep (CONT-T7, see 0021).
 # Files:
 #   chrome/app/chrome_command_ids.h
 #   chrome/browser/ui/BUILD.gn
@@ -34,7 +36,7 @@ index c0914fd561e7de9bef0771d87d9562128eead200..8101fb0fcc6382a77c86d9647c6182cd
  
  // Show various bits of UI
 diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
-index 3dacee3a721f7ea5be4066512a77c91a52cdec2b..ba0bd1646926cbc8f2374d6b20b32297dba10dd9 100644
+index 3dacee3a721f7ea5be4066512a77c91a52cdec2b..c47ec26264fd399419ce5123e0d3d9ef6074b7c2 100644
 --- a/chrome/browser/ui/BUILD.gn
 +++ b/chrome/browser/ui/BUILD.gn
 @@ -281,6 +281,9 @@ if (!is_android) {
@@ -47,6 +49,22 @@ index 3dacee3a721f7ea5be4066512a77c91a52cdec2b..ba0bd1646926cbc8f2374d6b20b32297
        ":accelerator_table",
        ":browser_actions",
        ":browser_command_controller",
+@@ -479,6 +482,7 @@ if (!is_android) {
+       ":browser_window_header",
+       ":tab_ui_helper",
+       "//base",
++      "//bhahma/browser/containers",  # Bhahma hook (CONT-T7)
+       "//chrome/browser/apps/app_service",
+       "//chrome/browser/contextual_tasks:tab_restore",
+       "//chrome/browser/glic",
+@@ -543,6 +547,7 @@ if (!is_android) {
+       ":browser_window_header",
+       ":ui_features",
+       "//base",
++      "//bhahma/browser/containers",  # Bhahma hook (CONT-T7)
+       "//chrome/browser/apps/app_service",
+       "//chrome/browser/contextual_tasks",
+       "//chrome/browser/glic",
 diff --git a/chrome/browser/ui/accelerator_table.cc b/chrome/browser/ui/accelerator_table.cc
 index dc3c34de6e00c923c6f111917407b3c5cfe493c5..b3df713083be9e9bfab7414d6fd1853955d3a399 100644
 --- a/chrome/browser/ui/accelerator_table.cc

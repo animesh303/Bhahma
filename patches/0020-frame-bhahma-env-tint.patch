@@ -1,0 +1,60 @@
+# Bhahma hook patch
+# Serves: GUARD-T2, GUARD-R2
+# Passes BrowserFrameView's frame colour through bhahma::TintFrameColor(), so
+# a prod (red) or staging (amber) container tab tints the frame at 3:1 or
+# more against the theme, and drops a theme's frame image while tinted.
+# Files:
+#   chrome/browser/ui/views/frame/BUILD.gn
+#   chrome/browser/ui/views/frame/browser_frame_view.cc
+diff --git a/chrome/browser/ui/views/frame/BUILD.gn b/chrome/browser/ui/views/frame/BUILD.gn
+index c5d86ed07676b4a91959662c14c6c4ce0cf7cc82..3e7f0a3995ccb5e552b28291ee5e574e3337550f 100644
+--- a/chrome/browser/ui/views/frame/BUILD.gn
++++ b/chrome/browser/ui/views/frame/BUILD.gn
+@@ -3160,6 +3160,7 @@ source_set("browser_frame_view_impl") {
+     ":browser_widget",
+     ":safe_invoke",
+     "//base",
++    "//bhahma/browser/ui/views/containers",  # Bhahma hook (GUARD-T2)
+     "//build:buildflag_header_h",
+     "//chrome/app/theme:theme_resources",
+     "//chrome/browser/themes",
+diff --git a/chrome/browser/ui/views/frame/browser_frame_view.cc b/chrome/browser/ui/views/frame/browser_frame_view.cc
+index 46dea4628254ad4ab9727eb7fd37a9aa8e039934..a052680a0b126cc0b7b7159a90e1ceaff12bfde2 100644
+--- a/chrome/browser/ui/views/frame/browser_frame_view.cc
++++ b/chrome/browser/ui/views/frame/browser_frame_view.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "chrome/browser/ui/views/frame/browser_frame_view.h"
+ 
++#include "bhahma/browser/ui/views/containers/frame_tint.h"  // Bhahma hook (GUARD-T2)
++
+ #include <string_view>
+ 
+ #include "base/command_line.h"
+@@ -257,9 +259,12 @@ SkColor BrowserFrameView::GetCaptionColor(
+ 
+ SkColor BrowserFrameView::GetFrameColor(
+     BrowserFrameActiveState active_state) const {
+-  return GetColorProvider()->GetColor(ShouldPaintAsActiveForState(active_state)
+-                                          ? ui::kColorFrameActive
+-                                          : ui::kColorFrameInactive);
++  // Bhahma hook (GUARD-T2): prod and staging container tabs tint the frame.
++  return bhahma::TintFrameColor(
++      GetBrowserView()->GetActiveWebContents(),
++      GetColorProvider()->GetColor(ShouldPaintAsActiveForState(active_state)
++                                       ? ui::kColorFrameActive
++                                       : ui::kColorFrameInactive));
+ }
+ 
+ std::optional<int> BrowserFrameView::GetCustomBackgroundId(
+@@ -267,6 +272,10 @@ std::optional<int> BrowserFrameView::GetCustomBackgroundId(
+   if (GetBrowserView()->GetEnterpriseIsolatedMode()) {
+     return std::nullopt;
+   }
++  // Bhahma hook (GUARD-T2): a theme's frame image would hide the tint.
++  if (bhahma::HasFrameTint(GetBrowserView()->GetActiveWebContents())) {
++    return std::nullopt;
++  }
+ 
+   const ui::ThemeProvider* tp = GetThemeProvider();
+   const bool incognito = GetBrowserView()->GetIncognito();

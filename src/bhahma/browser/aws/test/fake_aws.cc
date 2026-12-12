@@ -119,6 +119,56 @@ int main(int argc, char** argv) {
                 version.c_str());
     return 0;
   }
+  // CONT-T8. `configure export-credentials --profile P --format process`
+  // prints fake temporary credentials. If FAKE_AWS_SSO_MARKER names a file
+  // that does not exist, it fails like an expired SSO session until
+  // `sso login --profile P` creates that file. FAKE_AWS_CREDS=static prints
+  // long-term keys (no session token).
+  if (command == "configure" && argc >= 3 &&
+      std::strcmp(argv[2], "export-credentials") == 0) {
+    const std::string marker = GetEnv("FAKE_AWS_SSO_MARKER");
+    if (!marker.empty()) {
+      if (FILE* f = std::fopen(marker.c_str(), "r")) {
+        std::fclose(f);
+      } else {
+        std::fputs(
+            "\nError when retrieving token from sso: Token has expired and "
+            "refresh failed\n",
+            stderr);
+        return 255;
+      }
+    }
+    std::string profile = "default";
+    for (int i = 2; i + 1 < argc; ++i) {
+      if (std::strcmp(argv[i], "--profile") == 0) {
+        profile = argv[i + 1];
+      }
+    }
+    if (GetEnv("FAKE_AWS_CREDS") == "static") {
+      std::printf(
+          "{\"Version\": 1, \"AccessKeyId\": \"AKIAFAKE\", "
+          "\"SecretAccessKey\": \"fake-secret-%s\"}\n",
+          profile.c_str());
+      return 0;
+    }
+    std::printf(
+        "{\"Version\": 1, \"AccessKeyId\": \"ASIAFAKE\", "
+        "\"SecretAccessKey\": \"fake-secret-%s\", "
+        "\"SessionToken\": \"fake-token-%s\", "
+        "\"Expiration\": \"2099-01-01T00:00:00+00:00\"}\n",
+        profile.c_str(), profile.c_str());
+    return 0;
+  }
+  if (command == "sso" && argc >= 3 && std::strcmp(argv[2], "login") == 0) {
+    const std::string marker = GetEnv("FAKE_AWS_SSO_MARKER");
+    if (!marker.empty()) {
+      if (FILE* f = std::fopen(marker.c_str(), "w")) {
+        std::fclose(f);
+      }
+    }
+    std::puts("Successfully logged into Start URL: https://example.invalid");
+    return 0;
+  }
   if (command == "env") {
     for (int i = 2; i < argc; ++i) {
       std::printf("%s=%s\n", argv[i], GetEnv(argv[i]).c_str());

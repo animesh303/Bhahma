@@ -25,6 +25,10 @@ inline constexpr char kNtpURL[] = "chrome://bhahma-ntp/";
 // chrome://bhahma-arn/?arn=ARN redirects to the ARN's console page (PAL-R7).
 inline constexpr char kArnHost[] = "bhahma-arn";
 inline constexpr char kArnURL[] = "chrome://bhahma-arn/";
+// bhahma://settings/aws (CONT-R7, GUARD-R1): containers, environment rules
+// and console guard diagnostics.
+inline constexpr char kSettingsHost[] = "bhahma-settings";
+inline constexpr char kSettingsAwsURL[] = "chrome://bhahma-settings/aws";
 
 // Maps typed text such as "bhahma://performance", "BHAHMA:performance/x?y" or
 // "bhahma://performance#z" to "chrome://bhahma-performance/x?y" (and so on).

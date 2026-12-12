@@ -1,0 +1,57 @@
+# Bhahma hook patch
+# Serves: GUARD-T5, GUARD-R5
+# Adds the BHAHMA_ACCOUNT_MISMATCH_INFOBAR_DELEGATE identifier (900, clear of
+# upstream's ids) and registers its InfoBarSpec from Chromium's central
+# desktop infobar registry, through
+# bhahma::guardrails::RegisterAccountMismatchInfoBar().
+# Files:
+#   chrome/browser/ui/infobars/BUILD.gn
+#   chrome/browser/ui/infobars/browser_infobar_registry.cc
+#   components/infobars/core/infobar_delegate.h
+diff --git a/chrome/browser/ui/infobars/BUILD.gn b/chrome/browser/ui/infobars/BUILD.gn
+index f6810805292f01b95fedf7a1b347251aeb8d2e0f..96c21a5b1f14afe512ad6a072c515c27bb01a073 100644
+--- a/chrome/browser/ui/infobars/BUILD.gn
++++ b/chrome/browser/ui/infobars/BUILD.gn
+@@ -11,6 +11,7 @@ source_set("infobars") {
+   ]
+   deps = [
+     "//base",
++    "//bhahma/browser/guardrails:account_mismatch",  # Bhahma hook (GUARD-T5)
+     "//chrome/app:branded_strings",
+     "//chrome/app:generated_resources",
+     "//chrome/app/theme:theme_resources",
+diff --git a/chrome/browser/ui/infobars/browser_infobar_registry.cc b/chrome/browser/ui/infobars/browser_infobar_registry.cc
+index 10c22847380e110c4f18d1c09d6ea85212cd432f..d5c141c8feff745048594681203f9343c2e6ded5 100644
+--- a/chrome/browser/ui/infobars/browser_infobar_registry.cc
++++ b/chrome/browser/ui/infobars/browser_infobar_registry.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "chrome/browser/ui/infobars/browser_infobar_registry.h"
+ 
++#include "bhahma/browser/guardrails/account_mismatch.h"  // Bhahma hook (GUARD-T5)
++
+ #include <utility>
+ 
+ #include "base/check.h"
+@@ -74,6 +76,8 @@ void RegisterInfoBars() {
+   if (!browser_infobar_manager) {
+     return;
+   }
++  // Bhahma hook (GUARD-T5): the container-account mismatch warning.
++  bhahma::guardrails::RegisterAccountMismatchInfoBar(browser_infobar_manager);
+ 
+   if (IsInfoBarMigrated(InfoBarDelegate::ALTERNATE_NAV_INFOBAR_DELEGATE)) {
+     auto spec =
+diff --git a/components/infobars/core/infobar_delegate.h b/components/infobars/core/infobar_delegate.h
+index e932f20ff035edf1fdd51bf40f0c1070c6022774..b05ffa8e64e0039faee265646a346e291cdcd97c 100644
+--- a/components/infobars/core/infobar_delegate.h
++++ b/components/infobars/core/infobar_delegate.h
+@@ -219,6 +219,8 @@ class InfoBarDelegate {
+     PASSWORD_SAVED_INFOBAR_DELEGATE_IOS = 139,
+     CONTEXTUAL_CUE_INFOBAR_DELEGATE_IOS = 140,
+     NON_MODAL_SIGNIN_PROMO_INFOBAR_DELEGATE_IOS = 141,
++    // Bhahma hook (GUARD-T5): well clear of upstream's ids.
++    BHAHMA_ACCOUNT_MISMATCH_INFOBAR_DELEGATE = 900,
+   };
+   // LINT.ThenChange(//tools/metrics/histograms/metadata/browser/enums.xml:InfoBarIdentifier)
+ 

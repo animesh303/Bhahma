@@ -28,6 +28,10 @@ inline constexpr char kCostCachePref[] = "bhahma.aws.cost_cache";
 inline constexpr char kContainersPref[] = "bhahma.aws.containers";
 // The next container id number; ids are never reused.
 inline constexpr char kContainersNextIdPref[] = "bhahma.aws.containers_next_id";
+// Partition directories of deleted containers, removed at the next start
+// (CONT-R7): a loaded partition cannot be deleted while the browser runs.
+inline constexpr char kContainersPendingDeletePref[] =
+    "bhahma.aws.containers_pending_delete";
 
 // Registers Bhahma's AWS profile prefs. Called by hook patch 0002 before the
 // lean defaults are applied.

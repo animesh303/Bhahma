@@ -32,6 +32,8 @@ test("bhahma_browsertests") {
     "//bhahma/browser/nav:browser_tests",
     "//bhahma/browser/ui/webui/ntp:browser_tests",
     "//bhahma/browser/ui/views/focus_mode:browser_tests",
+    "//bhahma/browser/ui/views/containers:browser_tests",
+    "//bhahma/browser/ui/webui/aws_settings:browser_tests",
     "//bhahma/browser/ui/views/mru_tabs:browser_tests",
     "//bhahma/browser/ui/views/palette:browser_tests",
     "//bhahma/browser/ui/views/toolbar:browser_tests",

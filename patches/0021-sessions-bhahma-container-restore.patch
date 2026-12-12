@@ -1,0 +1,118 @@
+# Bhahma hook patch
+# Serves: CONT-T7, CONT-R4
+# Saves a container tab's id as session tab extra data ("bhahma_container")
+# when the tab is added and when the session file is rebuilt, and for closed
+# tabs (Ctrl+Shift+T). A restored tab is created with its container's
+# SiteInstance, so it comes back in the same StoragePartition.
+# (chrome/browser/ui/BUILD.gn deps for the restore targets are in patch 0012.)
+# Files:
+#   chrome/browser/sessions/BUILD.gn
+#   chrome/browser/sessions/session_service_base.cc
+#   chrome/browser/ui/browser_live_tab_context.cc
+#   chrome/browser/ui/browser_tabrestore.cc
+diff --git a/chrome/browser/sessions/BUILD.gn b/chrome/browser/sessions/BUILD.gn
+index 0314f32cc625f1ce3dcd5d5927d0092ab776d42b..44fb218a6fa4dcedbee415ddd10f25e60b623f64 100644
+--- a/chrome/browser/sessions/BUILD.gn
++++ b/chrome/browser/sessions/BUILD.gn
+@@ -83,6 +83,7 @@ source_set("impl") {
+   ]
+ 
+   deps = [
++    "//bhahma/browser/containers",  # Bhahma hook (CONT-T7)
+     "//chrome/browser:buildflags",
+     "//chrome/browser/glic",
+     "//chrome/browser/lifetime",
+diff --git a/chrome/browser/sessions/session_service_base.cc b/chrome/browser/sessions/session_service_base.cc
+index 225084e89491529c74377f381f3ad0be6b63b193..deef8af867ddd31d2ef648ccbd708c3dbfeabd0f 100644
+--- a/chrome/browser/sessions/session_service_base.cc
++++ b/chrome/browser/sessions/session_service_base.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "chrome/browser/sessions/session_service_base.h"
+ 
++#include "bhahma/browser/containers/container_session.h"  // Bhahma hook (CONT-T7)
++
+ #include <stddef.h>
+ 
+ #include <memory>
+@@ -319,6 +321,13 @@ void SessionServiceBase::TabInserted(WebContents* contents) {
+   }
+   SetTabWindow(session_tab_helper->window_id(),
+                session_tab_helper->session_id());
++  // Bhahma hook (CONT-T7): remember the tab's container.
++  if (std::optional<std::string> container =
++          bhahma::containers::SessionContainerId(contents)) {
++    ScheduleCommand(sessions::CreateAddTabExtraDataCommand(
++        session_tab_helper->session_id(),
++        bhahma::containers::kSessionExtraDataKey, *container));
++  }
+   std::string app_id = apps::GetAppIdForWebContents(contents);
+   if (!app_id.empty()) {
+     SetTabExtensionAppID(session_tab_helper->window_id(),
+@@ -702,6 +711,13 @@ void SessionServiceBase::BuildCommandsForTab(
+     command_storage_manager()->AppendRebuildCommand(
+         sessions::CreateSetTabExtensionAppIDCommand(session_id, app_id));
+   }
++  // Bhahma hook (CONT-T7): keep the tab's container through rebuilds.
++  if (std::optional<std::string> container =
++          bhahma::containers::SessionContainerId(tab)) {
++    command_storage_manager()->AppendRebuildCommand(
++        sessions::CreateAddTabExtraDataCommand(
++            session_id, bhahma::containers::kSessionExtraDataKey, *container));
++  }
+ 
+   for (int i = min_index; i < max_index; ++i) {
+     NavigationEntry* entry = (i == pending_index)
+diff --git a/chrome/browser/ui/browser_live_tab_context.cc b/chrome/browser/ui/browser_live_tab_context.cc
+index 96d3d1acef115abea2b47408494c4e17cb82f1f2..37188302cccef3bda42674f7c882f791fedf8f74 100644
+--- a/chrome/browser/ui/browser_live_tab_context.cc
++++ b/chrome/browser/ui/browser_live_tab_context.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "chrome/browser/ui/browser_live_tab_context.h"
+ 
++#include "bhahma/browser/containers/container_session.h"  // Bhahma hook (CONT-T7)
++
+ #include <algorithm>
+ #include <memory>
+ #include <numeric>
+@@ -203,6 +205,8 @@ std::map<std::string, std::string> BrowserLiveTabContext::GetExtraDataForTab(
+   tabs::TabInterface* const tab = tab_strip_model_->GetTabAtIndex(index);
+ 
+   glic::PopulateGlicExtraData(tab, &extra_data);
++  // Bhahma hook (CONT-T7): Ctrl+Shift+T reopens a container tab in it.
++  bhahma::containers::PopulateSessionExtraData(tab->GetContents(), &extra_data);
+   if (auto* contextual_tasks_controller =
+           contextual_tasks::ContextualTasksPanelController::From(
+               &browser_.get())) {
+diff --git a/chrome/browser/ui/browser_tabrestore.cc b/chrome/browser/ui/browser_tabrestore.cc
+index 359b914e32c9418943a5ad1ce45cfeaf64b500aa..245a2dee1e48770757aae0a4f98b05b08cdfdc60 100644
+--- a/chrome/browser/ui/browser_tabrestore.cc
++++ b/chrome/browser/ui/browser_tabrestore.cc
+@@ -4,6 +4,10 @@
+ 
+ #include "chrome/browser/ui/browser_tabrestore.h"
+ 
++#include <algorithm>  // Bhahma hook (CONT-T7)
++
++#include "bhahma/browser/containers/container_session.h"  // Bhahma hook (CONT-T7)
++
+ #include <map>
+ #include <memory>
+ #include <utility>
+@@ -72,6 +76,15 @@ std::unique_ptr<WebContents> CreateRestoredTab(
+       content::CreateMapWithDefaultSessionStorageNamespace(
+           browser->GetProfile(), session_storage_namespace);
+   WebContents::CreateParams create_params(browser->GetProfile());
++  // Bhahma hook (CONT-T7): a container tab comes back in its container.
++  create_params.site_instance =
++      bhahma::containers::SiteInstanceForRestoredTab(
++          browser->GetProfile(), extra_data,
++          navigations.empty()
++              ? GURL()
++              : navigations[std::clamp<size_t>(selected_navigation, 0,
++                                               navigations.size() - 1)]
++                    .virtual_url());
+   create_params.initially_hidden = initially_hidden;
+   create_params.desired_renderer_state =
+       WebContents::CreateParams::kNoRendererProcess;

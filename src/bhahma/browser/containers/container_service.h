@@ -18,6 +18,7 @@
 #include <string>
 #include <vector>
 
+#include "base/functional/callback_forward.h"
 #include "base/memory/raw_ref.h"
 #include "base/no_destructor.h"
 #include "chrome/browser/profiles/profile_keyed_service_factory.h"
@@ -65,6 +66,24 @@ class ContainerService : public KeyedService {
 
   content::StoragePartitionConfig PartitionConfig(const std::string& id) const;
 
+  // Sets a container's colour (CONT-R7): one of kBandColorNames, or empty for
+  // the profile's bhahma_color / account hash. Returns false for an unknown
+  // container or colour. Open tabs redraw.
+  bool SetColor(const std::string& id, const std::string& color);
+
+  // Clears everything the container stores (cookies, storage, cache), so its
+  // tabs are signed out. The container stays. `done` runs when finished.
+  void ClearData(const std::string& id, base::OnceClosure done);
+
+  // Deletes a container: closes its tabs, clears its data now, removes it
+  // from the registry and removes its partition directory at the next start.
+  // `done` runs once the data is cleared. Returns false for an unknown id.
+  bool Delete(const std::string& id, base::OnceClosure done);
+
+  // Re-reads every open container tab's profile and environment, after the
+  // environment rules change.
+  void RefreshTabs() { UpdateTabs(std::string()); }
+
   // Opens `url` in a new tab of `window` in container `id`. Returns null if
   // there is no such container.
   content::WebContents* OpenTab(BrowserWindowInterface* window,
@@ -73,6 +92,11 @@ class ContainerService : public KeyedService {
                                 bool foreground = true);
 
  private:
+  // Re-reads every open tab of container `id` (all of them when empty).
+  void UpdateTabs(const std::string& id);
+  // Removes the directories of containers deleted in an earlier run.
+  void RemovePendingDirectories();
+
   const raw_ref<Profile> profile_;
 };
 
@@ -89,6 +113,9 @@ class ContainerServiceFactory : public ProfileKeyedServiceFactory {
 
   std::unique_ptr<KeyedService> BuildServiceInstanceForBrowserContext(
       content::BrowserContext* context) const override;
+  // Created with the profile, so deleted containers' directories go before
+  // anything can load them, whether or not AWS mode is on.
+  bool ServiceIsCreatedWithBrowserContext() const override;
 };
 
 }  // namespace bhahma::containers

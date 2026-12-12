@@ -1,0 +1,81 @@
+# Bhahma hook patch
+# Serves: CONT-T9, CONT-R6, GUARD-R2
+# Paints the container colour band on the horizontal Tab and the vertical
+# TabView after their background (red or amber on the active tab for prod or
+# staging). Normal tabs paint nothing.
+# Files:
+#   chrome/browser/ui/views/tabs/BUILD.gn
+#   chrome/browser/ui/views/tabs/common/BUILD.gn
+#   chrome/browser/ui/views/tabs/common/tab_view.cc
+#   chrome/browser/ui/views/tabs/tab.cc
+diff --git a/chrome/browser/ui/views/tabs/BUILD.gn b/chrome/browser/ui/views/tabs/BUILD.gn
+index ae868d1d0715eaab39639b2126b125c96ce527e2..2e4d3e49d3a716262f607c7ab8b701e37a66c141 100644
+--- a/chrome/browser/ui/views/tabs/BUILD.gn
++++ b/chrome/browser/ui/views/tabs/BUILD.gn
+@@ -260,6 +260,7 @@ source_set("tab_impl") {
+ 
+   deps = [
+     ":base",
++    "//bhahma/browser/ui/views/containers",  # Bhahma hook (CONT-T9)
+     ":tab",
+     ":tab_strip",
+     ":tab_style_views",
+diff --git a/chrome/browser/ui/views/tabs/common/BUILD.gn b/chrome/browser/ui/views/tabs/common/BUILD.gn
+index 6a7c53b7850fd50bc8b69d560c3dc8b7c85a5f90..609af3d953c5ad73c90ce0c5c67574ec1a06d16b 100644
+--- a/chrome/browser/ui/views/tabs/common/BUILD.gn
++++ b/chrome/browser/ui/views/tabs/common/BUILD.gn
+@@ -103,6 +103,7 @@ source_set("impl") {
+ 
+   deps = [
+     "//base:i18n",
++    "//bhahma/browser/ui/views/containers",  # Bhahma hook (CONT-T9)
+     "//cc/paint",
+     "//chrome/app/theme:theme_resources",
+     "//chrome/browser:primitives",
+diff --git a/chrome/browser/ui/views/tabs/common/tab_view.cc b/chrome/browser/ui/views/tabs/common/tab_view.cc
+index 4ca301b87ed4379bc33ae5e06814dee826df6b95..38cb3e5d7e19ef86fd0ae80540f765e804f10a30 100644
+--- a/chrome/browser/ui/views/tabs/common/tab_view.cc
++++ b/chrome/browser/ui/views/tabs/common/tab_view.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "chrome/browser/ui/views/tabs/common/tab_view.h"
+ 
++#include "bhahma/browser/ui/views/containers/tab_band.h"  // Bhahma hook (CONT-T9)
++
+ #include <optional>
+ #include <string>
+ 
+@@ -864,6 +866,10 @@ void TabView::OnPaint(gfx::Canvas* canvas) {
+   }
+ 
+   tab_styling()->PaintTab(canvas);
++  // Bhahma hook (CONT-T9): container colour band.
++  bhahma::PaintContainerBand(
++      canvas, GetLocalBounds(), GetTabInterface(),
++      orientation_ == TabStripOrientation::kVertical, IsActive());
+ 
+   views::View::OnPaint(canvas);
+ }
+diff --git a/chrome/browser/ui/views/tabs/tab.cc b/chrome/browser/ui/views/tabs/tab.cc
+index 85352d10bf7034a2dcce5fa5b1a596ae9a800a0c..2222240d8a41366d3690125a041f8c90ff293908 100644
+--- a/chrome/browser/ui/views/tabs/tab.cc
++++ b/chrome/browser/ui/views/tabs/tab.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "chrome/browser/ui/views/tabs/tab.h"
+ 
++#include "bhahma/browser/ui/views/containers/tab_band.h"  // Bhahma hook (CONT-T9)
++
+ #include <stddef.h>
+ 
+ #include <algorithm>
+@@ -926,6 +928,9 @@ void Tab::PaintChildren(const views::PaintInfo& info) {
+ 
+ void Tab::OnPaint(gfx::Canvas* canvas) {
+   tab_style_views()->PaintTab(canvas);
++  // Bhahma hook (CONT-T9): container colour band.
++  bhahma::PaintContainerBand(canvas, GetLocalBounds(), tab_handle_.Get(),
++                             /*vertical=*/false, IsActive());
+ }
+ 
+ void Tab::AddedToWidget() {

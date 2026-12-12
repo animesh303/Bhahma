@@ -29,7 +29,10 @@ source_set("palette") {
   deps = [
     "//base",
     "//bhahma/browser/autocomplete:aws_suggestions",
+    "//bhahma/browser/aws",
     "//bhahma/browser/aws:aws_mode",
+    "//bhahma/browser/aws:profile_service",
+    "//bhahma/browser/containers",
     "//bhahma/browser/resources/palette:resources",
     "//bhahma/components/aws",
     "//bhahma/components/palette",

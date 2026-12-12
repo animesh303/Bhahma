@@ -1,0 +1,78 @@
+# Copyright 2026 The Bhahma Authors.
+#
+# Container identity views (CONT-T9, GUARD-T2): the location bar's account
+# chip (hook patch 0018) and the tab colour band (hook patch 0019). The
+# upstream location bar and tab view targets depend on this, so it uses only
+# narrow targets.
+
+import("//build/config/ui.gni")
+
+assert(toolkit_views)
+
+source_set("containers") {
+  sources = [
+    "account_chip_view.cc",
+    "account_chip_view.h",
+    "frame_tint.cc",
+    "frame_tint.h",
+    "tab_band.cc",
+    "tab_band.h",
+  ]
+
+  public_deps = [
+    "//bhahma/browser/containers",
+    "//skia",
+    "//ui/base",
+    "//ui/views",
+  ]
+
+  deps = [
+    "//base",
+    "//cc/paint",
+    "//components/tabs:public",
+    "//content/public/browser",
+    "//ui/accessibility",
+    "//ui/color",
+    "//ui/gfx",
+    "//ui/gfx/geometry",
+  ]
+}
+
+source_set("browser_tests") {
+  testonly = true
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+
+  sources = [
+    "account_chip_browsertest.cc",
+    "frame_tint_browsertest.cc",
+  ]
+
+  deps = [
+    ":containers",
+    "//base",
+    "//base/test:test_support",
+    "//bhahma/browser/aws:aws_mode",
+    "//bhahma/browser/aws:profile_service",
+    "//bhahma/browser/containers",
+    "//chrome/browser",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/themes",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/browser/ui/views/frame",
+    "//chrome/browser/ui/views/frame:browser_view_header",
+    "//chrome/browser/ui/views/location_bar",
+    "//chrome/test:test_support",
+    "//components/prefs",
+    "//components/tabs:public",
+    "//content/public/browser",
+    "//content/test:test_support",
+    "//net:test_support",
+    "//testing/gtest",
+    "//ui/accessibility",
+    "//ui/color",
+    "//ui/gfx",
+    "//ui/views",
+    "//url",
+  ]
+}

@@ -14,6 +14,9 @@
 #include "base/time/time.h"
 #include "bhahma/browser/autocomplete/aws_suggestions.h"
 #include "bhahma/browser/aws/aws_mode.h"
+#include "bhahma/browser/aws/aws_profile_service.h"
+#include "bhahma/browser/aws/aws_profile_service_factory.h"
+#include "bhahma/browser/containers/console_signin.h"
 #include "bhahma/browser/ui/webui/palette/palette_catalog.h"
 #include "bhahma/components/aws/service_catalog.h"
 #include "bhahma/components/palette/fuzzy_match.h"
@@ -83,6 +86,8 @@ constexpr std::string_view kExtensionPrefix = "ext:";
 constexpr std::string_view kAwsArnPrefix = "aws-arn:";
 constexpr std::string_view kAwsServicePrefix = "aws-svc:";
 constexpr std::string_view kAwsRegionPrefix = "aws-region:";
+// CONT-R5: "Open console: <AWS profile>" (signs in, in its container).
+constexpr std::string_view kAwsConsolePrefix = "aws-console:";
 // An ARN is what the user pasted: it outranks everything.
 constexpr int kArnScore = 100000;
 
@@ -406,6 +411,33 @@ void CollectAws(const std::u16string& query,
                   service.name, where, keywords);
   }
 
+  // "Open console: <profile>" for every profile that can sign in (CONT-R5).
+  // Listing a profile loads ~/.aws/config on first use; until it has loaded
+  // there are none.
+  if (aws::AwsProfileService* profiles =
+          aws::AwsProfileServiceFactory::GetForProfile(browser->GetProfile())) {
+    for (const aws::AwsProfile& profile : profiles->GetProfiles()) {
+      if (profile.type == aws::AwsProfileType::kStaticKeys) {
+        continue;
+      }
+      std::vector<std::string> details;
+      for (const std::string* part :
+           {&profile.account_id, &profile.role_name, &profile.region}) {
+        if (!part->empty()) {
+          details.push_back(*part);
+        }
+      }
+      const std::u16string title =
+          base::UTF8ToUTF16("Open console: " + profile.name);
+      collector.Add(mojom::ResultKind::kAws,
+                    base::StrCat({kAwsConsolePrefix, profile.name}), title,
+                    base::UTF8ToUTF16(base::JoinString(details, " \u00b7 ")),
+                    base::UTF8ToUTF16("aws console login sign in " +
+                                      profile.name + " " +
+                                      profile.account_id));
+    }
+  }
+
   // "Switch region to ..." on a console page.
   if (aws::IsConsoleUrl(current)) {
     for (const aws::AwsRegion& candidate : aws::GetAwsRegions()) {
@@ -488,7 +520,8 @@ void PaletteHandler::Activate(const std::string& id) {
     }
   } else if (base::StartsWith(rest, kAwsArnPrefix) ||
              base::StartsWith(rest, kAwsServicePrefix) ||
-             base::StartsWith(rest, kAwsRegionPrefix)) {
+             base::StartsWith(rest, kAwsRegionPrefix) ||
+             base::StartsWith(rest, kAwsConsolePrefix)) {
     ActivateAws(rest, browser);
   } else if (base::StartsWith(rest, kUrlPrefix)) {
     GURL url(rest.substr(kUrlPrefix.size()));
@@ -521,6 +554,14 @@ void ActivateAws(std::string_view id, BrowserWindowInterface* browser) {
       ShowSingletonTab(browser,
                        GURL(aws::ServiceCatalog::ConsoleUrl(
                            *service, aws::RegionFromConsoleUrl(current))));
+    }
+  } else if (base::StartsWith(id, kAwsConsolePrefix)) {
+    // Only a profile from the config, never an arbitrary name from the page.
+    const std::string name(id.substr(kAwsConsolePrefix.size()));
+    aws::AwsProfileService* profiles =
+        aws::AwsProfileServiceFactory::GetForProfile(browser->GetProfile());
+    if (profiles && profiles->FindProfile(name)) {
+      containers::OpenConsoleFromUi(browser, name);
     }
   } else if (base::StartsWith(id, kAwsRegionPrefix)) {
     const GURL url =

@@ -12,10 +12,14 @@
 #include <optional>
 #include <string>
 
+#include "base/memory/weak_ptr.h"
 #include "base/scoped_observation.h"
+#include "base/timer/timer.h"
+#include "base/values.h"
 #include "bhahma/browser/aws/aws_profile_service.h"
 #include "bhahma/components/aws/aws_profile.h"
 #include "bhahma/components/aws/env_classifier.h"
+#include "content/public/browser/web_contents_observer.h"
 #include "content/public/browser/web_contents_user_data.h"
 
 namespace bhahma::containers {
@@ -25,6 +29,7 @@ void OnTabCreated(content::WebContents* contents);
 
 class ContainerTabHelper
     : public content::WebContentsUserData<ContainerTabHelper>,
+      public content::WebContentsObserver,
       public aws::AwsProfileService::Observer {
  public:
   ContainerTabHelper(const ContainerTabHelper&) = delete;
@@ -38,8 +43,20 @@ class ContainerTabHelper
     return aws_profile_ ? &*aws_profile_ : nullptr;
   }
   aws::AwsEnv env() const { return env_; }
+  // The container's colour name (CONT-R6); empty to use the profile's
+  // bhahma_color, else the account hash.
+  const std::string& container_color() const { return container_color_; }
 
-  // Re-reads the container, profile and environment.
+  // Tests: account checks run at a tenth of their delays, and how many have
+  // run on the current page.
+  static void SetFastAccountChecksForTesting(bool fast);
+  size_t account_checks_for_testing() const { return account_checks_; }
+  bool account_check_pending_for_testing() const {
+    return account_check_timer_.IsRunning() || reading_account_;
+  }
+
+  // Re-reads the container, profile and environment. When they change, asks
+  // the tab strip and location bar to redraw the band and chip (CONT-R6).
   void Update();
 
  private:
@@ -49,12 +66,29 @@ class ContainerTabHelper
   // aws::AwsProfileService::Observer:
   void OnAwsProfilesChanged() override;
 
+  // content::WebContentsObserver: console pages are checked for the account
+  // they are signed in to (GUARD-R5).
+  void PrimaryPageChanged(content::Page& page) override;
+  void DidFinishLoad(content::RenderFrameHost* render_frame_host,
+                     const GURL& validated_url) override;
+
+  // Reads the account the console header shows, a few times while the
+  // console renders, and warns once if it is not the container's.
+  void ScheduleAccountCheck();
+  void CheckAccount();
+  void OnAccountRead(base::Value result);
+
   const std::string container_id_;
+  std::string container_color_;
   std::optional<aws::AwsProfile> aws_profile_;
   aws::AwsEnv env_ = aws::AwsEnv::kUnknown;
   base::ScopedObservation<aws::AwsProfileService,
                           aws::AwsProfileService::Observer>
       observation_{this};
+  base::OneShotTimer account_check_timer_;
+  size_t account_checks_ = 0;
+  bool reading_account_ = false;
+  base::WeakPtrFactory<ContainerTabHelper> weak_factory_{this};
 
   WEB_CONTENTS_USER_DATA_KEY_DECL();
 };

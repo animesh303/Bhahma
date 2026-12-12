@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <title>$i18n{title}</title>
+  <link rel="stylesheet" href="chrome://resources/css/text_defaults_md.css">
+  <link rel="stylesheet" href="aws_settings.css">
+  <script type="module" src="aws_settings.js"></script>
+</head>
+<body data-auto-color="$i18n{autoColor}"
+    data-confirm-delete="$i18n{confirmDelete}"
+    data-delete-container="$i18n{deleteContainer}">
+  <main>
+    <header>
+      <h1>$i18n{title}</h1>
+      <p class="intro">$i18n{intro}</p>
+      <p class="muted" id="config-path"></p>
+    </header>
+
+    <section id="off" class="card" hidden>
+      <h2>$i18n{offHeading}</h2>
+      <p>$i18n{offText}</p>
+    </section>
+
+    <section id="on" hidden>
+      <section aria-labelledby="profiles-heading">
+        <h2 id="profiles-heading">$i18n{profilesHeading}</h2>
+        <p id="no-profiles" class="muted" hidden>$i18n{noProfiles}</p>
+        <ul id="profiles" class="items"></ul>
+      </section>
+
+      <section id="orphans-section" aria-labelledby="orphans-heading" hidden>
+        <h2 id="orphans-heading">$i18n{orphansHeading}</h2>
+        <ul id="orphans" class="items"></ul>
+      </section>
+
+      <section aria-labelledby="rules-heading">
+        <h2 id="rules-heading">$i18n{rulesHeading}</h2>
+        <p class="muted">$i18n{rulesIntro}</p>
+        <ul id="rules" class="items"></ul>
+        <div class="row-actions">
+          <button id="add-rule" class="secondary">$i18n{addRule}</button>
+          <button id="save-rules" class="action">$i18n{saveRules}</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="diagnostics-heading">
+        <h2 id="diagnostics-heading">$i18n{diagnosticsHeading}</h2>
+        <p id="no-diagnostics" class="muted">$i18n{noDiagnostics}</p>
+        <ol id="diagnostics" class="diagnostics"></ol>
+      </section>
+    </section>
+  </main>
+
+  <template id="profile-template">
+    <li class="item profile">
+      <span class="band" aria-hidden="true"></span>
+      <div class="text">
+        <span class="name"></span>
+        <span class="details muted"></span>
+        <span class="badges">
+          <span class="badge env"></span>
+          <span class="badge none" hidden>$i18n{noContainer}</span>
+          <span class="badge static" hidden>$i18n{staticKeys}</span>
+        </span>
+      </div>
+      <div class="controls">
+        <label class="color-label">$i18n{colorLabel}
+          <select class="color"></select>
+        </label>
+        <button class="sign-in action">$i18n{signIn}</button>
+        <button class="open secondary">$i18n{openTab}</button>
+        <button class="clear secondary">$i18n{clearData}</button>
+        <button class="delete danger">$i18n{deleteContainer}</button>
+      </div>
+    </li>
+  </template>
+
+  <template id="rule-template">
+    <li class="item rule">
+      <input class="pattern" type="text" spellcheck="false"
+          aria-label="Pattern">
+      <select class="rule-env" aria-label="Environment">
+        <option value="prod">prod</option>
+        <option value="staging">staging</option>
+        <option value="dev">dev</option>
+      </select>
+      <span class="invalid badge" hidden>$i18n{invalidPattern}</span>
+      <button class="remove secondary">$i18n{removeRule}</button>
+    </li>
+  </template>
+</body>
+</html>

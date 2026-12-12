@@ -18,3 +18,8 @@
 0015-omnibox-bhahma-aws-provider.patch
 0016-extensions-bhahma-component-allowlist.patch
 0017-tabs-bhahma-container-tabs.patch
+0018-omnibox-bhahma-account-chip.patch
+0019-tabs-bhahma-container-band.patch
+0020-frame-bhahma-env-tint.patch
+0021-sessions-bhahma-container-restore.patch
+0022-infobars-bhahma-account-mismatch.patch

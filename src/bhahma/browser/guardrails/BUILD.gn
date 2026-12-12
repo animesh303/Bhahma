@@ -25,8 +25,12 @@ source_set("guardrails") {
 source_set("browser_tests") {
   testonly = true
   defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
-  sources = [ "console_guard_browsertest.cc" ]
+  sources = [
+    "account_mismatch_browsertest.cc",
+    "console_guard_browsertest.cc",
+  ]
   deps = [
+    ":account_mismatch",
     ":guardrails",
     "//base",
     "//bhahma/browser/aws:aws_mode",
@@ -35,7 +39,10 @@ source_set("browser_tests") {
     "//chrome/browser/profiles:profile",
     "//chrome/browser/ui/browser_window",
     "//chrome/browser/ui/tabs:tab_strip",
+    "//bhahma/browser/containers",
     "//chrome/test:test_support",
+    "//components/infobars/content",
+    "//components/infobars/core",
     "//components/prefs",
     "//content/test:test_support",
     "//extensions/browser",
@@ -46,6 +53,23 @@ source_set("browser_tests") {
 
 # GUARD-T1: environment rules pref + RE2 classifier. Kept apart from
 # :guardrails so AWS mode's pref registration does not pull in extensions.
+# GUARD-T5. chrome/browser/ui/infobars depends on this through hook patch
+# 0022, so it keeps to narrow targets.
+source_set("account_mismatch") {
+  sources = [
+    "account_mismatch.cc",
+    "account_mismatch.h",
+  ]
+  public_deps = [ "//base" ]
+  deps = [
+    "//chrome/browser:browser_process",
+    "//chrome/browser/infobars",
+    "//components/infobars/core",
+    "//components/vector_icons",
+    "//content/public/browser",
+  ]
+}
+
 source_set("env") {
   sources = [
     "env_rules.cc",

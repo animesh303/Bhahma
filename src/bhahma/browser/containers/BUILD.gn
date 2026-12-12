@@ -8,6 +8,12 @@ source_set("containers") {
   sources = [
     "container_service.cc",
     "container_service.h",
+    "console_signin.cc",
+    "console_signin.h",
+    "container_identity.cc",
+    "container_identity.h",
+    "container_session.cc",
+    "container_session.h",
     "container_tab_helper.cc",
     "container_tab_helper.h",
   ]
@@ -18,16 +24,26 @@ source_set("containers") {
     "//chrome/browser/profiles:profile",
     "//components/keyed_service/core",
     "//content/public/browser",
+    "//skia",
     "//url",
   ]
   deps = [
+    "//bhahma/browser/autocomplete:aws_suggestions",
     "//bhahma/browser/aws",
     "//bhahma/browser/aws:aws_mode",
+    "//bhahma/browser/aws:cli_runner",
     "//bhahma/browser/guardrails",
+    "//bhahma/browser/guardrails:account_mismatch",
     "//bhahma/browser/guardrails:env",
+    "//chrome/browser/ui:simple_message_box_headers",
+    "//chrome/common",
     "//chrome/browser/ui/browser_window",
     "//chrome/browser/ui/tabs:tab_strip",
     "//components/prefs",
+    "//components/sessions",
+    "//net",
+    "//services/network/public/cpp",
+    "//third_party/blink/public/common",
     "//ui/base",
   ]
 }
@@ -35,7 +51,12 @@ source_set("containers") {
 source_set("browser_tests") {
   testonly = true
   defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
-  sources = [ "containers_browsertest.cc" ]
+  sources = [
+    "console_signin_browsertest.cc",
+    "containers_browsertest.cc",
+    "containers_restore_browsertest.cc",
+  ]
+  data_deps = [ "//bhahma/browser/aws:fake_aws" ]
   deps = [
     ":containers",
     "//base",
@@ -43,8 +64,10 @@ source_set("browser_tests") {
     "//bhahma/browser/aws:aws_mode",
     "//bhahma/browser/guardrails",
     "//chrome/browser",
+    "//bhahma/browser/aws:cli_runner",
     "//chrome/browser/profiles:profile",
     "//chrome/browser/resource_coordinator",
+    "//components/history/core/browser",
     "//chrome/browser/ui/browser_window",
     "//chrome/browser/ui/tabs:tab_strip",
     "//chrome/test:test_support",

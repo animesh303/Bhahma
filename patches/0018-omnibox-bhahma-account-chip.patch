@@ -1,0 +1,84 @@
+# Bhahma hook patch
+# Serves: CONT-T9, CONT-R6, GUARD-R2
+# Adds the container account chip (//bhahma/browser/ui/views/containers) to
+# the location bar's leading decorations, after the location icon. It is
+# hidden for normal tabs and updated on every location bar change, which also
+# repaints the prod / staging frame tint.
+# Files:
+#   chrome/browser/ui/views/location_bar/BUILD.gn
+#   chrome/browser/ui/views/location_bar/location_bar_view.cc
+#   chrome/browser/ui/views/location_bar/location_bar_view.h
+diff --git a/chrome/browser/ui/views/location_bar/BUILD.gn b/chrome/browser/ui/views/location_bar/BUILD.gn
+index 3868c81ddb6935097ff47f663cfb9534fc4c3e48..de9ce173e64cf1905215a31c6aa64e2d247736c4 100644
+--- a/chrome/browser/ui/views/location_bar/BUILD.gn
++++ b/chrome/browser/ui/views/location_bar/BUILD.gn
+@@ -73,6 +73,7 @@ source_set("impl") {
+   deps = [
+     ":icon_label_bubble",
+     ":location_bar",
++    "//bhahma/browser/ui/views/containers",  # Bhahma hook (CONT-T9)
+     "//chrome/browser:defaults",
+     "//chrome/browser/ui:browser_command_controller",
+     "//chrome/browser/ui:browser_commands",
+diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/browser/ui/views/location_bar/location_bar_view.cc
+index 0bf5b0e521edb4bf56e6eacac405eca784589206..1cd05bc7b19516651f552a528db5fe473dfc49ff 100644
+--- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
++++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "chrome/browser/ui/views/location_bar/location_bar_view.h"
+ 
++#include "bhahma/browser/ui/views/containers/account_chip_view.h"  // Bhahma hook (CONT-T9)
++
+ #include <algorithm>
+ #include <memory>
+ #include <ranges>
+@@ -350,6 +352,9 @@ void LocationBarView::Init() {
+   location_icon_view->set_drag_controller(this);
+   location_icon_view_ = AddChildView(std::move(location_icon_view));
+ 
++  // Bhahma hook (CONT-T9): the container account chip, hidden for normal tabs.
++  bhahma_account_chip_ = AddChildView(bhahma::CreateAccountChip());
++
+   // Initialize the Omnibox view. browser_ can be nullptr on ChromeOS in the
+   // case of simple_web_view_dialog. Or it can be nulltpr on ChromeOS and on
+   // other desktop platforms in the case of presentation_receiver_window_view.
+@@ -913,6 +918,15 @@ void LocationBarView::Layout(PassKey) {
+     location_icon_view_->SetVisible(false);
+   }
+ 
++  // Bhahma hook (CONT-T9): the account chip follows the location icon.
++  if (bhahma_account_chip_->GetVisible() && !ShouldShowKeywordBubble()) {
++    leading_decorations.AddDecoration(
++        vertical_padding, location_height, false, kLeadingDecorationMaxFraction,
++        /*intra_item_padding=*/0, icon_left, bhahma_account_chip_);
++  } else {
++    bhahma_account_chip_->SetBounds(0, 0, 0, 0);
++  }
++
+   auto add_trailing_decoration = [&](View* view, int intra_item_padding,
+                                      int edge_padding) {
+     if (view->GetVisible()) {
+@@ -2298,6 +2312,8 @@ void LocationBarView::OnChangedImpl(bool suppress_animations) {
+ 
+   location_icon_view_->Update(suppress_animations,
+                               ShouldUsePopupOpenAppearance());
++  // Bhahma hook (CONT-T9): the chip follows the tab and its console region.
++  bhahma::UpdateAccountChip(bhahma_account_chip_, GetWebContents());
+   clear_all_button_->SetVisible(
+       omnibox_view_ &&
+       GetOmniboxController()->edit_model()->user_input_in_progress() &&
+diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.h b/chrome/browser/ui/views/location_bar/location_bar_view.h
+index ed670840a80e133a218ed12f8172de093c38891b..c52dce026d4ad93c18b3c687802a1559d5661785 100644
+--- a/chrome/browser/ui/views/location_bar/location_bar_view.h
++++ b/chrome/browser/ui/views/location_bar/location_bar_view.h
+@@ -603,6 +603,9 @@ class LocationBarView
+   // search icon, EV HTTPS bubble, etc.
+   raw_ptr<LocationIconView> location_icon_view_ = nullptr;
+ 
++  // Bhahma hook (CONT-T9): the container account chip (AccountChipView).
++  raw_ptr<views::View> bhahma_account_chip_ = nullptr;
++
+   // Views to show inline autocompletion when an IME is active.  In this case,
+   // we shouldn't change the text or selection inside the OmniboxView itself,
+   // since this will conflict with the IME's control over the text.  So instead

@@ -1,0 +1,64 @@
+// Copyright 2026 The Bhahma Authors.
+
+// bhahma://settings/aws (CONT-R7, GUARD-R1, GUARD-R3 AC2).
+module bhahma.aws_settings.mojom;
+
+// One AWS CLI profile from ~/.aws/config, with its container if it has one.
+struct Profile {
+  string name;
+  string account_id;
+  string role;
+  string region;
+  // "prod", "staging", "dev" or "unknown" (GUARD-R1).
+  string env;
+  // False for static-key profiles: console sign-in needs temporary
+  // credentials (CONT-R5 AC4).
+  bool can_sign_in;
+  // Empty when the profile has no container yet.
+  string container_id;
+  // The container's colour name; empty for automatic.
+  string color;
+  // The colour the band shows, "#rrggbb" (automatic resolved).
+  string band;
+};
+
+// A container whose profile is no longer in the config file.
+struct Orphan {
+  string container_id;
+  string profile;
+};
+
+struct EnvRule {
+  string pattern;
+  string env;
+  bool valid;
+};
+
+struct State {
+  bool aws_mode;
+  string config_path;
+  array<Profile> profiles;
+  array<Orphan> orphans;
+  array<EnvRule> rules;
+  array<string> diagnostics;
+  // The colour names a container can have.
+  array<string> colors;
+};
+
+// Browser-side handler. Calls that change something return the new state.
+// Unknown profiles, containers and colours are ignored.
+interface PageHandler {
+  GetState() => (State state);
+  SetColor(string container_id, string color) => (State state);
+  // Signs the container out (clears its cookies and storage).
+  ClearData(string container_id) => (State state);
+  // Closes its tabs, clears it, and removes its directory at the next start.
+  DeleteContainer(string container_id) => (State state);
+  // A new tab in the profile's container (created if needed) at the console
+  // home page, without signing in.
+  OpenTab(string profile) => (State state);
+  // One-click console sign-in (CONT-R5).
+  SignIn(string profile);
+  // Replaces the environment rules; invalid patterns are dropped.
+  SetEnvRules(array<EnvRule> rules) => (State state);
+};

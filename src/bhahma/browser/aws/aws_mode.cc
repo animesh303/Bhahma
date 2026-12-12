@@ -18,6 +18,7 @@ void RegisterProfilePrefs(PrefRegistrySimple* registry) {
   registry->RegisterDictionaryPref(kCostCachePref);
   registry->RegisterListPref(kContainersPref);  // CONT-T6
   registry->RegisterIntegerPref(kContainersNextIdPref, 1);
+  registry->RegisterListPref(kContainersPendingDeletePref);
 }
 
 bool IsAwsModeEnabled(const PrefService& profile_prefs) {

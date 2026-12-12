@@ -6,13 +6,19 @@
 #include <string>
 #include <vector>
 
+#include "base/environment.h"
+#include "base/files/file_util.h"
+#include "base/files/scoped_temp_dir.h"
 #include "base/strings/string_number_conversions.h"
+#include "base/threading/thread_restrictions.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/run_loop.h"
 #include "base/test/run_until.h"
 #include "base/test/test_future.h"
 #include "base/time/time.h"
 #include "bhahma/browser/aws/aws_mode.h"
+#include "bhahma/browser/aws/aws_profile_service.h"
+#include "bhahma/browser/aws/aws_profile_service_factory.h"
 #include "bhahma/browser/ui/views/palette/palette_controller.h"
 #include "bhahma/browser/ui/webui/palette/palette.mojom.h"
 #include "bhahma/browser/ui/webui/palette/palette_handler.h"
@@ -418,6 +424,71 @@ IN_PROC_BROWSER_TEST_F(PaletteExtensionsBrowserTest, IgnoresUnknownExtension) {
   handler()->Activate("ext:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
   base::RunLoop().RunUntilIdle();
   EXPECT_EQ(browser()->GetTabStripModel()->count(), tabs);
+}
+
+}  // namespace
+}  // namespace bhahma::palette
+
+namespace bhahma::palette {
+namespace {
+
+// CONT-R5: "Open console: <profile>" for each profile that can sign in. The
+// config is a temp file (AWS_CONFIG_FILE); nothing touches ~/.aws. Signing in
+// itself is ConsoleSignInBrowserTest's.
+class PaletteConsoleBrowserTest : public PaletteAwsBrowserTest {
+ protected:
+  void SetUp() override {
+    {
+      base::ScopedAllowBlockingForTesting allow;
+      ASSERT_TRUE(config_dir_.CreateUniqueTempDir());
+      const base::FilePath config = config_dir_.GetPath().AppendASCII("config");
+      ASSERT_TRUE(base::WriteFile(config,
+                                  "[profile acme-prod]\n"
+                                  "region = us-east-1\n"
+                                  "sso_session = corp\n"
+                                  "sso_account_id = 111122223333\n"
+                                  "sso_role_name = Admin\n"
+                                  "[profile keys]\n"
+                                  "aws_access_key_id = AKIAEXAMPLE\n"
+                                  "[sso-session corp]\n"
+                                  "sso_start_url = https://corp.awsapps.com/start\n"
+                                  "sso_region = us-east-1\n"));
+      base::Environment::Create()->SetVar("AWS_CONFIG_FILE",
+                                          config.AsUTF8Unsafe());
+    }
+    PaletteAwsBrowserTest::SetUp();
+  }
+  void TearDown() override {
+    PaletteAwsBrowserTest::TearDown();
+    base::Environment::Create()->UnSetVar("AWS_CONFIG_FILE");
+  }
+  base::ScopedTempDir config_dir_;
+};
+
+IN_PROC_BROWSER_TEST_F(PaletteConsoleBrowserTest, ListsSignInProfiles) {
+  SetAwsMode(true);
+  aws::AwsProfileService* profiles =
+      aws::AwsProfileServiceFactory::GetForProfile(browser()->GetProfile());
+  ASSERT_TRUE(profiles);
+  profiles->GetProfiles();
+  ASSERT_TRUE(base::test::RunUntil([&] { return profiles->loaded(); }));
+  OpenPalette();
+  std::vector<mojom::ResultPtr> results = Query("console acme");
+  const mojom::Result* prod =
+      Find(results, mojom::ResultKind::kAws, "Open console: acme-prod");
+  ASSERT_TRUE(prod);
+  EXPECT_EQ(prod->id, "aws-console:acme-prod");
+  EXPECT_NE(prod->subtitle.find("111122223333"), std::string::npos);
+  EXPECT_NE(prod->subtitle.find("Admin"), std::string::npos);
+  // Static keys cannot federate, so they are not offered.
+  EXPECT_FALSE(Find(Query("console keys"), mojom::ResultKind::kAws,
+                    "Open console: keys"));
+}
+
+IN_PROC_BROWSER_TEST_F(PaletteConsoleBrowserTest, OffNoConsoleResults) {
+  OpenPalette();
+  EXPECT_FALSE(Find(Query("console acme"), mojom::ResultKind::kAws,
+                    "Open console: acme-prod"));
 }
 
 }  // namespace

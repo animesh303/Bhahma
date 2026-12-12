@@ -5,11 +5,21 @@
 #include <algorithm>
 #include <utility>
 
+#include "base/files/file_path.h"
+#include "base/files/file_util.h"
+#include "base/functional/bind.h"
+#include "base/functional/callback.h"
 #include "base/strings/string_number_conversions.h"
+#include "base/strings/string_util.h"
+#include "base/task/thread_pool.h"
+#include "base/time/time.h"
 #include "base/values.h"
 #include "bhahma/browser/aws/aws_mode.h"
+#include "bhahma/browser/containers/container_identity.h"
+#include "bhahma/browser/containers/container_tab_helper.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface_iterator.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "components/prefs/pref_service.h"
 #include "components/prefs/scoped_user_pref_update.h"
@@ -18,6 +28,7 @@
 #include "content/public/browser/site_instance.h"
 #include "content/public/browser/storage_partition.h"
 #include "content/public/browser/web_contents.h"
+#include "third_party/blink/public/common/storage_key/storage_key.h"
 #include "ui/base/page_transition_types.h"
 
 namespace bhahma::containers {
@@ -58,7 +69,9 @@ std::optional<std::string> ContainerIdForContents(
   return config.partition_name();
 }
 
-ContainerService::ContainerService(Profile* profile) : profile_(*profile) {}
+ContainerService::ContainerService(Profile* profile) : profile_(*profile) {
+  RemovePendingDirectories();
+}
 ContainerService::~ContainerService() = default;
 
 std::vector<Container> ContainerService::GetContainers() const {
@@ -122,6 +135,132 @@ content::StoragePartitionConfig ContainerService::PartitionConfig(
       &profile_.get(), kPartitionDomain, id, /*in_memory=*/false);
 }
 
+bool ContainerService::SetColor(const std::string& id,
+                                const std::string& color) {
+  if (!color.empty() && !BandColorForName(color)) {
+    return false;
+  }
+  ScopedListPrefUpdate update(profile_->GetPrefs(), aws::kContainersPref);
+  for (base::Value& value : update.Get()) {
+    base::DictValue* dict = value.GetIfDict();
+    const std::string* value_id = dict ? dict->FindString("id") : nullptr;
+    if (value_id && *value_id == id) {
+      dict->Set("color", base::ToLowerASCII(color));
+      UpdateTabs(id);
+      return true;
+    }
+  }
+  return false;
+}
+
+void ContainerService::ClearData(const std::string& id,
+                                 base::OnceClosure done) {
+  if (!Find(id)) {
+    std::move(done).Run();
+    return;
+  }
+  // As BrowserContext::AsyncObliterateStoragePartition does for a partition
+  // in use: everything except the shader cache.
+  profile_->GetStoragePartition(PartitionConfig(id))
+      ->ClearData(~content::StoragePartition::REMOVE_DATA_MASK_SHADER_CACHE,
+                  blink::StorageKey(), base::Time(), base::Time::Max(),
+                  std::move(done));
+}
+
+bool ContainerService::Delete(const std::string& id, base::OnceClosure done) {
+  if (!Find(id)) {
+    return false;
+  }
+  // Close the container's tabs first, so nothing writes to it again.
+  ForEachCurrentBrowserWindowInterfaceOrderedByActivation(
+      [&](BrowserWindowInterface* window) {
+        if (window->GetProfile() != &profile_.get()) {
+          return true;
+        }
+        TabStripModel* tabs = window->GetTabStripModel();
+        for (int i = tabs->count() - 1; i >= 0; --i) {
+          if (ContainerIdForContents(tabs->GetWebContentsAt(i)) == id) {
+            tabs->CloseWebContentsAt(i, TabCloseTypes::CLOSE_NONE);
+          }
+        }
+        return true;
+      });
+
+  content::StoragePartition* partition =
+      profile_->GetStoragePartition(PartitionConfig(id));
+  const base::FilePath path = partition->GetPath();
+  {
+    ScopedListPrefUpdate pending(profile_->GetPrefs(),
+                                 aws::kContainersPendingDeletePref);
+    pending->Append(path.AsUTF8Unsafe());
+  }
+  {
+    ScopedListPrefUpdate update(profile_->GetPrefs(), aws::kContainersPref);
+    update->EraseIf([&](const base::Value& value) {
+      std::optional<Container> container = FromValue(value);
+      return container && container->id == id;
+    });
+  }
+  partition->ClearData(~content::StoragePartition::REMOVE_DATA_MASK_SHADER_CACHE,
+                       blink::StorageKey(), base::Time(), base::Time::Max(),
+                       std::move(done));
+  return true;
+}
+
+void ContainerService::UpdateTabs(const std::string& id) {
+  ForEachCurrentBrowserWindowInterfaceOrderedByActivation(
+      [&](BrowserWindowInterface* window) {
+        if (window->GetProfile() != &profile_.get()) {
+          return true;
+        }
+        TabStripModel* tabs = window->GetTabStripModel();
+        for (int i = 0; i < tabs->count(); ++i) {
+          if (ContainerTabHelper* helper = ContainerTabHelper::FromWebContents(
+                  tabs->GetWebContentsAt(i));
+              helper && (id.empty() || helper->container_id() == id)) {
+            helper->Update();
+          }
+        }
+        return true;
+      });
+}
+
+void ContainerService::RemovePendingDirectories() {
+  PrefService* prefs = profile_->GetPrefs();
+  const base::ListValue& pending =
+      prefs->GetList(aws::kContainersPendingDeletePref);
+  if (pending.empty()) {
+    return;
+  }
+  // Only directories of this profile's container partitions:
+  // <profile>/Storage/ext/bhahma-ct/...
+  const base::FilePath root = profile_->GetPath()
+                                  .Append(FILE_PATH_LITERAL("Storage"))
+                                  .Append(FILE_PATH_LITERAL("ext"))
+                                  .AppendASCII(kPartitionDomain);
+  std::vector<base::FilePath> paths;
+  for (const base::Value& value : pending) {
+    if (const std::string* path = value.GetIfString()) {
+      const base::FilePath dir = base::FilePath::FromUTF8Unsafe(*path);
+      if (root.IsParent(dir) && !dir.ReferencesParent()) {
+        paths.push_back(dir);
+      }
+    }
+  }
+  prefs->ClearPref(aws::kContainersPendingDeletePref);
+  base::ThreadPool::PostTask(
+      FROM_HERE,
+      {base::MayBlock(), base::TaskPriority::BEST_EFFORT,
+       base::TaskShutdownBehavior::BLOCK_SHUTDOWN},
+      base::BindOnce(
+          [](std::vector<base::FilePath> paths) {
+            for (const base::FilePath& path : paths) {
+              base::DeletePathRecursively(path);
+            }
+          },
+          std::move(paths)));
+}
+
 content::WebContents* ContainerService::OpenTab(BrowserWindowInterface* window,
                                                 const std::string& id,
                                                 const GURL& url,
@@ -171,6 +310,10 @@ ContainerServiceFactory::ContainerServiceFactory()
               .Build()) {}
 
 ContainerServiceFactory::~ContainerServiceFactory() = default;
+
+bool ContainerServiceFactory::ServiceIsCreatedWithBrowserContext() const {
+  return true;
+}
 
 std::unique_ptr<KeyedService>
 ContainerServiceFactory::BuildServiceInstanceForBrowserContext(

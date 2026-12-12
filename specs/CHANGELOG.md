@@ -2,6 +2,15 @@
 
 Newest first. Every scope or requirement change gets an entry with the affected IDs.
 
+## 2026-12-12 (batch 4)
+- Known flakes, to fix: MruTabsBrowserTest (HoldCtrlGoesFurtherBack, QuickSwitchGoesToPrevious, SettingOffUsesStripOrder) and FocusModeBrowserTest.CtrlLReveals each needed a retry in out/regression/20261212-061343.
+- CONT-R5 / CONT-T8: console sign-in exchanges the token for console cookies with browser-process loaders in the container partition. It does not navigate a tab to the federation login URL, so the token never enters a tab, history or the session, and the planned HistoryTabHelper hook is dropped. The entry point is a palette result, "Open console: <profile>".
+- CONT-R6 / CONT-T9: the band and chip come from one container identity. The band is painted by patch 0019 in both tab views; the chip is a location-bar leading decoration added by patch 0018 (the design said 0032). The region falls back to the profile's region away from the console.
+- CONT-R4 / CONT-T7: session restore is patch 0021 (the design said 0031). It uses tab extra data, not `SerializedNavigationEntry` data. A container tab's sessionStorage is not restored after a restart; its cookies and other persistent storage are.
+- CONT-R7 / CONT-T10: bhahma://settings/aws is one Mojo WebUI page (patch 0008) for profiles, containers, environment rules and guard diagnostics. "Delete" clears the partition at once and removes its directory at the next start, since a loaded partition cannot be deleted in place and content's obliterate is per domain.
+- GUARD-R5 / GUARD-T5: detection moved from guardrails.js to C++ (ContainerTabHelper, isolated-world read of the console header), since an extension cannot raise a browser infobar. The infobar uses Chromium 160's central BrowserInfoBarManager; patch 0022 adds its identifier.
+- GUARD-R2 / GUARD-T2: the tint is computed in code from the theme's frame colour (no `kColorBhahmaProdFrame` colour ID). Patch 0020 (the design said 0060) hooks `BrowserFrameView::GetFrameColor`. Theme frame images are suppressed while the tint is on. Repaints come from the account chip's updates rather than a tab strip observer.
+
 ## 2026-12-12 (batch 3)
 - CONT-R3 / CONT-T6: containers are identified by their StoragePartition (`bhahma-ct` domain, the container id as the partition name), with no separate per-tab record. Ids are never reused. There are no containers in incognito. Patch 0017 adds a TabFeatures hook. Patch 0006 is narrowed: only link navigations (with a source SiteInstance or an initiator origin) inherit the container. The spike's rule also put Ctrl+T and omnibox tabs in the container.
 - GUARD-R3 / GUARD-T3: the console guard is its own component extension (`console_guard`) with static content scripts on the console hosts. The browser publishes each container tab's context to the extension's in-memory session storage. AC2 diagnostics are kept there; the bhahma://settings/aws view comes with CONT-T10.

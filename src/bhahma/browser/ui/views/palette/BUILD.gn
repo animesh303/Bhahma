@@ -40,6 +40,7 @@ source_set("browser_tests") {
     ":palette",
     "//base",
     "//bhahma/browser/aws:aws_mode",
+    "//bhahma/browser/aws:profile_service",
     "//bhahma/browser/ui/webui/palette",
     "//chrome/app:command_ids",
     "//chrome/browser",
