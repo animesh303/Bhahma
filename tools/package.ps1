@@ -12,8 +12,12 @@
     written under %LOCALAPPDATA% while it ran that looks like the browser's.
     Exit code 1 if there is any.
   -Installer (PKG-T2, PKG-R1): builds mini_installer and copies it to
-    out\package\BhahmaSetup-<version>.exe. Release config only: the build
-    takes hours, so it is never started implicitly.
+    out\package\release\BhahmaSetup-<version>.exe. Release config only: the
+    build takes hours, so it is never started implicitly.
+  Release config packages go to out\package\release, dev ones to out\package
+  (the dev copy is for local testing and is never published). With release
+  config, SHA256SUMS.txt and update.json are written next to the packages
+  (PKG-R7, PKG-R8).
 
 .EXAMPLE
   powershell -File tools\package.ps1 -Config dev -Portable -Verify
@@ -31,6 +35,8 @@ $root = Split-Path -Parent $PSScriptRoot
 $src = Join-Path $root 'chromium\src'
 $outDir = Join-Path $src "out\$Config"
 $packageDir = Join-Path $root 'out\package'
+if ($Config -eq 'release') { $packageDir = Join-Path $packageDir 'release' }
+$releasesUrl = 'https://github.com/animesh303/Bhahma/releases'
 
 function Get-BhahmaVersion {
   $values = @{}
@@ -113,6 +119,8 @@ directly: without bhahma.cmd it uses the normal profile location.
 $version = Get-BhahmaVersion
 $zip = Join-Path $packageDir "Bhahma-$version-portable.zip"
 
+New-Item -ItemType Directory -Force $packageDir | Out-Null
+
 if ($Portable) {
   $stage = Join-Path $packageDir "Bhahma-$version-portable"
   # Replace the browser files only: a UserData folder from testing the staged
@@ -179,10 +187,26 @@ if ($Installer) {
   }
   & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'build.ps1') -Config release -Target mini_installer
   if ($LASTEXITCODE -ne 0) { throw 'mini_installer build failed' }
-  New-Item -ItemType Directory -Force $packageDir | Out-Null
   $setup = Join-Path $packageDir "BhahmaSetup-$version.exe"
   Copy-Item (Join-Path $outDir 'mini_installer.exe') $setup -Force
   Write-Host "Installer: $setup"
+}
+
+# PKG-R8: checksums of the release assets, in the format sha256sum -c reads.
+# PKG-R7: update.json, the manifest the update check reads (ParseManifest in
+# src/bhahma/browser/update/update_notifier.cc).
+if ($Config -eq 'release' -and ($Portable -or $Installer)) {
+  $assets = @("BhahmaSetup-$version.exe", "Bhahma-$version-portable.zip") |
+      Where-Object { Test-Path (Join-Path $packageDir $_) }
+  $sums = foreach ($name in $assets) {
+    $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $packageDir $name)).Hash.ToLowerInvariant()
+    "$hash *$name"
+  }
+  [IO.File]::WriteAllText((Join-Path $packageDir 'SHA256SUMS.txt'), (($sums -join "`n") + "`n"), [Text.Encoding]::ASCII)
+  $manifest = [ordered]@{ version = $version; url = "$releasesUrl/tag/v$version" } | ConvertTo-Json -Compress
+  [IO.File]::WriteAllText((Join-Path $packageDir 'update.json'), $manifest + "`n", [Text.Encoding]::ASCII)
+  Write-Host "Checksums: $(Join-Path $packageDir 'SHA256SUMS.txt') ($($assets.Count) files)"
+  Write-Host "Manifest:  $(Join-Path $packageDir 'update.json') $manifest"
 }
 
 if (-not ($Portable -or $Verify -or $Installer)) {

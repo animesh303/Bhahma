@@ -9,3 +9,6 @@ v8_symbol_level = 0
 chrome_pgo_phase = 0
 is_official_build = false
 treat_warnings_as_errors = false
+# PKG-R7: the update manifest of the newest GitHub release. "latest" always
+# points at the newest stable release, so this URL never changes.
+bhahma_update_manifest_url = "https://github.com/animesh303/Bhahma/releases/latest/download/update.json"

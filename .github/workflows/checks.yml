@@ -1,0 +1,59 @@
+# PKG-R10: lightweight checks on GitHub-hosted runners. Chromium itself is
+# built and tested only on the release machine (docs/adr/0004).
+name: checks
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Spec traceability (check_specs)
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tools\check_specs.ps1
+      - name: Patch headers
+        shell: powershell
+        run: |
+          $bad = 0
+          $series = Get-Content patches\series.txt | ForEach-Object { $_.Trim() } | Where-Object { $_ -and -not $_.StartsWith('#') }
+          foreach ($name in $series) {
+            $file = Join-Path patches $name
+            if (-not (Test-Path $file)) { Write-Output "::error::series.txt lists missing $name"; $bad++; continue }
+            $head = Get-Content $file -TotalCount 40
+            if (-not ($head -match '^# Serves: ')) { Write-Output "::error file=$file::no '# Serves:' line"; $bad++ }
+            if (-not ($head -contains '# Files:')) { Write-Output "::error file=$file::no '# Files:' block"; $bad++ }
+          }
+          foreach ($file in Get-ChildItem patches\*.patch) {
+            if ($series -notcontains $file.Name) { Write-Output "::error file=patches/$($file.Name)::not in series.txt"; $bad++ }
+          }
+          Write-Output "$($series.Count) patches checked"
+          exit [int]($bad -gt 0)
+      - name: PowerShell scripts parse
+        shell: powershell
+        run: |
+          $bad = 0
+          foreach ($file in Get-ChildItem tools\*.ps1) {
+            $errors = $null
+            $null = [System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$null, [ref]$errors)
+            foreach ($e in $errors) { Write-Output "::error file=tools/$($file.Name),line=$($e.Extent.StartLineNumber)::$($e.Message)"; $bad++ }
+          }
+          exit [int]($bad -gt 0)
+      - name: Python scripts compile
+        shell: powershell
+        run: |
+          python -m py_compile (Get-ChildItem tools\*.py | ForEach-Object FullName)
+          exit $LASTEXITCODE
+      - name: Release documents for the tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: powershell
+        run: |
+          $v = '${{ github.ref_name }}'.Substring(1)
+          $missing = @("docs\releases\$v.md", "docs\benchmarks\$v.md") | Where-Object { -not (Test-Path $_) }
+          foreach ($m in $missing) { Write-Output "::error::$m is missing" }
+          exit [int]($missing.Count -gt 0)

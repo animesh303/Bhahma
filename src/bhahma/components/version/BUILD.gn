@@ -19,7 +19,10 @@ source_set("version") {
     "bhahma_version.cc",
     "bhahma_version.h",
   ]
-  deps = [ ":values" ]
+  deps = [
+    ":values",
+    "//base",
+  ]
 }
 
 source_set("unit_tests") {

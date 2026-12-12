@@ -26,6 +26,8 @@ $out = "out\$Config"
 # links of chrome do not fit in 16 GB. tools\locked.ps1 takes the same lock for test runs.
 $lock = Enter-BhahmaBuildLock
 Invoke-BhahmaMirror   # src/bhahma -> chromium/src/bhahma (see env.ps1)
+$version = Set-BhahmaChromeVersion   # chrome/VERSION PATCH carries the Bhahma release (PKG-R9)
+Write-Output "==> Bhahma $($version.Bhahma) on Chromium $($version.Chromium) (installer version $($version.Installer))"
 
 Push-Location $Src
 try {

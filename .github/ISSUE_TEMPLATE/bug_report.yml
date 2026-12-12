@@ -1,0 +1,46 @@
+name: Bug report
+description: Something in Bhahma does not work as it should.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Bhahma version
+      description: From bhahma://about (both the Bhahma and the Chromium version).
+      placeholder: Bhahma 160.0.1.0 on Chromium 160.0.8195.19
+    validations:
+      required: true
+  - type: dropdown
+    id: package
+    attributes:
+      label: How is it installed?
+      options: [Installer, Portable zip, Built from source]
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: Windows 11 24H2
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Open ...\n2. Press ...\n3. See ..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and what happened instead
+    validations:
+      required: true
+  - type: checkboxes
+    id: stock
+    attributes:
+      label: Upstream check
+      options:
+        - label: It also happens in stock Chromium or Chrome of the same major version (if you could check).
+  - type: markdown
+    attributes:
+      value: Security problems go to private reporting instead; see SECURITY.md. Do not paste AWS account IDs, ARNs or credentials.

@@ -23,3 +23,23 @@
 ### PKG-T6 Write the release notes template and the first release notes
 - Satisfies: PKG-R6
 - Proof: `docs/releases/<version>.md`.
+
+### PKG-T7 Write tools/release.ps1 and publish the first GitHub release
+- Satisfies: PKG-R7
+- Proof: The dry-run output and the published release page with four assets; `update.json` from `releases/latest/download`.
+
+### PKG-T8 Write SHA256SUMS.txt and update.json in package.ps1
+- Satisfies: PKG-R8, PKG-R7
+- Proof: `SHA256SUMS.txt` lines equal `Get-FileHash` of the files.
+
+### PKG-T9 Encode the Bhahma release in the installer version and test an upgrade
+- Satisfies: PKG-R9
+- Proof: The upgrade check (160.0.1.0, then 160.0.1.1 over it) and BhahmaVersionTest.
+
+### PKG-T10 Add the GitHub checks workflow and issue and pull request templates
+- Satisfies: PKG-R10
+- Proof: The workflow run on `main`, and a failing run on a scratch branch with a broken TRACKING row.
+
+### PKG-T11 Prepare the repository for public release
+- Satisfies: PKG-R11
+- Proof: LICENSE, SECURITY.md and the README sections exist; the author and committer check; the repository is public.

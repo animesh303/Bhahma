@@ -22,3 +22,10 @@
 # Windows proxy auto-discovery (WPAD) looks up the local name "wpad". It is
 # the OS proxy setting, not a Google service.
 ^wpad$
+
+# The daily Bhahma update check (PKG-R5), release builds only: the manifest at
+# github.com/animesh303/Bhahma/releases/latest/download/update.json, which
+# redirects to GitHub's release asset host. No user data is sent.
+^github\.com$
+^release-assets\.githubusercontent\.com$
+^objects\.githubusercontent\.com$

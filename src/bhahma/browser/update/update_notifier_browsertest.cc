@@ -21,6 +21,7 @@
 #include "chrome/test/base/in_process_browser_test.h"
 #include "components/prefs/pref_service.h"
 #include "content/public/test/browser_test.h"
+#include "net/http/http_status_code.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "net/test/embedded_test_server/http_request.h"
 #include "net/test/embedded_test_server/http_response.h"
@@ -70,10 +71,20 @@ class UpdateNotifierBrowserTest : public InProcessBrowserTest,
 
   std::string manifest_;
   std::atomic<int> hits_{0};
+  std::atomic<int> redirects_{0};
+  net::EmbeddedTestServer& server() { return server_; }
 
  private:
   std::unique_ptr<net::test_server::HttpResponse> Serve(
       const net::test_server::HttpRequest& request) {
+    if (request.relative_url == "/releases/latest/download/update.json") {
+      // As GitHub does for latest/download: a redirect to the asset.
+      ++redirects_;
+      auto response = std::make_unique<net::test_server::BasicHttpResponse>();
+      response->set_code(net::HTTP_FOUND);
+      response->AddCustomHeader("Location", "/manifest.json");
+      return response;
+    }
     if (request.relative_url != "/manifest.json") {
       return nullptr;
     }
@@ -158,6 +169,21 @@ IN_PROC_BROWSER_TEST_F(UpdateNotifierBrowserTest, BadManifestIsIgnored) {
   Check();
   EXPECT_FALSE(notifier()->AvailableUpdate());
   EXPECT_EQ(hits_, 3);
+}
+
+// PKG-T8: release builds point at GitHub's releases/latest/download URL,
+// which answers with a redirect to the newest release's update.json.
+IN_PROC_BROWSER_TEST_F(UpdateNotifierBrowserTest, FollowsRedirect) {
+  local_state()->SetString(
+      kManifestUrlPref,
+      server().GetURL("/releases/latest/download/update.json").spec());
+  manifest_ = R"({"version": "160.0.9.0", "url": "https://r.example/a"})";
+  Check();
+  EXPECT_EQ(redirects_, 1);
+  EXPECT_EQ(hits_, 1);
+  std::optional<Manifest> update = notifier()->AvailableUpdate();
+  ASSERT_TRUE(update);
+  EXPECT_EQ(update->version, "160.0.9.0");
 }
 
 IN_PROC_BROWSER_TEST_F(UpdateNotifierBrowserTest, ParsesManifest) {

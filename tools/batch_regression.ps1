@@ -33,3 +33,6 @@ $results['check_specs'] = $LASTEXITCODE
 Get-Content (Join-Path $logDir 'check_specs.log') -Tail 5
 Write-Output "==> results (exit codes) in $logDir"
 $results.GetEnumerator() | ForEach-Object { Write-Output ("  {0,-22} {1}" -f $_.Key, $_.Value) }
+# PKG-R7: tools\release.ps1 gates on this exit code.
+if (@($results.Values | Where-Object { $_ -ne 0 }).Count -gt 0) { exit 1 }
+exit 0

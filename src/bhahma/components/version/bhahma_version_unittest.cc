@@ -21,6 +21,12 @@ TEST(BhahmaVersionTest, SchemeFollowsChromium) {
   EXPECT_TRUE(CompareVersions(bhahma, bhahma).has_value());
 }
 
+// PKG-R9: the build wrote this release into chrome/VERSION's PATCH, so the
+// installer version rises with every Bhahma release.
+TEST(BhahmaVersionTest, InstallerVersionCarriesRelease) {
+  EXPECT_TRUE(InstallerVersionMatchesRelease());
+}
+
 TEST(BhahmaVersionTest, ComparesVersions) {
   EXPECT_EQ(CompareVersions("160.0.1.0", "160.0.1.0"), 0);
   EXPECT_EQ(CompareVersions("160.0.1.0", "160.0.2.0"), -1);

@@ -1,9 +1,11 @@
 // Copyright 2026 The Bhahma Authors.
 //
 // Bhahma's version (PKG-R3): <chromium major>.<chromium minor>.<bhahma
-// build>.<patch>, from //chrome/VERSION and //bhahma/VERSION. chrome/VERSION
-// itself stays upstream's, so the user agent, extension version checks and
-// the install folder keep Chromium's version.
+// build>.<patch>, from //chrome/VERSION and //bhahma/VERSION. The build
+// writes chrome/VERSION's PATCH as <chromium patch>*100 + BHAHMA_BUILD*10 +
+// BHAHMA_PATCH (PKG-R9), so each Bhahma release has a higher installer and
+// file version than the one before, even on the same Chromium tag. The user
+// agent shows only the major version, so it is unchanged.
 
 #ifndef BHAHMA_COMPONENTS_VERSION_BHAHMA_VERSION_H_
 #define BHAHMA_COMPONENTS_VERSION_BHAHMA_VERSION_H_
@@ -18,6 +20,9 @@ namespace bhahma {
 std::string_view BhahmaVersion();
 // The Chromium tag Bhahma is built on, "160.0.8195.19".
 std::string_view ChromiumVersion();
+
+// True when chrome/VERSION's PATCH encodes this Bhahma release (PKG-R9).
+bool InstallerVersionMatchesRelease();
 
 // Dotted numeric version comparison for the update check (PKG-R5): returns
 // <0, 0 or >0, or nullopt if either is not 1-4 dot-separated numbers.

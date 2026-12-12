@@ -20,6 +20,48 @@ function Invoke-BhahmaMirror {
   $global:LASTEXITCODE = 0
 }
 
+# PKG-R9: Windows installers compare the version in chrome/VERSION. Bhahma releases on one
+# Chromium tag would all carry that tag's version, and the installer "repairs" instead of
+# upgrading. So the PATCH field also carries the Bhahma release:
+#   PATCH = <chromium patch>*100 + BHAHMA_BUILD*10 + BHAHMA_PATCH   (160.0.1.1 on .19 -> 1911)
+# Each Windows version field is 16 bits, hence *100 (Chromium patches stay far below 655) and
+# BHAHMA_BUILD and BHAHMA_PATCH 0-9 per Chromium major. ChromiumVersion() divides by 100.
+function Get-BhahmaVersionInfo {
+  $chromium = (Get-Content (Join-Path $Root 'chromium_version.txt') -TotalCount 1).Trim()
+  if ($chromium -notmatch '^(\d+)\.(\d+)\.(\d+)\.(\d+)$') { throw "chromium_version.txt: bad tag '$chromium'" }
+  $c = @([int]$Matches[1], [int]$Matches[2], [int]$Matches[3], [int]$Matches[4])
+  $b = @{}
+  foreach ($line in Get-Content (Join-Path $Root 'src\bhahma\VERSION')) {
+    if ($line -match '^\s*(BHAHMA_BUILD|BHAHMA_PATCH)\s*=\s*(\d+)\s*$') { $b[$Matches[1]] = [int]$Matches[2] }
+  }
+  foreach ($k in 'BHAHMA_BUILD', 'BHAHMA_PATCH') {
+    if (-not $b.ContainsKey($k)) { throw "src/bhahma/VERSION: $k missing" }
+    if ($b[$k] -gt 9) { throw "src/bhahma/VERSION: $k=$($b[$k]) must be 0-9 within one Chromium major (PKG-R9)" }
+  }
+  if ($c[3] -gt 654) { throw "Chromium patch $($c[3]) does not fit the PKG-R9 encoding" }
+  [pscustomobject]@{
+    Chromium     = $chromium
+    Bhahma       = '{0}.{1}.{2}.{3}' -f $c[0], $c[1], $b['BHAHMA_BUILD'], $b['BHAHMA_PATCH']
+    ChromePatch  = $c[3] * 100 + $b['BHAHMA_BUILD'] * 10 + $b['BHAHMA_PATCH']
+    Installer    = '{0}.{1}.{2}.{3}' -f $c[0], $c[1], $c[2], ($c[3] * 100 + $b['BHAHMA_BUILD'] * 10 + $b['BHAHMA_PATCH'])
+  }
+}
+
+# Writes PATCH into chromium/src/chrome/VERSION (only when it differs, so an unchanged version
+# does not trigger a rebuild). The pinned tag's other fields are checked, not changed.
+function Set-BhahmaChromeVersion {
+  $info = Get-BhahmaVersionInfo
+  $file = Join-Path $Src 'chrome\VERSION'
+  $text = [IO.File]::ReadAllText($file)
+  $parts = $info.Chromium.Split('.')
+  foreach ($pair in @(@('MAJOR', $parts[0]), @('MINOR', $parts[1]), @('BUILD', $parts[2]))) {
+    if ($text -notmatch "(?m)^$($pair[0])=$($pair[1])\r?$") { throw "chrome/VERSION $($pair[0]) does not match chromium_version.txt ($($info.Chromium)): run tools\sync.ps1" }
+  }
+  $new = [regex]::Replace($text, '(?m)^PATCH=\d+', "PATCH=$($info.ChromePatch)")
+  if ($new -ne $text) { [IO.File]::WriteAllText($file, $new, [Text.Encoding]::ASCII) }
+  return $info
+}
+
 $env:Path = $DepotTools + ';' + [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
 $env:DEPOT_TOOLS_WIN_TOOLCHAIN = '0'   # use the locally installed Visual Studio
 # vpython installs packages with uv, which by default trusts only its bundled root CAs.

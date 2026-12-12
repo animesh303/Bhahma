@@ -5,6 +5,9 @@
 #include <charconv>
 #include <string>
 
+#include "base/no_destructor.h"
+#include "base/strings/string_number_conversions.h"
+
 #include "bhahma/components/version/bhahma_version_values.h"
 
 namespace bhahma {
@@ -43,7 +46,15 @@ std::string_view BhahmaVersion() {
 }
 
 std::string_view ChromiumVersion() {
-  return BHAHMA_CHROMIUM_VERSION_STRING;
+  static const base::NoDestructor<std::string> version(
+      std::string(BHAHMA_CHROMIUM_MAJOR_MINOR_BUILD) + "." +
+      base::NumberToString(BHAHMA_CHROME_VERSION_PATCH / 100));
+  return *version;
+}
+
+bool InstallerVersionMatchesRelease() {
+  return BHAHMA_CHROME_VERSION_PATCH % 100 ==
+         BHAHMA_BUILD_NUMBER * 10 + BHAHMA_PATCH_NUMBER;
 }
 
 std::optional<int> CompareVersions(std::string_view a, std::string_view b) {
