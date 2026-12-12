@@ -2,6 +2,13 @@
 
 Newest first. Every scope or requirement change gets an entry with the affected IDs.
 
+## 2026-12-12 (batch 7)
+- Test flakes fixed (no spec change):
+  - ComponentExtensionsBrowserTest.LinkifyPerf: the cause was not Bhahma. On this build machine the antivirus web filter (Norton) cuts browser HTTP responses on loopback at 195,840 bytes and resets the connection about 19 s later (NetLog: ERR_CONNECTION_RESET; the server sent the whole body; curl got it every time). The 240 KB fixture now builds its rows with a small inline script. The test also no longer reloads once linkify has started, and it takes the best of three 5,000-node runs (about 1.0 ms per 1,000 nodes, AC1 < 2 ms).
+  - MruTabsBrowserTest and FocusModeBrowserTest: synthetic keys are sent to the focused aura window, so the tests now focus the browser window first; another test's window could take the focus under parallel runs.
+  - Stress check: MruTabs*, FocusMode* and ComponentExtensionsBrowserTest.*, 5 repeats with 12 parallel jobs, 100/100 pass.
+- PaletteExtensionsBrowserTest.OpensPopup: kept a pointer into a destroyed temporary (fixed in batch 6).
+
 ## 2026-12-12 (batch 6)
 - COMPAT-R6 / COMPAT-T5: import has its own page, bhahma://import (also a palette result), instead of a patch to Chromium's import dialog. History older than 90 days is not imported, because Chromium's history drops it, and the count shown must match what lands.
 - PKG-R3 / PKG-T1: the Chromium version resource is not changed (no 0070 patch), so the user agent and extension version checks keep Chromium's version. Bhahma's version appears on bhahma://about.

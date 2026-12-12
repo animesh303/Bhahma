@@ -19,6 +19,7 @@
 #include "components/prefs/pref_service.h"
 #include "content/public/test/browser_test.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "ui/aura/client/focus_client.h"
 #include "ui/aura/window.h"
 #include "ui/aura/window_tree_host.h"
 #include "ui/events/event.h"
@@ -28,6 +29,16 @@
 
 namespace bhahma::mru_tabs {
 namespace {
+
+// Synthetic key events go to the focused aura window. Under parallel test
+// runs another test's window can take the OS focus, and the key would be
+// dropped, so make the browser window the target first.
+void FocusForKeys(aura::Window* window) {
+  aura::client::FocusClient* focus = aura::client::GetFocusClient(window);
+  if (focus && !window->Contains(focus->GetFocusedWindow())) {
+    focus->FocusWindow(window);
+  }
+}
 
 class MruTabsBrowserTest : public InProcessBrowserTest {
  protected:
@@ -56,6 +67,7 @@ class MruTabsBrowserTest : public InProcessBrowserTest {
     aura::Window* window = BrowserView::GetBrowserViewForBrowser(browser())
                                ->GetWidget()
                                ->GetNativeWindow();
+    FocusForKeys(window);
     std::ignore = window->GetHost()->GetEventSink()->OnEventFromSource(&event);
   }
 

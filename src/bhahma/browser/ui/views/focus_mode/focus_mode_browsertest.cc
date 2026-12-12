@@ -17,6 +17,7 @@
 #include "chrome/test/base/in_process_browser_test.h"
 #include "content/public/test/browser_test.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "ui/aura/client/focus_client.h"
 #include "ui/aura/window.h"
 #include "ui/aura/window_tree_host.h"
 #include "ui/events/event_sink.h"
@@ -26,6 +27,16 @@
 
 namespace bhahma::focus_mode {
 namespace {
+
+// Synthetic key events go to the focused aura window. Under parallel test
+// runs another test's window can take the OS focus, and the key would be
+// dropped, so make the browser window the target first.
+void FocusForKeys(aura::Window* window) {
+  aura::client::FocusClient* focus = aura::client::GetFocusClient(window);
+  if (focus && !window->Contains(focus->GetFocusedWindow())) {
+    focus->FocusWindow(window);
+  }
+}
 
 using WindowFeature = WindowFeatureController::WindowFeature;
 
@@ -102,6 +113,7 @@ IN_PROC_BROWSER_TEST_F(FocusModeBrowserTest, CtrlLReveals) {
   ui::KeyEvent press(ui::EventType::kKeyPressed, ui::VKEY_L,
                      ui::EF_CONTROL_DOWN);
   aura::Window* window = browser_view()->GetWidget()->GetNativeWindow();
+  FocusForKeys(window);
   std::ignore = window->GetHost()->GetEventSink()->OnEventFromSource(&press);
 
   EXPECT_FALSE(controller->hidden());
@@ -115,6 +127,7 @@ IN_PROC_BROWSER_TEST_F(FocusModeBrowserTest, OtherKeysKeepHidden) {
   FocusModeController* controller = FocusModeController::Get(browser());
   ui::KeyEvent press(ui::EventType::kKeyPressed, ui::VKEY_A, ui::EF_NONE);
   aura::Window* window = browser_view()->GetWidget()->GetNativeWindow();
+  FocusForKeys(window);
   std::ignore = window->GetHost()->GetEventSink()->OnEventFromSource(&press);
   EXPECT_TRUE(controller->hidden());
 }
