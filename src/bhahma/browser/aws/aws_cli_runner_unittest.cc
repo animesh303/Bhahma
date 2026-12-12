@@ -192,5 +192,34 @@ TEST_F(AwsCliRunnerTest, RejectsOtherExecutables) {
   EXPECT_EQ(AwsCliRunner::launch_count_for_testing(), launches);
 }
 
+// PATH lists: missing folders skipped, quoted and trailing-slash entries
+// accepted, the first folder with aws.exe wins, other names ignored.
+TEST_F(AwsCliRunnerTest, FindsAwsInPathList) {
+  base::ScopedTempDir dir;
+  ASSERT_TRUE(dir.CreateUniqueTempDir());
+  const base::FilePath first = dir.GetPath().AppendASCII("first");
+  const base::FilePath second = dir.GetPath().AppendASCII("second");
+  const base::FilePath other = dir.GetPath().AppendASCII("other");
+  for (const base::FilePath& d : {first, second, other}) {
+    ASSERT_TRUE(base::CreateDirectory(d));
+  }
+  ASSERT_TRUE(base::CopyFile(fake_aws_, first.AppendASCII("aws.exe")));
+  ASSERT_TRUE(base::CopyFile(fake_aws_, second.AppendASCII("aws.exe")));
+  ASSERT_TRUE(base::CopyFile(fake_aws_, other.AppendASCII("awsx.exe")));
+  const std::wstring missing =
+      dir.GetPath().AppendASCII("missing").value();
+
+  EXPECT_EQ(AwsCliRunner::FindAwsInPathList(L""), std::nullopt);
+  EXPECT_EQ(AwsCliRunner::FindAwsInPathList(missing + L";" + other.value()),
+            std::nullopt);
+  EXPECT_EQ(AwsCliRunner::FindAwsInPathList(
+                missing + L";;" + other.value() + L"; \"" + first.value() +
+                L"\\\";" + second.value()),
+            first.AppendASCII("aws.exe"));
+  EXPECT_EQ(AwsCliRunner::FindAwsInPathList(second.value() + L";" +
+                                            first.value()),
+            second.AppendASCII("aws.exe"));
+}
+
 }  // namespace
 }  // namespace bhahma::aws

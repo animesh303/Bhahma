@@ -6,7 +6,9 @@
 #include <utility>
 
 #include "base/environment.h"
+#include "base/base_paths.h"
 #include "base/files/file_util.h"
+#include "base/path_service.h"
 #include "base/functional/bind.h"
 #include "base/memory/ptr_util.h"
 #include "base/process/launch.h"
@@ -23,6 +25,7 @@
 #if BUILDFLAG(IS_WIN)
 #include <windows.h>
 
+#include "base/win/registry.h"
 #include "base/win/scoped_handle.h"
 #endif
 
@@ -323,22 +326,60 @@ void AwsCliRunner::SetPathOnlyForTesting(bool path_only) {
   g_path_only_for_testing = path_only;
 }
 
+// static
+std::optional<base::FilePath> AwsCliRunner::FindAwsInPathList(
+    std::wstring_view path_list) {
+  for (std::wstring_view dir : base::SplitStringPiece(
+           path_list, L";", base::TRIM_WHITESPACE, base::SPLIT_WANT_NONEMPTY)) {
+    // PATH entries are sometimes quoted.
+    base::FilePath candidate =
+        base::FilePath(base::TrimString(dir, L"\"", base::TRIM_ALL))
+            .Append(kAwsExeName);
+    if (base::PathExists(candidate)) {
+      return candidate;
+    }
+  }
+  return std::nullopt;
+}
+
+// static
 std::optional<base::FilePath> AwsCliRunner::FindAwsExecutable() {
   base::ScopedBlockingCall blocking(FROM_HERE, base::BlockingType::MAY_BLOCK);
   std::unique_ptr<base::Environment> env = base::Environment::Create();
   if (std::optional<std::string> path = env->GetVar("PATH")) {
-    for (std::string_view dir : base::SplitStringPiece(
-             *path, ";", base::TRIM_WHITESPACE, base::SPLIT_WANT_NONEMPTY)) {
-      base::FilePath candidate =
-          base::FilePath::FromUTF8Unsafe(dir).Append(kAwsExeName);
-      if (base::PathExists(candidate)) {
-        return candidate;
-      }
+    if (auto found = FindAwsInPathList(base::UTF8ToWide(*path))) {
+      return found;
     }
   }
 #if BUILDFLAG(IS_WIN)
   if (g_path_only_for_testing) {
     return std::nullopt;
+  }
+  // PATH as saved now. RegKey::ReadValue expands REG_EXPAND_SZ values.
+  const struct {
+    HKEY root;
+    const wchar_t* key;
+  } kSavedPaths[] = {
+      {HKEY_CURRENT_USER, L"Environment"},
+      {HKEY_LOCAL_MACHINE,
+       L"SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment"},
+  };
+  for (const auto& saved : kSavedPaths) {
+    base::win::RegKey key(saved.root, saved.key, KEY_QUERY_VALUE);
+    std::wstring value;
+    if (key.Valid() && key.ReadValue(L"Path", &value) == ERROR_SUCCESS) {
+      if (auto found = FindAwsInPathList(value)) {
+        return found;
+      }
+    }
+  }
+  base::FilePath local_app_data;
+  if (base::PathService::Get(base::DIR_LOCAL_APP_DATA, &local_app_data)) {
+    base::FilePath per_user = local_app_data.Append(
+        FILE_PATH_LITERAL("Programs\\Amazon\\AWSCLIV2\\aws.exe"));
+    if (base::PathExists(per_user)) {
+      return per_user;
+    }
   }
   base::FilePath installer_default(
       FILE_PATH_LITERAL("C:\\Program Files\\Amazon\\AWSCLIV2\\aws.exe"));

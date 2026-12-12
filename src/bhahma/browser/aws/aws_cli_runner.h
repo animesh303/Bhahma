@@ -19,6 +19,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "base/environment.h"
@@ -92,11 +93,19 @@ class AwsCliRunner {
     base::WeakPtrFactory<Job> weak_factory_{this};
   };
 
-  // aws.exe from PATH, else the AWS CLI v2 installer's default location.
-  // Nullopt if neither exists. Blocking: call off the UI thread.
+  // aws.exe from, in order: this process's PATH; the user's and the
+  // machine's PATH as now saved in the registry (the process may have started
+  // before the CLI was installed); the per-user installer's folder
+  // (%LOCALAPPDATA%\Programs\Amazon\AWSCLIV2); the all-users installer's
+  // folder (Program Files). Nullopt if none has it. Blocking: call off the UI
+  // thread.
   static std::optional<base::FilePath> FindAwsExecutable();
 
-  // Makes FindAwsExecutable() look only on PATH, so a test with an empty
+  // The first `dir\aws.exe` that exists, for `dir` in a ';'-separated list.
+  static std::optional<base::FilePath> FindAwsInPathList(
+      std::wstring_view path_list);
+
+  // Makes FindAwsExecutable() look only on this process's PATH, so a test with an empty
   // PATH sees no CLI even where the real one is installed (PANEL-R5 AC1).
   static void SetPathOnlyForTesting(bool path_only);
 
