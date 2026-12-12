@@ -179,11 +179,18 @@ class PortalSignInBrowserTest : public InProcessBrowserTest {
           name = "name-" + cookie->second.substr(at + 4, 12);
         }
       }
+      // The first account in the older "Role/user @ name" layout, the
+      // second in the current one: "name (1111-2222-3333)" over "Role/user".
+      const std::string button =
+          name == "name-111122223333"
+              ? "Admin/alice @ " + name
+              : "<span><span>" + name +
+                    " (4444-5555-6666)</span></span><span>ReadOnly/bob</span>";
       response->set_content_type("text/html");
       response->set_content(base::StrCat(
           {"<title>Console Home | us-east-1</title><header><button "
-           "data-testid=\"awsc-nav-account-menu-button\">Admin/alice @ ",
-           name, "</button></header>"}));
+           "data-testid=\"awsc-nav-account-menu-button\">",
+           button, "</button></header>"}));
       return response;
     }
     return nullptr;

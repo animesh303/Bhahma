@@ -12,6 +12,7 @@
 #include "base/files/file_util.h"
 #include "base/files/scoped_temp_dir.h"
 #include "base/functional/bind.h"
+#include "base/strings/utf_string_conversions.h"
 #include "base/test/run_until.h"
 #include "base/threading/thread_restrictions.h"
 #include "bhahma/browser/aws/aws_mode.h"
@@ -20,7 +21,9 @@
 #include "bhahma/browser/guardrails/account_mismatch.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/test/base/in_process_browser_test.h"
+#include "chrome/test/base/ui_test_utils.h"
 #include "components/infobars/content/content_infobar_manager.h"
 #include "components/infobars/core/confirm_infobar_delegate.h"
 #include "components/infobars/core/infobar.h"
@@ -207,6 +210,47 @@ IN_PROC_BROWSER_TEST_F(AccountMismatchBrowserTest, NoHeaderNoWarning) {
 TEST(AccountMismatchTest, FormatsAccountIds) {
   EXPECT_EQ(FormatAccountId("111122223333"), "1111-2222-3333");
   EXPECT_EQ(FormatAccountId("1234"), "1234");
+}
+
+// CONT-R6 AC3: the header reader finds the account ID and name in the
+// console's layouts. The first is the current console, as a user's console
+// showed it on 2026-12-12.
+using ConsoleHeaderReaderTest = InProcessBrowserTest;
+IN_PROC_BROWSER_TEST_F(ConsoleHeaderReaderTest, ReadsNameAndAccount) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), GURL("about:blank")));
+  content::WebContents* tab =
+      browser()->GetTabStripModel()->GetActiveWebContents();
+  const struct {
+    const char* button;
+    const char* account;
+    const char* name;
+  } kCases[] = {
+      {"<span><span>medline-japan-g-k-00061609-iaas-prod (1452-5040-5074)"
+       "</span></span><span>QAD_AE_DR_Admin/qd8</span>",
+       "145250405074", "medline-japan-g-k-00061609-iaas-prod"},
+      {"<span>acme-prod</span><span>(111122223333)</span>"
+       "<span>Admin/alice</span>",
+       "111122223333", "acme-prod"},
+      {"<span>Admin/alice</span><span>acme dev (4444-5555-6666)</span>",
+       "444455556666", "acme dev"},
+      {"Dev/alice @ acme-alias", "", "acme-alias"},
+      {"Dev/alice @ 1111-2222-3333", "111122223333", ""},
+      {"<span>Admin/alice</span>", "", ""},
+  };
+  for (const auto& c : kCases) {
+    ASSERT_TRUE(content::ExecJs(
+        tab, content::JsReplace(
+                 "document.body.innerHTML = '<header><button data-testid="
+                 "\"awsc-nav-account-menu-button\">' + $1 + '</button>"
+                 "</header>';",
+                 c.button)));
+    const content::EvalJsResult result =
+        content::EvalJs(tab, base::UTF16ToUTF8(kReadConsoleAccountScript));
+    ASSERT_TRUE(result.is_ok()) << c.button;
+    const base::DictValue& dict = result.ExtractDict();
+    EXPECT_EQ(*dict.FindString("account"), c.account) << c.button;
+    EXPECT_EQ(*dict.FindString("name"), c.name) << c.button;
+  }
 }
 
 }  // namespace
