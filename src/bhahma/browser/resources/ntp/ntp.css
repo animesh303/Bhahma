@@ -10,11 +10,13 @@
   --tile-hover: var(--color-sys-state-hover-on-subtle, #e3e7ea);
 }
 
-html,
+html {
+  background-color: var(--page);
+  min-height: 100%;
+}
+
 body {
   margin: 0;
-  min-height: 100%;
-  background: var(--page);
   color: var(--text);
 }
 
@@ -51,7 +53,9 @@ section + section {
   padding: 12px;
   border-radius: 10px;
   background: var(--tile);
-  color: inherit;
+  /* Pairs with the tile's surface colour, not the page's text colour, which
+     a theme may make light for a dark background image. */
+  color: var(--color-sys-on-surface, #1b1f24);
   text-decoration: none;
   min-width: 0;
 }
@@ -122,8 +126,14 @@ section + section {
 }
 
 /* Over a theme's background image, keep the headings and tiles readable. */
-body[data-theme-image] {
+html:has(body[data-theme-image]) {
   background-attachment: fixed;
+}
+
+body[data-theme-image] .closed {
+  background: color-mix(in srgb, var(--page) 85%, transparent);
+  border-radius: 10px;
+  padding: 4px;
 }
 
 body[data-theme-image] h2 {

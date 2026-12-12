@@ -84,11 +84,12 @@ function applyThemeImage() {
   if (!url || !url.startsWith('chrome://theme/')) {
     return;
   }
-  document.body.style.backgroundImage = `url("${url}")`;
-  document.body.style.backgroundRepeat =
-      strings['themeImageRepeat'] || 'no-repeat';
-  document.body.style.backgroundPosition =
-      strings['themeImagePosition'] || 'center center';
+  // On the root element: its background covers the whole window, while the
+  // body's would end with the page's content.
+  const root = document.documentElement.style;
+  root.backgroundImage = `url("${url}")`;
+  root.backgroundRepeat = strings['themeImageRepeat'] || 'no-repeat';
+  root.backgroundPosition = strings['themeImagePosition'] || 'center center';
   document.body.dataset['themeImage'] = 'true';
 }
 

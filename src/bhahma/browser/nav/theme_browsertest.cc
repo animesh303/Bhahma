@@ -37,8 +37,12 @@ class ThemedPagesBrowserTest : public InProcessBrowserTest {
                                 ") && s.cssRules.length > 0)")
                     .ExtractBool())
         << url << " does not load the theme colours";
-    return content::EvalJs(contents,
-                           "getComputedStyle(document.body).backgroundColor")
+    // The body's background, or the root's where the body has none (NTP).
+    return content::EvalJs(
+               contents,
+               "(c => c === 'rgba(0, 0, 0, 0)' ? "
+               "getComputedStyle(document.documentElement).backgroundColor : c)"
+               "(getComputedStyle(document.body).backgroundColor)")
         .ExtractString();
   }
 
@@ -73,7 +77,8 @@ IN_PROC_BROWSER_TEST_F(ThemeImageBrowserTest, NtpShowsThemeImage) {
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), GURL(kNtpURL)));
   content::WebContents* contents =
       browser()->tab_strip_model()->GetActiveWebContents();
-  EXPECT_EQ(content::EvalJs(contents, "document.body.style.backgroundImage"),
+  EXPECT_EQ(content::EvalJs(contents,
+                            "document.documentElement.style.backgroundImage"),
             "");
 
   ThemeService* themes =
@@ -89,14 +94,43 @@ IN_PROC_BROWSER_TEST_F(ThemeImageBrowserTest, NtpShowsThemeImage) {
   // The image itself loads (CSP and chrome://theme allow it).
   EXPECT_EQ(content::EvalJs(contents, R"js(
       new Promise(resolve => {
-        const url = getComputedStyle(document.body).backgroundImage
-            .slice(5, -2);
+        const url = getComputedStyle(document.documentElement)
+            .backgroundImage.slice(5, -2);
         const image = new Image();
         image.onload = () => resolve(image.naturalWidth > 0);
         image.onerror = () => resolve(false);
         image.src = url;
       }))js"),
             true);
+  // On the root, so it covers the window, not just the page's content.
+  EXPECT_EQ(content::EvalJs(contents,
+                            "getComputedStyle(document.body).backgroundImage"),
+            "none");
+  // Tile text stays readable on the tile, whatever the theme's text colour
+  // (WCAG contrast of at least 4.5:1).
+  ASSERT_TRUE(content::ExecJs(
+      contents, R"js(new Promise(resolve => {
+        const ready = () => document.body.dataset.loaded === 'true'
+            ? resolve() : setTimeout(ready, 50);
+        ready();
+      }))js"));
+  EXPECT_EQ(content::EvalJs(contents, R"js((() => {
+      const tile = document.querySelector('.tiles a');
+      if (!tile) return 'no tile';
+      const rgb = c => c.match(/[\d.]+/g).slice(0, 3).map(Number);
+      const lum = c => {
+        const [r, g, b] = rgb(c).map(v => {
+          v /= 255;
+          return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const style = getComputedStyle(tile);
+      const a = lum(style.color), b = lum(style.backgroundColor);
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= 4.5
+          ? 'readable' : `${style.color} on ${style.backgroundColor}`;
+    })())js"),
+            "readable");
 }
 
 }  // namespace
