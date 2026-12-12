@@ -15,7 +15,7 @@ Status values: `todo` · `in-progress` · `blocked` · `done` · `verified`.
 | M4 | Containers and guardrails | CONT-T6 to T11, GUARD-T1 to T5 | 11 / 11 |
 | M5 | AWS side panel | PANEL-T1 to T7 | 7 / 7 |
 | M6 | Import, packaging, release | COMPAT-T5 to T6, PKG-T1 to T6 | 8 / 8 |
-| M7 | Releases on GitHub | PKG-T7 to T11 | 1 / 5 |
+| M7 | Releases on GitHub | PKG-T7 to T11 | 2 / 5 |
 
 ## Tasks
 
@@ -98,5 +98,5 @@ Status values: `todo` · `in-progress` · `blocked` · `done` · `verified`.
 | PKG-T7 | Release script and first GitHub release | PKG-R7 | M7 | in-progress | | tools/release.ps1 written (dry run, -Publish, -Rebase); gate 1 refuses a dirty tree. UpdateNotifierBrowserTest.FollowsRedirect passes; release.gn has the manifest URL; docs/releasing.md |
 | PKG-T8 | Checksums and update.json | PKG-R8, PKG-R7 | M7 | done | | `tools/package.ps1 -Config release` writes SHA256SUMS.txt and update.json to out/package/release; verified at the first release dry run |
 | PKG-T9 | Installer version carries the Bhahma release | PKG-R9 | M7 | verified | 2026-12-12: release installers 160.0.1.0 (installer version 160.0.8195.1910) and 160.0.1.1 (160.0.8195.1911). Over the earlier 160.0.8195.19 install, then over each other: exit 0 each time, one Apps entry showing 160.0.8195.1910 then 1911, a single version folder each time with a new chrome.dll (2272F72C.. -> 9920C55C.. -> 87DE254C..), User Data kept; installed chrome.exe file version 160.0.8195.1911. BhahmaVersionTest.* 3/3, AboutPageBrowserTest.* 2/2 (about page shows Chromium 160.0.8195.19). Uninstalled afterwards (exit 19) | Spike before the fix: 160.0.1.1 over 160.0.1.0 logged "Install repaired" and kept the old chrome.dll |
-| PKG-T10 | GitHub checks workflow and templates | PKG-R10 | M7 | done | | .github/workflows/checks.yml, issue and PR templates; the patch-header and Python steps pass locally (26 patches). Verified after the first push |
-| PKG-T11 | Public repository preparation | PKG-R11 | M7 | in-progress | | LICENSE, SECURITY.md, README Install/Verify/Build sections added. History rewrite and visibility change wait for confirmation |
+| PKG-T10 | GitHub checks workflow and templates | PKG-R10 | M7 | verified | 2026-12-12: run 49005585724 on main passed (check_specs, patch headers for 26 patches, PowerShell parse, Python compile; the tag step skipped on a branch). Run 49005597457 on scratch/broken-tracking (PKG-T9 row pointed at PKG-R99) failed at check_specs: "PKG-T9 references unknown requirement PKG-R99"; the branch was deleted | Manual runs: workflow_dispatch. actions/checkout@v5 (Node 24) |
+| PKG-T11 | Public repository preparation | PKG-R11 | M7 | in-progress | | LICENSE, SECURITY.md, README sections added. History rewritten with git filter-repo --mailmap: 66 commits, author and committer 19858672+animesh303@users.noreply.github.com, tree d7a6ba05 unchanged; force-pushed 2026-12-12 with the user's confirmation (backup bundle D:\Bhahma-backup-pre-rewrite-20261212.bundle). Visibility change waits for confirmation |
