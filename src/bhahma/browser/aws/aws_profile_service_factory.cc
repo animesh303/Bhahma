@@ -46,7 +46,8 @@ std::unique_ptr<KeyedService>
 AwsProfileServiceFactory::BuildServiceInstanceForBrowserContext(
     content::BrowserContext* context) const {
   return std::make_unique<AwsProfileService>(
-      AwsProfileService::DefaultConfigPath());
+      AwsProfileService::DefaultConfigPath(),
+      AwsProfileService::DefaultCredentialsPath());
 }
 
 }  // namespace bhahma::aws

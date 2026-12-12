@@ -257,7 +257,17 @@ void PaletteHandler::Query(const std::string& query, QueryCallback callback) {
   std::u16string q = base::UTF8ToUTF16(base::TrimWhitespaceASCII(
       query, base::TRIM_ALL));
   if (!history_requested_) {
+    // The first query of each opening: refresh what may have changed while
+    // the palette was closed. AWS profiles re-read the config file, and list
+    // names from the CLI only if the credentials file changed (CONT-R2 AC6).
     LoadHistory();
+    if (BrowserWindowInterface* browser = GetBrowser()) {
+      if (aws::AwsProfileService* profiles =
+              aws::AwsProfileServiceFactory::GetForProfile(
+                  browser->GetProfile())) {
+        profiles->Reload();
+      }
+    }
   }
   if (!history_loaded_ && !q.empty()) {
     // Answer once history is in, so the first results do not reshuffle. A

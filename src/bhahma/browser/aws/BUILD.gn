@@ -33,6 +33,7 @@ source_set("profile_service") {
     "aws_profile_service.h",
   ]
   public_deps = [
+    ":cli_runner",
     "//base",
     "//bhahma/components/aws",
     "//components/keyed_service/core",

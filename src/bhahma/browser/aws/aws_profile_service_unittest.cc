@@ -5,12 +5,16 @@
 
 #include "bhahma/browser/aws/aws_profile_service.h"
 
+#include "base/environment.h"
 #include "base/files/file_util.h"
 #include "base/files/scoped_temp_dir.h"
+#include "base/path_service.h"
 #include "base/run_loop.h"
 #include "base/scoped_observation.h"
 #include "base/test/task_environment.h"
 #include "base/test/test_timeouts.h"
+#include "bhahma/browser/aws/aws_cli_runner.h"
+#include "build/build_config.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
 namespace bhahma::aws {
@@ -126,6 +130,63 @@ TEST_F(AwsProfileServiceTest, ReloadOnRequest) {
   service.Reload();
   task_environment_.RunUntilIdle();
   EXPECT_TRUE(service.FindProfile("dev"));
+}
+
+// CONT-R2 AC5/AC6: profiles only in the credentials file come from
+// `aws configure list-profiles` (the fake CLI here); the file itself is never
+// read, and the CLI runs again only when the file changes.
+TEST_F(AwsProfileServiceTest, ListsCredentialsFileProfilesFromCli) {
+#if !BUILDFLAG(IS_WIN)
+  GTEST_SKIP() << "The runner is Windows-only for now.";
+#else
+  base::FilePath exe_dir;
+  ASSERT_TRUE(base::PathService::Get(base::DIR_EXE, &exe_dir));
+  ASSERT_TRUE(base::PathExists(exe_dir.AppendASCII("fake_aws")));
+  std::unique_ptr<base::Environment> env = base::Environment::Create();
+  const std::string old_path = env->GetVar("PATH").value_or("");
+  env->SetVar("PATH", exe_dir.AppendASCII("fake_aws").AsUTF8Unsafe() + ";" +
+                          exe_dir.AsUTF8Unsafe() + ";" + old_path);
+  env->SetVar("FAKE_AWS_PROFILES", "default,prod,from_creds");
+
+  const base::FilePath credentials = dir_.GetPath().AppendASCII("credentials");
+  ASSERT_TRUE(base::WriteFile(config_, kConfig1));
+  ASSERT_TRUE(base::WriteFile(credentials, "placeholder"));
+  AwsProfileService service(config_, credentials);
+  ChangeWaiter waiter(&service);
+  waiter.Wait();
+  ASSERT_EQ(service.GetProfiles().size(), 3u);
+  const AwsProfile* from_creds = service.FindProfile("from_creds");
+  ASSERT_TRUE(from_creds);
+  EXPECT_EQ(from_creds->type, AwsProfileType::kOther);
+  // The config file's details win for names in both.
+  EXPECT_EQ(service.FindProfile("prod")->account_id, "111122223333");
+
+  // Credentials unchanged: no new CLI run.
+  const int launches = AwsCliRunner::launch_count_for_testing();
+  service.Reload();
+  waiter.Wait();
+  EXPECT_EQ(AwsCliRunner::launch_count_for_testing(), launches);
+  EXPECT_TRUE(service.FindProfile("from_creds"));
+
+  // Changed: listed again.
+  env->SetVar("FAKE_AWS_PROFILES", "default,prod,added_later");
+  ASSERT_TRUE(base::WriteFile(credentials, "placeholder, now longer"));
+  service.Reload();
+  while (!service.FindProfile("added_later")) {
+    waiter.Wait();
+  }
+  EXPECT_FALSE(service.FindProfile("from_creds"));
+
+  // Removed: its names go too.
+  ASSERT_TRUE(base::DeleteFile(credentials));
+  service.Reload();
+  waiter.Wait();
+  EXPECT_FALSE(service.FindProfile("added_later"));
+  EXPECT_EQ(service.GetProfiles().size(), 2u);
+
+  env->SetVar("PATH", old_path);
+  env->UnSetVar("FAKE_AWS_PROFILES");
+#endif
 }
 
 }  // namespace

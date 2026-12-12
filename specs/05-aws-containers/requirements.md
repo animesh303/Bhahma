@@ -24,6 +24,8 @@ WHERE AWS mode is on, the browser SHALL read `%USERPROFILE%\.aws\config`, or the
 
 - AC1: Parser unit tests cover every profile type, `[default]`, `[profile x]`, `[sso-session y]`, comments, and inline whitespace.
 - AC2: The config file is re-read when it changes, detected through a file watcher that runs only while AWS UI is open.
+- AC5: Profiles that exist only in the shared credentials file (`%USERPROFILE%\.aws\credentials` or `AWS_SHARED_CREDENTIALS_FILE`), such as keys copied from the AWS access portal, are listed too. Bhahma never opens that file: it asks the AWS CLI for the names (`aws configure list-profiles`), and only when the file's size or modified time changes. Their credentials come from the CLI at sign-in like any other profile's.
+- AC6: Profiles added while Bhahma runs show up without a restart: the palette re-reads them each time it opens, and bhahma://settings/aws each time it loads.
 
 ### CONT-R3 Container tabs
 WHERE AWS mode is on, the user SHALL be able to open a tab in a **container** bound to an AWS profile. All of that tab's storage is isolated from normal tabs and from other containers: cookies, localStorage, IndexedDB, cache and service workers.

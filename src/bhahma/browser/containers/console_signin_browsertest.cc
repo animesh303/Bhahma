@@ -76,6 +76,13 @@ class ConsoleSignInBrowserTest : public InProcessBrowserTest {
       ASSERT_TRUE(base::WriteFile(config, kConfig));
       auto env = base::Environment::Create();
       env->SetVar("AWS_CONFIG_FILE", config.AsUTF8Unsafe());
+      // A credentials file Bhahma never reads: the fake CLI lists its
+      // profile names (CONT-R2 AC5), one of them in no config section.
+      const base::FilePath credentials =
+          dir_.GetPath().AppendASCII("credentials");
+      ASSERT_TRUE(base::WriteFile(credentials, "placeholder"));
+      env->SetVar("AWS_SHARED_CREDENTIALS_FILE", credentials.AsUTF8Unsafe());
+      env->SetVar("FAKE_AWS_PROFILES", "acme-sso,acme-role,keys,portal-copied");
       // The fake aws.exe first (out/<cfg>/fake_aws), then out/<cfg> for the
       // component build's DLLs.
       base::FilePath exe_dir;
@@ -92,6 +99,8 @@ class ConsoleSignInBrowserTest : public InProcessBrowserTest {
     InProcessBrowserTest::TearDown();
     auto env = base::Environment::Create();
     env->UnSetVar("AWS_CONFIG_FILE");
+    env->UnSetVar("AWS_SHARED_CREDENTIALS_FILE");
+    env->UnSetVar("FAKE_AWS_PROFILES");
     env->UnSetVar("FAKE_AWS_SSO_MARKER");
     env->SetVar("PATH", old_path_);
     SetFederationEndpointForTesting(GURL());
@@ -224,6 +233,24 @@ IN_PROC_BROWSER_TEST_F(ConsoleSignInBrowserTest, AssumeRoleProfileSignsIn) {
             service->FindForProfile("acme-role")->id);
 }
 
+// CONT-R2 AC5: a profile only in the credentials file (as copied from the
+// AWS access portal) is found through the CLI and signs in to its container.
+IN_PROC_BROWSER_TEST_F(ConsoleSignInBrowserTest, CredentialsFileProfileSignsIn) {
+  SignInResult result = SignIn("portal-copied");
+  ASSERT_EQ(result.error, SignInError::kNone) << result.message;
+  ASSERT_TRUE(content::WaitForLoadStop(result.tab));
+  EXPECT_EQ(Cookies(result.tab), "aws-creds=signed-in");
+  ContainerService* service =
+      ContainerServiceFactory::GetForProfile(browser()->GetProfile());
+  EXPECT_EQ(ContainerIdForContents(result.tab),
+            service->FindForProfile("portal-copied")->id);
+  ASSERT_EQ(Sessions().size(), 1u);
+  std::optional<base::DictValue> session =
+      base::JSONReader::ReadDict(Sessions()[0], base::JSON_PARSE_RFC);
+  ASSERT_TRUE(session);
+  EXPECT_EQ(*session->FindString("sessionToken"), "fake-token-portal-copied");
+}
+
 // AC2: an expired SSO session offers aws sso login, then retries once.
 IN_PROC_BROWSER_TEST_F(ConsoleSignInBrowserTest, ExpiredSsoRunsLoginAndRetries) {
   const base::FilePath marker = dir_.GetPath().AppendASCII("sso-ok");
@@ -259,8 +286,10 @@ IN_PROC_BROWSER_TEST_F(ConsoleSignInBrowserTest, ExpiredSsoDeclined) {
   EXPECT_TRUE(Sessions().empty());
 }
 
-// AC4: static keys get a clear message, and the CLI never runs.
+// AC4: static keys get a clear message, and no credentials are exported.
 IN_PROC_BROWSER_TEST_F(ConsoleSignInBrowserTest, StaticKeysNotSupported) {
+  // Load the profiles first: listing their names runs the CLI once.
+  EXPECT_EQ(SignIn("not-a-profile").error, SignInError::kUnknownProfile);
   const int launches = aws::AwsCliRunner::launch_count_for_testing();
   SignInResult result = SignIn("keys");
   EXPECT_EQ(result.error, SignInError::kStaticKeys);

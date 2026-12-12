@@ -119,6 +119,18 @@ void AwsSettingsHandler::OnAwsProfilesChanged() {
 }
 
 void AwsSettingsHandler::GetState(GetStateCallback callback) {
+  // Re-read the profiles each time the page asks (CONT-R2 AC6), and answer
+  // once that load is in.
+  aws::AwsProfileService* profiles =
+      aws::AwsProfileServiceFactory::GetForProfile(profile_);
+  if (profiles && !profiles->config_path().empty()) {
+    waiting_.push_back(std::move(callback));
+    if (!observation_.IsObserving()) {
+      observation_.Observe(profiles);
+    }
+    profiles->Reload();
+    return;
+  }
   Reply(std::move(callback));
 }
 

@@ -119,6 +119,22 @@ int main(int argc, char** argv) {
                 version.c_str());
     return 0;
   }
+  // CONT-R2 AC5. `configure list-profiles` prints FAKE_AWS_PROFILES
+  // (comma-separated), one name per line, as the real CLI does.
+  if (command == "configure" && argc >= 3 &&
+      std::strcmp(argv[2], "list-profiles") == 0) {
+    const std::string names = GetEnv("FAKE_AWS_PROFILES");
+    size_t start = 0;
+    while (start < names.size()) {
+      size_t end = names.find(',', start);
+      if (end == std::string::npos) {
+        end = names.size();
+      }
+      std::printf("%s\n", names.substr(start, end - start).c_str());
+      start = end + 1;
+    }
+    return 0;
+  }
   // CONT-T8. `configure export-credentials --profile P --format process`
   // prints fake temporary credentials. If FAKE_AWS_SSO_MARKER names a file
   // that does not exist, it fails like an expired SSO session until
