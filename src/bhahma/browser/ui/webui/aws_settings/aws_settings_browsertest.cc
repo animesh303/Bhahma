@@ -86,6 +86,14 @@ class AwsSettingsBrowserTest : public InProcessBrowserTest {
     ASSERT_TRUE(embedded_test_server()->Start());
     prefs()->SetBoolean(aws::kAwsModeEnabledPref, true);
   }
+  void TearDownOnMainThread() override {
+    // The handler observes the profile's AwsProfileService: it must go
+    // before the profile does, not in the fixture's destructor (that was a
+    // use-after-free that hung or crashed ListsPortalContainers at random).
+    handler_.reset();
+    remote_.reset();
+    InProcessBrowserTest::TearDownOnMainThread();
+  }
 
   Profile* profile() { return browser()->GetProfile(); }
   PrefService* prefs() { return profile()->GetPrefs(); }
