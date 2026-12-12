@@ -26,6 +26,7 @@ source_set("import") {
   ]
 
   deps = [
+    "//chrome/browser/ui/webui:theme_source",
     "//base",
     "//bhahma/browser/importer",
     "//bhahma/browser/resources/import:resources",

@@ -15,6 +15,7 @@ source_set("about") {
   ]
 
   deps = [
+    "//chrome/browser/ui/webui:theme_source",
     "//base",
     "//base:i18n",
     "//bhahma/browser/resources/about:resources",

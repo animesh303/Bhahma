@@ -1,5 +1,11 @@
 /* Copyright 2026 The Bhahma Authors. */
 
+/* Theme colours from chrome://theme/colors.css (NAV-R10). */
+body {
+  background: var(--color-sys-base, Canvas);
+  color: var(--color-sys-on-surface, CanvasText);
+}
+
 :root {
   color-scheme: light dark;
   font-family: system-ui, sans-serif;
@@ -25,7 +31,7 @@ dl {
 }
 
 dt {
-  color: GrayText;
+  color: var(--color-sys-on-surface-subtle, GrayText);
 }
 
 dd {
@@ -42,6 +48,6 @@ body[data-update='available'] .update-only {
 }
 
 .note {
-  color: GrayText;
+  color: var(--color-sys-on-surface-subtle, GrayText);
   font-size: 13px;
 }

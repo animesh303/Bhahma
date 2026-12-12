@@ -9,6 +9,8 @@
 #include "bhahma/grit/bhahma_performance_resources_map.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/ui/webui/theme_source.h"
+#include "content/public/browser/url_data_source.h"
 #include "content/public/browser/web_ui.h"
 #include "content/public/browser/web_ui_data_source.h"
 #include "ui/webui/webui_util.h"
@@ -17,6 +19,9 @@ namespace bhahma {
 
 PerformanceUI::PerformanceUI(content::WebUI* web_ui)
     : ui::MojoWebUIController(web_ui) {
+  // chrome://theme/colors.css, so themes and dark mode apply (NAV-R10).
+  content::URLDataSource::Add(Profile::FromWebUI(web_ui),
+                              std::make_unique<ThemeSource>(Profile::FromWebUI(web_ui)));
   content::WebUIDataSource* source = content::WebUIDataSource::CreateAndAdd(
       Profile::FromWebUI(web_ui), kPerformanceHost);
 

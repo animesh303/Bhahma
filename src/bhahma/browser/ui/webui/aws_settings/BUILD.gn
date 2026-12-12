@@ -26,6 +26,7 @@ source_set("aws_settings") {
   ]
 
   deps = [
+    "//chrome/browser/ui/webui:theme_source",
     "//base",
     "//bhahma/browser/aws",
     "//bhahma/browser/aws:aws_mode",

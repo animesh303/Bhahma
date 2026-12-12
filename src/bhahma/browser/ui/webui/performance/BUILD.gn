@@ -25,6 +25,7 @@ source_set("performance") {
   ]
 
   deps = [
+    "//chrome/browser/ui/webui:theme_source",
     "//base",
     "//bhahma/browser/lean",
     "//bhahma/browser/resources/performance:resources",

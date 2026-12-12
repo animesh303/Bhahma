@@ -1,5 +1,11 @@
 /* Copyright 2026 The Bhahma Authors. */
 
+/* Theme colours from chrome://theme/colors.css (NAV-R10). */
+body {
+  background: var(--color-sys-base, Canvas);
+  color: var(--color-sys-on-surface, CanvasText);
+}
+
 main {
   max-width: 720px;
   margin: 24px auto;

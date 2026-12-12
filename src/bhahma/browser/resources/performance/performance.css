@@ -1,32 +1,35 @@
 /* Copyright 2026 The Bhahma Authors. */
 
+/* Theme colours from chrome://theme/colors.css (NAV-R10); the values are
+   fallbacks. Warning and environment colours stay fixed on purpose. */
+
 :root {
-  --surface: #fff;
-  --page: #f6f7f9;
-  --text: #1b1f24;
-  --muted: #5b6470;
-  --line: #e3e6ea;
-  --accent: #0d9488;
-  --accent-text: #fff;
+  --surface: var(--color-sys-base-container, #fff);
+  --page: var(--color-sys-base, #f6f7f9);
+  --text: var(--color-sys-on-surface, #1b1f24);
+  --muted: var(--color-sys-on-surface-subtle, #5b6470);
+  --line: var(--color-sys-divider, #e3e6ea);
+  --accent: var(--color-sys-primary, #0d9488);
+  --accent-text: var(--color-sys-on-primary, #fff);
   --warn-bg: #fff7e6;
   --warn-line: #f5c26b;
-  --badge-bg: #eef1f4;
+  --badge-bg: var(--color-sys-neutral-container, #eef1f4);
   /* Off-state switch track: at least 3:1 against the card. */
   --switch-off: #858f9b;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --surface: #1d2127;
-    --page: #15181c;
-    --text: #e6e8eb;
-    --muted: #9aa3ae;
-    --line: #2c323a;
-    --accent: #2dd4bf;
-    --accent-text: #0b1513;
+  --surface: var(--color-sys-base-container, #1d2127);
+  --page: var(--color-sys-base, #15181c);
+  --text: var(--color-sys-on-surface, #e6e8eb);
+  --muted: var(--color-sys-on-surface-subtle, #9aa3ae);
+  --line: var(--color-sys-divider, #2c323a);
+  --accent: var(--color-sys-primary, #2dd4bf);
+  --accent-text: var(--color-sys-on-primary, #0b1513);
     --warn-bg: #2b2414;
     --warn-line: #8a6a2a;
-    --badge-bg: #2a3038;
+  --badge-bg: var(--color-sys-neutral-container, #2a3038);
     --switch-off: #6b7582;
   }
 }

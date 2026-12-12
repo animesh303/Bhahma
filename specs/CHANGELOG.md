@@ -7,6 +7,7 @@ Newest first. Every scope or requirement change gets an entry with the affected 
 - PKG-R3 / PKG-T1: the Chromium version resource is not changed (no 0070 patch), so the user agent and extension version checks keep Chromium's version. Bhahma's version appears on bhahma://about.
 - PKG-R5 / PKG-T5: the notifier is one object per process, created with the first window, not a KeyedService. The menu item is patch 0024 (not 0071). The off switch is the lean catalog item `update_check` (default on; dev builds have no manifest URL, so no traffic).
 - PKG-R2 / PKG-T3: bhahma.cmd also redirects TEMP/TMP and grants the sandbox's app-package SIDs read access on App\ on first run; without that the browser crashed when unzipped on D:.
+- NAV-R10 / NAV-T11: bhahma://performance, bhahma://settings/aws, bhahma://import and bhahma://about now take their colours from chrome://theme/colors.css (with the old values as fallbacks). Account and environment colours are excluded from theming on purpose. No `bhahma_color_mixer` was needed: native views use upstream colour IDs.
 - Known flake: ComponentExtensionsBrowserTest.LinkifyPerf can time out under full-suite load (passes alone in 3-25 s).
 
 ## 2026-12-12 (batch 5)

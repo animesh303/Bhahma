@@ -21,14 +21,21 @@ source_set("browser_tests") {
   testonly = true
   defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
 
-  sources = [ "nav_browsertest.cc" ]
+  sources = [
+    "nav_browsertest.cc",
+    "theme_browsertest.cc",
+  ]
 
   deps = [
     ":nav",
     "//chrome/app:command_ids",
     "//chrome/browser",
+    "//bhahma/components/url",
     "//chrome/browser/profiles:profile",
+    "//chrome/browser/themes",
+    "//chrome/browser/themes:theme_service_changed_waiter",
     "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/tabs:tab_strip",
     "//chrome/browser/ui/tabs",
     "//chrome/browser/ui/views/frame:browser_view_header",
     "//chrome/browser/ui/views/frame:top_container_view",
