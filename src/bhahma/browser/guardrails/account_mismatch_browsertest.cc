@@ -253,5 +253,48 @@ IN_PROC_BROWSER_TEST_F(ConsoleHeaderReaderTest, ReadsNameAndAccount) {
   }
 }
 
+// The console's markup changes: with no known element, "name (ID)" in the top
+// bar is still found, also inside a shadow root; the same text further down
+// the page is not.
+IN_PROC_BROWSER_TEST_F(ConsoleHeaderReaderTest, FindsNameInTopBar) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), GURL("about:blank")));
+  content::WebContents* tab =
+      browser()->GetTabStripModel()->GetActiveWebContents();
+  auto read = [&](const std::string& setup) {
+    EXPECT_TRUE(content::ExecJs(tab, setup));
+    const content::EvalJsResult result =
+        content::EvalJs(tab, base::UTF16ToUTF8(kReadConsoleAccountScript));
+    EXPECT_TRUE(result.is_ok());
+    const base::DictValue& dict = result.ExtractDict();
+    return std::make_pair(*dict.FindString("account"),
+                          *dict.FindString("name"));
+  };
+
+  EXPECT_EQ(read(R"js(
+      document.body.style.margin = '0';
+      document.body.innerHTML =
+          '<div style="position:absolute;top:8px;right:8px">' +
+          '<span>medline-japan-g-k-00061609-iaas-prod</span>' +
+          '<span>(1452-5040-5074)</span><div>QAD_AE_DR_Admin/qd8</div></div>';
+      )js"),
+            std::make_pair(std::string("145250405074"),
+                           std::string("medline-japan-g-k-00061609-iaas-prod")));
+
+  EXPECT_EQ(read(R"js(
+      document.body.innerHTML = '<div id="host"></div>';
+      const shadow = document.getElementById('host').attachShadow({mode: 'open'});
+      shadow.innerHTML = '<nav style="position:absolute;top:4px">' +
+          '<button>acme-prod (1111-2222-3333)<br>Admin/alice</button></nav>';
+      )js"),
+            std::make_pair(std::string("111122223333"),
+                           std::string("acme-prod")));
+
+  EXPECT_EQ(read(R"js(
+      document.body.innerHTML =
+          '<p style="position:absolute;top:600px">owner (9999-8888-7777)</p>';
+      )js"),
+            std::make_pair(std::string(), std::string()));
+}
+
 }  // namespace
 }  // namespace bhahma::guardrails

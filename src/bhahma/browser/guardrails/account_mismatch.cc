@@ -20,69 +20,116 @@ constexpr auto kIdentifier =
     infobars::InfoBarDelegate::BHAHMA_ACCOUNT_MISMATCH_INFOBAR_DELEGATE;
 }  // namespace
 
-// The console shows the account in its navigation header: the account menu
-// button ("<account name> (1111-2222-3333)" over "Role/user", or in older
-// consoles "Role/user @ <account name or ID>") and, once opened, the account
-// menu's copy-ID control. Only these elements are read, so a 12-digit number
-// elsewhere on the page cannot raise a false warning. Returns {account, name}:
-// the 12-digit ID, and the account name the button shows (CONT-R6 AC3);
-// either may be empty.
+// The console shows the account in its navigation header, in one of these:
+//   "<account name> (1111-2222-3333)" over "Role/user" (current console);
+//   "Role/user @ <account name or ID>" (older console);
+//   the account menu's copy-ID control, once opened.
+// The known header elements are read first. If they give no name, any text
+// "(1111-2222-3333)" in the top bar of the page is used, with the name before
+// it, looking inside open shadow roots too, since the console's markup
+// changes. Nothing below the top bar is read, so a 12-digit number in the page
+// cannot raise a false warning. Returns {account, name}: the 12-digit ID and
+// the account name (CONT-R6 AC3); either may be "".
 const char16_t kReadConsoleAccountScript[] = uR"JS((() => {
-  const selectors = [
-    '[data-testid="awsc-nav-account-menu-button"]',
-    '[data-testid="awsc-copy-accountid"]',
-    '#nav-usernameMenu',
-  ];
-  const pattern = /(?:^|\D)(\d{4})-?(\d{4})-?(\d{4})(?:\D|$)/;
-  let account = '';
-  for (const selector of selectors) {
-    const element = document.querySelector(selector);
-    const match = element && pattern.exec(element.textContent || '');
-    if (match) {
-      account = match[1] + match[2] + match[3];
-      break;
+  const ID = /(?:^|\D)(\d{4})-?(\d{4})-?(\d{4})(?:\D|$)/;
+  const ID_IN_PARENS = /\s*\(\s*(\d{4})-?(\d{4})-?(\d{4})\s*\).*$/;
+  const isId = text => /^\(?\s*\d{4}-?\d{4}-?\d{4}\s*\)?$/.test(text);
+  const clean = text => (text || '').replace(/\s+/g, ' ').trim();
+  const nameOrEmpty = name =>
+      !name || isId(name) || name.includes('/') || name.length > 64 ? '' : name;
+
+  // The document and every open shadow root in it.
+  const roots = [document];
+  for (let i = 0; i < roots.length; ++i) {
+    for (const element of roots[i].querySelectorAll('*')) {
+      if (element.shadowRoot) {
+        roots.push(element.shadowRoot);
+      }
     }
   }
-  // The account name, in the button's two layouts:
-  //   "<account name> (1111-2222-3333)" over "Role/user" (current console);
-  //   "Role/user @ <account name or ID>" (older console).
-  // An ID in its place, or anything over 64 characters, is not a name.
-  const isId = text => /^\(?\s*\d{4}-?\d{4}-?\d{4}\s*\)?$/.test(text);
-  let name = '';
-  const button =
-      document.querySelector('[data-testid="awsc-nav-account-menu-button"]');
-  if (button) {
-    const leaves = [];
-    const walker = document.createTreeWalker(button, NodeFilter.SHOW_TEXT);
+  const query = selector => {
+    for (const root of roots) {
+      const found = root.querySelector(selector);
+      if (found) {
+        return found;
+      }
+    }
+    return null;
+  };
+  const textNodes = root => {
+    const nodes = [];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      const text = (node.nodeValue || '').replace(/\s+/g, ' ').trim();
-      if (text) {
-        leaves.push(text);
+      if (clean(node.nodeValue)) {
+        nodes.push(node);
       }
     }
-    const all = leaves.join(' ');
+    return nodes;
+  };
+
+  // The name in a list of texts (one element's text nodes, in order).
+  const nameIn = texts => {
+    const all = texts.join(' ');
     const at = all.lastIndexOf(' @ ');
-    const idInParens = /\s*\(\s*\d{4}-?\d{4}-?\d{4}\s*\).*$/;
     if (at >= 0) {
-      name = all.slice(at + 3).trim();
-    } else {
-      // The text node with "(<ID>)": the name is before the ID in it, or in
-      // the node just before it. "Role/user" nodes are never the name.
-      const index = leaves.findIndex(text => idInParens.test(text));
-      if (index >= 0) {
-        name = leaves[index].replace(idInParens, '').trim();
-        if (!name && index > 0) {
-          name = leaves[index - 1];
-        }
-      } else {
-        name = leaves.find(text => !text.includes('/') && !isId(text)) || '';
-      }
-      if (name.includes('/')) {
-        name = '';
-      }
+      return nameOrEmpty(all.slice(at + 3).trim());
     }
-    if (isId(name) || name.length > 64) {
-      name = '';
+    const index = texts.findIndex(text => ID_IN_PARENS.test(text));
+    if (index >= 0) {
+      const before = texts[index].replace(ID_IN_PARENS, '').trim();
+      return nameOrEmpty(before || (index > 0 ? texts[index - 1] : ''));
+    }
+    return nameOrEmpty(texts.find(text => !text.includes('/') && !isId(text)));
+  };
+
+  let account = '';
+  let name = '';
+  for (const selector of ['[data-testid="awsc-nav-account-menu-button"]',
+                          '[data-testid="awsc-copy-accountid"]',
+                          '#nav-usernameMenu']) {
+    const element = query(selector);
+    if (!element) {
+      continue;
+    }
+    const texts = textNodes(element).map(node => clean(node.nodeValue));
+    const match = ID.exec(texts.join(' '));
+    if (match && !account) {
+      account = match[1] + match[2] + match[3];
+    }
+    if (!name && selector !== '[data-testid="awsc-copy-accountid"]') {
+      name = nameIn(texts);
+    }
+  }
+
+  if (!name) {
+    // Fallback: "(1111-2222-3333)" in the top bar, the name before it.
+    for (const root of roots) {
+      const nodes = textNodes(root);
+      for (let i = 0; i < nodes.length; ++i) {
+        const text = clean(nodes[i].nodeValue);
+        const match = ID_IN_PARENS.exec(text);
+        const parent = nodes[i].parentElement;
+        if (!match || !parent) {
+          continue;
+        }
+        const box = parent.getBoundingClientRect();
+        if (box.height === 0 || box.top < 0 || box.top > 150) {
+          continue;
+        }
+        const before = text.replace(ID_IN_PARENS, '').trim();
+        const found =
+            nameOrEmpty(before || (i > 0 ? clean(nodes[i - 1].nodeValue) : ''));
+        if (found) {
+          name = found;
+          if (!account) {
+            account = match[1] + match[2] + match[3];
+          }
+          break;
+        }
+      }
+      if (name) {
+        break;
+      }
     }
   }
   return {account, name};
