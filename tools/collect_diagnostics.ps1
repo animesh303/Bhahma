@@ -3,7 +3,10 @@
   Collects a performance and environment report from a PC where Bhahma runs poorly.
 
 .DESCRIPTION
-  Standalone: copy this one file to the slow PC and run it. It needs no Bhahma source
+  Standalone: copy this one file to the slow PC and run it. Works for the installed
+  build and for the portable zip: it finds a portable copy if the script sits in or next
+  to the portable folder (or you run it from there); otherwise pass -ExePath
+  "...\App\chrome.exe". The portable profile is read from <folder>\UserData. It needs no Bhahma source
   tree and no admin rights. Windows PowerShell 5.1 compatible.
 
     powershell -ExecutionPolicy Bypass -File collect_diagnostics.ps1
@@ -69,25 +72,51 @@ function Try-Do([string]$what, [scriptblock]$block) {
 }
 
 # ---- locate Bhahma ----------------------------------------------------------
+# Portable: <root>\App\chrome.exe with the profile in <root>\UserData (bhahma.cmd).
+# Installed: %LOCALAPPDATA%\Bhahma\Application\chrome.exe, profile under %LOCALAPPDATA%\Bhahma.
+$scriptDir = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }
 if (-not $ExePath) {
-  $cands = @(
+  $near = @($scriptDir, (Split-Path -Parent $scriptDir), (Get-Location).Path)
+  $cands = @()
+  foreach ($d in $near) {
+    if (-not $d) { continue }
+    $cands += (Join-Path $d 'App\chrome.exe')
+    $cands += @(Get-ChildItem $d -Directory -Filter '*portable*' -ErrorAction SilentlyContinue | ForEach-Object { Join-Path $_.FullName 'App\chrome.exe' })
+  }
+  $cands += @(
     (Join-Path $env:LOCALAPPDATA 'Bhahma\Application\chrome.exe'),
     (Join-Path $env:ProgramFiles 'Bhahma\Application\chrome.exe'),
     (Join-Path ${env:ProgramFiles(x86)} 'Bhahma\Application\chrome.exe')
   )
   $ExePath = $cands | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
 }
+$isPortable = $false
+$portableRoot = ''
+if ($ExePath) {
+  $ExePath = (Resolve-Path $ExePath).Path
+  $exeDir = Split-Path -Parent $ExePath
+  if ((Split-Path -Leaf $exeDir) -eq 'App' -and (Test-Path (Join-Path (Split-Path -Parent $exeDir) 'bhahma.cmd'))) {
+    $isPortable = $true
+    $portableRoot = Split-Path -Parent $exeDir
+  }
+}
 if (-not $UserDataDir -and $ExePath) {
-  $root = Join-Path $env:LOCALAPPDATA 'Bhahma'
-  $UserDataDir = Get-ChildItem $root -Directory -ErrorAction SilentlyContinue |
-    Where-Object { Test-Path (Join-Path $_.FullName 'Local State') } |
-    Select-Object -First 1 -ExpandProperty FullName
+  if ($isPortable) {
+    $UserDataDir = Join-Path $portableRoot 'UserData'
+    if (-not (Test-Path $UserDataDir)) { $UserDataDir = '' }
+  } else {
+    $root = Join-Path $env:LOCALAPPDATA 'Bhahma'
+    $UserDataDir = Get-ChildItem $root -Directory -ErrorAction SilentlyContinue |
+      Where-Object { Test-Path (Join-Path $_.FullName 'Local State') } |
+      Select-Object -First 1 -ExpandProperty FullName
+  }
 }
 
 Add-Section 'Report'
 Add-Line "Generated: $((Get-Date).ToString('s'))"
 Add-Line "Script: collect_diagnostics.ps1, StartupRuns=$StartupRuns"
 Add-Line "Bhahma exe: $(Redact $ExePath)"
+Add-Line "Mode: $(if ($isPortable) { 'portable' } else { 'installed' })"
 Add-Line "User data: $(Redact $UserDataDir)"
 
 # ---- system -----------------------------------------------------------------
@@ -171,7 +200,14 @@ if ($ExePath -and (Test-Path $ExePath)) {
     $sig = Get-AuthenticodeSignature $ExePath
     Add-Line "  Signature: $($sig.Status)"
   }
-  Add-Line "  Install is per-user: $($ExePath.StartsWith($env:LOCALAPPDATA))"
+  if ($isPortable) {
+    Add-Line "  Portable copy at: $(Redact $portableRoot)"
+    if (-not (Test-Path (Join-Path $portableRoot 'App\\.sandbox-acl'))) {
+      Add-Line '  WARNING: App\\.sandbox-acl is missing. Run bhahma.cmd once first, or renderers may fail to start and every test below will fail.'
+    }
+  } else {
+    Add-Line "  Install is per-user: $($ExePath.StartsWith($env:LOCALAPPDATA))"
+  }
   Try-Do 'install location drive' {
     $drv = (Get-Item $ExePath).PSDrive.Name
     Add-Line "  Installed on drive $($drv):"
